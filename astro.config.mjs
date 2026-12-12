@@ -46,81 +46,116 @@ export default defineConfig({
 					autogenerate: { directory: 'intro' },
 				},
 				{
-					label: 'Kursmoment',
-					autogenerate: { directory: 'kmom' },
+					label: 'Labbmiljö',
+					collapsed: true,
+					autogenerate: { directory: 'labbmiljo' },
 				},
 				{
-					label: 'Läromaterial',
+					label: 'Kursrepo',
 					collapsed: true,
-					/* autogenerate: { directory: 'laromaterial' }, */
+					autogenerate: { directory: 'kursrepo' },
+				},
+				{
+					label: 'Kmom01: Databas och SQL',
+					collapsed: true,
 					items: [
-						'laromaterial',
-						{ 
-							label: 'Labbmiljö (grund)',
-							autogenerate: { directory: 'laromaterial/labbmiljo' },
-							collapsed: true,
-						},
-						{ 
-							label: 'Labbmiljö (MariaDB)',
-							autogenerate: { directory: 'laromaterial/labbmiljo-mariadb' },
-							collapsed: true,
-						},
-						{ 
-							label: 'Kursrepo',
-							autogenerate: { directory: 'laromaterial/kursrepo' },
-							collapsed: true,
-						},
-						/*{ 
-							label: '⚠️ Kursrepo utvecklingsmiljö',
-							autogenerate: { directory: 'laromaterial/kursrepo-utvecklingsmiljo' },
-							collapsed: true,
-						},*/
-						{ 
-							label: 'Föreläsning',
-							autogenerate: { directory: 'laromaterial/forelasning' },
-							collapsed: true,
-						},
-						{ 
-							label: 'Övning',
-							autogenerate: { directory: 'laromaterial/ovning' },
-							collapsed: true,
-						},
-						/*{ 
-							label: '⚠️ Lab',
-							collapsed: true,
-							items: [
-								'laromaterial/lab',
-								'laromaterial/lab/lab_01/readme',
-								'laromaterial/lab/lab_02/readme',
-								'laromaterial/lab/lab_03/readme',
-								'laromaterial/lab/lab_04/readme',
-								'laromaterial/lab/readme',
-							],
-						},*/
-						{ 
-							label: 'Uppgift',
-							autogenerate: { directory: 'laromaterial/uppgift' },
-							collapsed: true,
-						},
-						{ 
-							label: 'Instruktion',
-							autogenerate: { directory: 'laromaterial/instruktion' },
-							collapsed: true,
-						},
+						{ label: 'Översikt', slug: 'kmom01' },
+						'kmom01/forelasning-introduktion-till-databaser-och-relations-databaser',
+						'kmom01/ovning-world-database-with-select',
+						'kmom01/uppgift-databasen-world',
+					],
+				},
+				{
+					label: 'Kmom02: SQL JOIN',
+					collapsed: true,
+					items: [
+						{ label: 'Översikt', slug: 'kmom02' },
+						'kmom02/forelasning-sql-introduktion-och-exempel',
+						'kmom02/ovning-world-database-join',
+						'kmom02/ovning-world-database-aggregation',
+						'kmom02/uppgift-join',
+					],
+				},
+				{
+					label: 'Kmom03: ER intro + CSharp',
+					collapsed: true,
+					items: [
+						{ label: 'Översikt', slug: 'kmom03' },
+						'kmom03/forelasning-modellera-databas-faser-och-steg',
+						'kmom03/ovning-classicmodels',
+						'kmom03/ovning-csharp',
+						'kmom03/uppgift-csharp',
+					],
+				},
+				{
+					label: 'Kmom04: ER konceptuell + Transaktioner',
+					collapsed: true,
+					items: [
+						{ label: 'Översikt', slug: 'kmom04' },
+						'kmom04/forelasning-er-modellering-konceptuell-modellering',
+						'kmom04/uppgift-er-konceptuell',
+						'kmom04/forelasning-transaktioner',
+						'kmom04/ovning-transaktioner',
+						'kmom04/ovning-csharp-transaction',
+						'kmom04/uppgift-csharp',
+					],
+				},
+				{
+					label: 'Kmom05: ER logisk + Procedurer',
+					collapsed: true,
+					items: [
+						{ label: 'Översikt', slug: 'kmom05' },
+						'kmom05/forelasning-er-modellering-logisk-modellering',
+						'kmom05/uppgift-er-logisk',
+						'kmom05/forelasning-tidsstamplar',
+						'kmom05/forelasning-lagrade-procedurer',
+						'kmom05/ovning-lagrade-procedurer',
+						'kmom05/ovning-csharp-stored-procedure',
+						'kmom05/uppgift-csharp',
+					],
+				},
+				{
+					label: 'Kmom06: ER fysisk + Triggers',
+					collapsed: true,
+					items: [
+						{ label: 'Översikt', slug: 'kmom06' },
+						'kmom06/uppgift-er-fysisk',
+						'kmom06/forelasning-trigger',
+						'kmom06/ovning-triggers',
+						'kmom06/uppgift-csharp',
+					],
+				},
+				{
+					label: 'Kmom07: Funktioner',
+					collapsed: true,
+					items: [
+						{ label: 'Översikt', slug: 'kmom07' },
+						'kmom07/forelasning-funktioner',
+						'kmom07/ovning-lagrade-funktioner',
+						'kmom07/uppgift-eshop',
+					],
+				},
+				{
+					label: 'Kmom08: Index och prestanda',
+					collapsed: true,
+					items: [
+						{ label: 'Översikt', slug: 'kmom08' },
+						'kmom08/forelasning-index-och-prestanda',
+						'kmom08/ovning-index-och-prestanda',
+						'kmom08/uppgift-eshop',
+					],
+				},
+				{
+					label: 'Kmom10: Projekt och examination',
+					collapsed: true,
+					items: [
+						{ label: 'Översikt', slug: 'kmom10' },
 					],
 				},
 				{
 					label: 'Studieguide',
 					collapsed: true,
 					autogenerate: { directory: 'studieguide' },
-					/* items: [
-						{ label: 'Example Guide', slug: 'guides/example' },
-					],*/
-				},
-				{
-					label: 'Övrigt',
-					collapsed: true,
-					autogenerate: { directory: 'ovrigt' },
 				},
 			],
 		}),
