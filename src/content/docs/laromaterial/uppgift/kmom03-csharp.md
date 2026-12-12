@@ -84,7 +84,7 @@ Ditt menydrivna program skall implementera följande kommandon och de skall vara
 
 ## Inlämning
 
-När du är helt klar med detta kursmomentet så lämnar du in genom att göra en pull request (PR) mot din branch `bth/submit/kmom03`. [Läs instruktionen om hur du gör en PR](/website/laromaterial/instruktion/gor-en-pr-for-kmom03/).
+När du är helt klar med detta kursmomentet så lämnar du in genom att göra en pull request (PR) mot din branch `bth/submit/kmom03`. [Läs instruktionen om hur du gör en PR](/laromaterial/instruktion/gor-en-pr-for-kmom03/).
 
 
 

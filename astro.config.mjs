@@ -6,8 +6,8 @@ import starlightImageZoom from 'starlight-image-zoom'
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://bth-databas.github.io/website/',
-	base: '/website',
+	site: 'https://bth-databas.github.io/',
+	base: '/',
 	markdown: {
 		remarkPlugins: [remarkReadingTime],
 	},
@@ -26,10 +26,10 @@ export default defineConfig({
 				'./src/styles/dbwebb.css',
 			],
 			editLink: {
-				baseUrl: 'https://github.com/bth-databas/website/tree/main',
+				baseUrl: 'https://github.com/bth-databas/bth-databas.github.io/tree/main',
 			},
 			social: [
-    			{ icon: 'github', label: 'GitHub', href: 'https://github.com/bth-databas/website' }
+    			{ icon: 'github', label: 'GitHub', href: 'https://github.com/bth-databas/bth-databas.github.io' }
 			],
 			head: [
 				{

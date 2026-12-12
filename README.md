@@ -1,4 +1,4 @@
-# Webbplats för kursen webtec
+# Webbplats för kursen databas
 
 Byggd med Starlight & Astro.
 
