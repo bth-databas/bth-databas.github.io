@@ -2,7 +2,7 @@
 title: "Uppgift: Databasen World med JOIN"
 description: "Uppgift att använda en databas och ställa frågor mot den."
 revision:
-    "2026-12-22": "(D) Svenska kolumnnamn, krav på HAVING, medelvärdet räknas från en vy, överkurs med underfråga, avslutning som i kmom01."
+    "2026-12-22": "(D) Svenska kolumnnamn, krav på HAVING, medelvärdet räknas från en vy, överkurs med underfråga, avslutning som i kmom01, tester."
     "2026-12-13": "(C) Översyn inför VT27, krav på UNION och INSERT … SELECT, rättade rapporten om officiella språk."
     "2026-01-26": "(B) Uppdaterade utskrifter av förväntat resultat."
     "2026-01-25": "(A) Första versionen."
@@ -287,7 +287,7 @@ Skapa SQL-kod för att generera följande rapporter. Din SQL-kod skall generera 
     <details><summary>Ledtråd 2</summary>
 
     ```sql
-    GROUP_CONCAT(cl.Language ORDER BY cl.Language SEPARATOR ' ')
+    GROUP_CONCAT(cl.Language ORDER BY cl.Language SEPARATOR ', ')
     ```
 
     </details>
@@ -386,12 +386,25 @@ Skapa SQL-kod för att generera följande rapporter. Din SQL-kod skall generera 
 
 
 
+## Testerna
+
+Kursrepot har tester för uppgiften. De läser in en kopia av databasen world, kör din fil och letar efter varje svar bland resultaten. En fråga ska visa rätt rader i rätt ordning, en rapport ska vara exakt likadan med samma rubriker. Filen körs två gånger i rad, och testerna kontrollerar också vyn och tabellen `continent_summary`. Överkursen testas inte. När ett test misslyckas säger meddelandet vilken fråga eller rapport det gäller. Kör testerna från repots rot.
+
+```bash
+dotnet test tests --filter Kmom=02
+```
+
+Testerna körs också i GitHub Actions när du pushar taggen.
+
+
+
 ## Avslutningsvis
 
-Kör filen en sista gång och se att alla svar och rapporter skrivs ut utan fel. Kör sedan kontrollen av inlämningen, committa och pusha.
+Kör filen en sista gång och se att alla svar och rapporter skrivs ut utan fel. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
 
 ```bash
 mariadb --table world < sql/world/kmom02.sql
+dotnet test tests --filter Kmom=02
 bash scripts/check-submission.sh kmom02
 git add sql/world/kmom02.sql
 git commit -m "Uppgiften Databasen World med JOIN"

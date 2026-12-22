@@ -5,11 +5,12 @@ sidebar:
     order: 0860
 ---
 
-Ditt kursrepo innehåller kursens tester i katalogen `tests/`. Testerna anropar kommandona i din app mot en
-testdatabas och kontrollerar att svaren blir de som kraven säger. Det finns tester för varje kmom från kmom03.
+Ditt kursrepo innehåller kursens tester i katalogen `tests/`. Det finns tester för varje kmom. I kmom01 och kmom02
+kör de din fil `sql/world/kmomNN.sql` mot en kopia av databasen world och letar efter svaren. Från kmom03 anropar de
+kommandona i din app mot en testdatabas. Testerna kontrollerar att svaren blir de som kraven säger.
 
-När du gör en PR i kmom03, kmom06 och kmom10 så körs testerna i GitHub Actions, för alla kmom fram till och med det
-du lämnar in. Kör dem själv innan du gör din PR, så hittar du felen först.
+När du pushar taggen för ett kmom, och när du gör en PR i kmom03, kmom06 och kmom10, körs testerna i GitHub Actions
+för alla kmom fram till och med det du lämnar in. Kör dem själv innan, så hittar du felen först.
 
 
 

@@ -2,7 +2,7 @@
 title: "Uppgift: Databasen World"
 description: "Uppgift att använda en databas och ställa frågor mot den."
 revision:
-    "2026-12-22": "(C) Sorteringen i rapporten utskriven, filen i sql/world/."
+    "2026-12-22": "(C) Sorteringen i rapporten utskriven, filen i sql/world/, tester."
     "2026-12-13": "(B) Översyn inför VT27."
     "2026-01-09": "(A) Första versionen."
 sidebar:
@@ -208,12 +208,25 @@ Du får tre ledtrådar, om du vill. Försök först med manualen och använd din
 
 
 
+## Testerna
+
+Kursrepot har tester för uppgiften. De läser in en kopia av databasen world, kör din fil och letar efter varje svar bland resultaten. En fråga ska visa rätt rader i rätt ordning, en rapport ska vara exakt likadan med samma rubriker. Överkursen testas inte. När ett test misslyckas säger meddelandet vilken fråga eller rapport det gäller. Kör testerna från repots rot.
+
+```bash
+dotnet test tests --filter Kmom=01
+```
+
+Testerna körs också i GitHub Actions när du pushar taggen.
+
+
+
 ## Avslutningsvis
 
-Kör filen en sista gång och se att alla svar och rapporter skrivs ut utan fel. Kör sedan kontrollen av inlämningen, committa och pusha.
+Kör filen en sista gång och se att alla svar och rapporter skrivs ut utan fel. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
 
 ```bash
 mariadb --table world < sql/world/kmom01.sql
+dotnet test tests --filter Kmom=01
 bash scripts/check-submission.sh kmom01
 git add sql/world/kmom01.sql
 git commit -m "Uppgiften Databasen World"
