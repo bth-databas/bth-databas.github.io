@@ -145,10 +145,41 @@ Testet `ProductList` går igenom. Testet `ProductListSearch` säger vad som fatt
 ```text
   Failed Databas.Tests.Kmom03Tests.ProductListSearch [61 ms]
   Error Message:
-   Assert.All() Failure: 107 out of 110 items in the collection did not pass.
+   product list Harley ska bara visa produkter som matchar Harley, men visade 110 rader, bland annat '1952 Alpine Renault 1300'. Används söksträngen i frågan?
 ```
 
-Kommandot `product list Harley` ska bara visa de tre produkter som har Harley i namnet, men visar alla 110.
+Kommandot `product list Harley` ska bara visa de tre produkter som har Harley i namnet, men visar alla 110. Det rättar du i nästa avsnitt.
+
+
+
+## Det som kommandot lämnar tillbaka
+
+Metoden lämnar tillbaka ett `Result`. Det är samma sak som terminalprogrammet skriver ut, webbsidan visar och testerna kontrollerar, så det är bra att veta hur det ser ut.
+
+```text title="Resultatet av product list."
+Result
+├── Message   ""
+└── Tables    en tabell per SELECT
+    └── Table
+        ├── Columns   productCode, productName, productLine, productVendor
+        └── Rows      110 rader, varje rad är en array med ett värde per kolumn
+            ├── ["S10_1678", "1969 Harley Davidson Ultimate Chopper", "Motorcycles", "Min Lin Diecast"]
+            ├── ["S10_1949", "1952 Alpine Renault 1300", "Classic Cars", "Classic Metal Creations"]
+            └── ...
+```
+
+* `Columns` är kolumnernas namn, som de heter i SELECT-satsen. Byter du namn med `AS` är det det nya namnet som gäller, och det är det namnet testerna letar efter.
+* `Rows` är raderna i den ordning frågan gav dem. Värdena har samma typ som i databasen: text blir `string`, ett heltal blir `int` eller `long`, ett pris blir `decimal`. NULL blir `null` och visas som NULL i terminalen.
+* `Tables` är en lista eftersom en lagrad procedur kan ge flera resultat. En SELECT ger en tabell.
+* `Message` är en text som visas efter tabellerna. En UPDATE, INSERT eller DELETE ger ingen tabell, då blir meddelandet till exempel "3 rader påverkades."
+
+Flaggan `--json` skriver ut samma struktur som JSON, en tabell är en lista med en rad per objekt.
+
+```bash title="Visa resultatet som JSON."
+dotnet run -- --db classicmodels --json product list
+```
+
+Testerna läser resultatet på samma sätt. `Tui.Run("product list").Table.Rows.Count` är antalet rader, och `table.Value(row, "productName")` är värdet i en viss rad och kolumn.
 
 
 
