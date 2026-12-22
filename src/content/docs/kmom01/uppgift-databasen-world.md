@@ -14,7 +14,7 @@ Denna uppgift görs som en del av kmom01.
 
 Du har tillgång till ditt kursrepo.
 
-Du behöver ha jobbat igenom "Övning med databasen World och SELECT".
+Du behöver ha jobbat igenom "[Övning databasen World: SELECT och rapporter](/kmom01/ovning-world-database-with-select/)".
 
 
 
@@ -110,20 +110,3 @@ Du får tre ledtrådar, om du vill. Manualen är din vän. Om du klarar det med 
 ## Avslutningsvis
 
 Det var en start på SELECT och att jobba med databaser.
-
-
-
-<!--
-Visa rapport i terminalklienten.
-
-Visa rapport i workbench (eller motsvarande)
-
-Joina två tabeller
-Språk
-Länder med högst lägst population, area
-Länder i Europa, Norden, Continent, Region
-LifeExpectancy
-Vilka länder har kungadömen?
-Vilka länder har inget independently Year?
-
--->
