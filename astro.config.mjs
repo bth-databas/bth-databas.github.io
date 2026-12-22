@@ -73,6 +73,7 @@ export default defineConfig({
 						'kmom02/forelasning-sql-introduktion-och-exempel',
 						'kmom02/ovning-world-database-join',
 						'kmom02/ovning-world-database-aggregation',
+						'kmom02/ovning-world-database-union',
 						'kmom02/uppgift-join',
 					],
 				},

@@ -1,0 +1,199 @@
+---
+title: "Övning databasen World: UNION och INSERT … SELECT"
+description: "Övning för att slå ihop resultatet från flera frågor med UNION och spara resultatet av en fråga i en tabell med INSERT … SELECT."
+author: mos
+revision:
+    "2026-12-13": "(A, mos) Första versionen."
+sidebar:
+    order: 0040
+---
+
+I denna övningen fortsätter vi med databasen World. Vi slår ihop resultatet från flera SELECT-satser till en tabell med UNION och vi sparar resultatet av en fråga i en ny tabell med `INSERT … SELECT`.
+
+Allt arbete vi gör sparar vi i en SQL-fil som vi kan återanvända senare.
+
+
+
+## Förutsättningar
+
+Du har jobbat igenom övningarna "Övning databasen World: JOIN och rapporter" och "Övning databasen World: Aggregerande funktioner och vyer".
+
+
+
+## Spara ditt arbete i ditt kursrepo
+
+Gå till katalogen `kmom/02/world2` i ditt kursrepo och skapa filen `union.sql`. Spara all SQL-kod du skriver under övningen i den filen.
+
+```sql title="union.sql"
+-- SQL-kod för övningen Databasen World: UNION och INSERT … SELECT
+-- Kurs: Databasteknik
+-- Författare: Ditt Namn
+-- Datum: ÅÅÅÅ-MM-DD
+```
+
+Du kan köra hela filen så här och se alla resultat.
+
+```bash title="Kör filen mot databasen world"
+mariadb --table world < union.sql
+```
+
+
+
+## UNION slår ihop rader
+
+En JOIN lägger tabeller bredvid varandra, raderna blir bredare. En UNION lägger resultatet från två SELECT-satser efter varandra, tabellen blir längre.
+
+Här är de länder som har fler än 150 miljoner invånare, tillsammans med de länder som har en yta större än 7 miljoner kvadratkilometer.
+
+```sql
+SELECT Name, Population, SurfaceArea
+FROM country
+WHERE Population > 150000000
+UNION
+SELECT Name, Population, SurfaceArea
+FROM country
+WHERE SurfaceArea > 7000000
+ORDER BY Name;
+```
+
+```text
++--------------------+------------+-------------+
+| Name               | Population | SurfaceArea |
++--------------------+------------+-------------+
+| Antarctica         |          0 | 13120000.00 |
+| Australia          |   18886000 |  7741220.00 |
+| Brazil             |  170115000 |  8547403.00 |
+| Canada             |   31147000 |  9970610.00 |
+| China              | 1277558000 |  9572900.00 |
+| India              | 1013662000 |  3287263.00 |
+| Indonesia          |  212107000 |  1904569.00 |
+| Pakistan           |  156483000 |   796095.00 |
+| Russian Federation |  146934000 | 17075400.00 |
+| United States      |  278357000 |  9363520.00 |
++--------------------+------------+-------------+
+```
+
+Samma resultat hade du kunnat få med `OR` i en enda WHERE-sats. UNION blir intressant när raderna kommer från olika tabeller eller olika frågor, det ser vi strax.
+
+Några regler att komma ihåg.
+
+* Varje SELECT måste ha lika många kolumner och kolumnerna bör ha samma typ.
+* Kolumnernas namn tas från den första SELECT-satsen.
+* `ORDER BY` och `LIMIT` sist i satsen gäller hela resultatet.
+
+
+
+## UNION eller UNION ALL
+
+UNION tar bort dubbletter. Brazil, China och United States finns i båda delresultaten ovan men visas bara en gång. Vill du behålla alla rader använder du `UNION ALL`.
+
+```sql
+SELECT Name FROM country WHERE Population > 150000000
+UNION ALL
+SELECT Name FROM country WHERE SurfaceArea > 7000000
+ORDER BY Name;
+```
+
+Kör frågan och se att du nu får 13 rader i stället för 10. `UNION ALL` är också snabbare, databasen behöver inte leta efter dubbletter.
+
+
+
+## Rader från olika tabeller
+
+Med UNION kan du göra en lista av saker som ligger i olika tabeller. Här är alla länder och städer vars namn börjar på "Sw". En extra kolumn med ett fast värde visar var raden kommer ifrån.
+
+```sql
+SELECT Name AS Namn, 'Land' AS Typ
+FROM country
+WHERE Name LIKE 'Sw%'
+UNION
+SELECT Name, 'Stad'
+FROM city
+WHERE Name LIKE 'Sw%'
+ORDER BY Namn;
+```
+
+```text
++-------------+------+
+| Namn        | Typ  |
++-------------+------+
+| Swansea     | Stad |
+| Swaziland   | Land |
+| Sweden      | Land |
+| Swindon     | Stad |
+| Switzerland | Land |
++-------------+------+
+```
+
+Testa själv. Ändra frågan så att den visar länder och städer som börjar på någon annan bokstavskombination.
+
+
+
+## Spara ett resultat med INSERT … SELECT
+
+En vy sparar själva frågan och räknar om resultatet varje gång du använder den. Ibland vill du i stället spara resultatet, en ögonblicksbild av hur det såg ut. Då skapar du en tabell och fyller den med `INSERT … SELECT`.
+
+Vi gör en tabell som visar hur många språk som talas i varje land och hur många av dem som är officiella. Börja med `DROP TABLE IF EXISTS` så att du kan köra filen flera gånger.
+
+```sql
+DROP TABLE IF EXISTS language_count;
+
+CREATE TABLE language_count
+(
+    country_code CHAR(3) PRIMARY KEY,
+    languages INT,
+    official INT
+);
+
+INSERT INTO language_count (country_code, languages, official)
+SELECT
+    CountryCode,
+    COUNT(*),
+    SUM(IsOfficial = 'T')
+FROM countrylanguage
+GROUP BY CountryCode;
+```
+
+Det är vanlig INSERT, men i stället för `VALUES (…)` kommer raderna från en SELECT. Kolumnerna i SELECT-satsen fylls i den ordning som står i INSERT-satsen.
+
+Nu är `language_count` en tabell bland andra och du kan använda den i en JOIN.
+
+```sql
+SELECT
+    co.Name,
+    lc.languages,
+    lc.official
+FROM language_count AS lc
+    JOIN country AS co
+        ON co.Code = lc.country_code
+WHERE co.Region = 'Nordic Countries'
+ORDER BY co.Name;
+```
+
+```text
++------------------------+-----------+----------+
+| Name                   | languages | official |
++------------------------+-----------+----------+
+| Denmark                |         7 |        1 |
+| Faroe Islands          |         2 |        2 |
+| Finland                |         5 |        2 |
+| Iceland                |         2 |        1 |
+| Norway                 |         5 |        1 |
+| Svalbard and Jan Mayen |         2 |        1 |
+| Sweden                 |         6 |        1 |
++------------------------+-----------+----------+
+```
+
+Om någon ändrar i `countrylanguage` så ändras inte `language_count`, den är en kopia av hur det såg ut när du körde INSERT-satsen. Det är just det som är poängen ibland. När du senare i kursen skapar en faktura från en order så används samma teknik: fakturan ska visa priserna som de var när ordern skickades, även om produktens pris ändras efteråt.
+
+Städa gärna bort tabellen när du är klar.
+
+```sql
+DROP TABLE IF EXISTS language_count;
+```
+
+
+
+## Avslutningsvis
+
+Du har slagit ihop resultat med UNION och UNION ALL och sparat resultatet av en fråga i en egen tabell med `INSERT … SELECT`. Båda delarna används i veckans uppgift.

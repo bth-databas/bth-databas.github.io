@@ -2,6 +2,7 @@
 title: "Uppgift: JOIN (kmom02)" 
 description: "Uppgift att använda en databas och ställa frågor mot den."
 revision:
+    "2026-12-13": "(C) Översyn inför VT27, krav på UNION och INSERT … SELECT, rättade rapporten om officiella språk."
     "2026-01-26": "(B) Uppdaterade utskrifter av förväntat resultat."
     "2026-01-25": "(A) Första versionen."
 sidebar:
@@ -16,7 +17,7 @@ Denna uppgift görs som en del av kmom02.
 
 Du har tillgång till ditt kursrepo.
 
-Du behöver ha jobbat igenom övningarna "Övning databasen World: JOIN och rapporter" och "Övning databasen World: Aggregerande funktioner och vyer".
+Du behöver ha jobbat igenom övningarna "Övning databasen World: JOIN och rapporter", "Övning databasen World: Aggregerande funktioner och vyer" och "Övning databasen World: UNION och INSERT … SELECT".
 
 
 
@@ -24,25 +25,17 @@ Du behöver ha jobbat igenom övningarna "Övning databasen World: JOIN och rapp
 
 Utför följande krav.
 
-1. Spara all din kod i filen `kmom/02/world2/task.sql`, tillsammans med kommentarer ovanför varje uppgift så att det blir enkelt att se vilken uppgift som är löst. 
+1. Spara all din kod i filen `kmom/02/world2/task.sql`, tillsammans med kommentarer ovanför varje uppgift så att det blir enkelt att se vilken uppgift som är löst.
+
+1. Filen ska gå att köra från början till slut utan fel, och flera gånger i rad. Kontrollera med `mariadb --table world < kmom/02/world2/task.sql`.
+
+1. När flera rader har samma värde i det du sorterar på, sortera dem på namnet så att du får samma rader som i utskriften.
 
 
 
 ## Krav - Besvara frågor
 
 Skapa SQL-kod för att besvara följande frågor. När man kör din SQL-kod skall man se svaret på respektive fråga.
-
-<!--
-
-Joina två tabeller
-Språk
-Länder med högst lägst population, area
-Länder i Europa, Norden, Continent, Region
-LifeExpectancy
-Vilka länder har kungadömen?
-Vilka länder har inget independentyYear?
-
--->
 
 1. Visa vilket styrelseskick de olika länderna i norden har och namnet på landets ledare.
 
@@ -122,9 +115,9 @@ Vilka länder har inget independentyYear?
     +--------------+---------------------+
     | South Africa |                   4 |
     | Switzerland  |                   4 |
+    | Belgium      |                   3 |
+    | Bolivia      |                   3 |
     | Luxembourg   |                   3 |
-    | Peru         |                   3 |
-    | Singapore    |                   3 |
     +--------------+---------------------+
     ```
 
@@ -188,29 +181,23 @@ Vilka länder har inget independentyYear?
 
 Skapa SQL-kod för att generera följande rapporter. Din SQL-kod skall generera **exakt samma rapport** som finns i utskriften nedan.
 
-1. Visa de fem länder dom har flest officiella språk och lista vilka språk det är. Notera att det är ett mellanslag mellan språken.
+1. Visa de fem länder som har flest officiella språk och lista vilka språk det är, separerade med kommatecken och mellanslag.
 
     ```txt
-    +--------------+------------------------+-----------------------------------+
-    | Land         | Antal officiellaspråk  | Språk                             |
-    +--------------+------------------------+-----------------------------------+
-    | South Africa |                      4 |  Afrikaans, English, Xhosa, Zulu  |
-    | Switzerland  |                      4 |  French, German, Italian, Romansh |
-    | Belgium      |                      3 |  Dutch, French, German            |
-    | Bolivia      |                      3 |  Aimará, Ketšua, Spanish          |
-    | Luxembourg   |                      3 |  French, German, Luxembourgish    |
-    +--------------+------------------------+-----------------------------------+
+    +--------------+-------------------------+----------------------------------+
+    | Land         | Antal officiella språk  | Språk                            |
+    +--------------+-------------------------+----------------------------------+
+    | South Africa |                       4 | Afrikaans, English, Xhosa, Zulu  |
+    | Switzerland  |                       4 | French, German, Italian, Romansh |
+    | Belgium      |                       3 | Dutch, French, German            |
+    | Bolivia      |                       3 | Aimará, Ketšua, Spanish          |
+    | Luxembourg   |                       3 | French, German, Luxembourgish    |
+    +--------------+-------------------------+----------------------------------+
     ```
 
-    <details><summary>Ledtråd 1</summary>
+    <details><summary>Ledtråd</summary>
 
     * GROUP_CONCAT
-
-    </details>
-
-    <details><summary>Ledtråd 2</summary>
-
-    * GROUP_CONCAT(sep, str, sep)
 
     </details>
 
@@ -295,6 +282,51 @@ Skapa SQL-kod för att generera följande rapporter. Din SQL-kod skall generera 
 
 
 
+## Krav - UNION och INSERT … SELECT
+
+1. Gör en gemensam namnlista med de nordiska länderna och deras huvudstäder. Använd UNION. Din SQL-kod skall generera **exakt samma rapport** som utskriften.
+
+    ```text
+    +------------------------+-----------+
+    | Namn                   | Typ       |
+    +------------------------+-----------+
+    | Denmark                | Land      |
+    | Faroe Islands          | Land      |
+    | Finland                | Land      |
+    | Helsinki [Helsingfors] | Huvudstad |
+    | Iceland                | Land      |
+    | København              | Huvudstad |
+    | Longyearbyen           | Huvudstad |
+    | Norway                 | Land      |
+    | Oslo                   | Huvudstad |
+    | Reykjavík              | Huvudstad |
+    | Stockholm              | Huvudstad |
+    | Svalbard and Jan Mayen | Land      |
+    | Sweden                 | Land      |
+    | Tórshavn               | Huvudstad |
+    +------------------------+-----------+
+    ```
+
+1. Skapa tabellen `continent_summary` med kolumnerna `continent`, `countries` och `population`. Fyll den med en enda `INSERT … SELECT` som räknar antalet länder och summerar befolkningen per kontinent i tabellen `country`. Börja med `DROP TABLE IF EXISTS continent_summary` så att filen går att köra flera gånger.
+
+1. Visa innehållet i `continent_summary` som en rapport, sorterad på befolkning. Din SQL-kod skall generera **exakt samma rapport** som utskriften.
+
+    ```text
+    +---------------+---------------+------------+
+    | Kontinent     | Antal länder  | Befolkning |
+    +---------------+---------------+------------+
+    | Asia          |            51 | 3705025700 |
+    | Africa        |            58 |  784475000 |
+    | Europe        |            46 |  730074600 |
+    | North America |            37 |  482993000 |
+    | South America |            14 |  345780000 |
+    | Oceania       |            28 |   30401150 |
+    | Antarctica    |             5 |          0 |
+    +---------------+---------------+------------+
+    ```
+
+
+
 ## Avslutningsvis
 
-Det var träning i JOIN, aggregerande funktioner och lite till. Nu har du en bra grund för SQL, SELECT och rapporter från databasen.
+Det var träning i JOIN, aggregerande funktioner, UNION och `INSERT … SELECT`. Nu har du en bra grund för SQL, SELECT och rapporter från databasen.

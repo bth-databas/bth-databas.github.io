@@ -1,20 +1,17 @@
 ---
 title: "Kmom02: SQL JOIN"
-description: Mer SQL med fokus på JOIN och aggregerande funktioner och vi fortsätter med grunder i ER-modellering.
+description: Mer SQL med fokus på JOIN, aggregerande funktioner, vyer, UNION och INSERT … SELECT.
 revision:
-  2026-01-23: (A, mos) Första versionen. 
+  2026-01-23: (A, mos) Första versionen.
+  2026-12-13: (B, mos) Översyn inför VT27, ny övning om UNION och INSERT … SELECT, ER-modellering flyttad till kmom03.
 ---
 
 import Figure from '@components/CustomFigure.astro';
 import YouTube from '@components/YouTube.astro';
 
-{/* TODO
-*
-*/}
-
 Vi jobbar vidare med SQL och tränar på att göra JOIN av flera tabeller och skriva rapporter som aggregerar värden i tabellen. Vi tittar också på begreppet vyer.
 
-Vi börjar titta på hur man modellerar databaser med ER-diagram.
+Vi slår ihop resultatet från flera frågor med UNION och sparar resultatet av en fråga i en ny tabell med `INSERT … SELECT`.
 
 
 
@@ -37,22 +34,12 @@ Titta på följande inspelade föreläsningar. Föreläsningarna kan innehålla 
 Läs följande:
 
 1. Kursboken Databasteknik om mer SQL.
-    * Kap 8: Mer om SQL: Aggregatfunktioner, null-värden, yttre join (hoppa över  delen om yttre join)
+    * Kap 8: Mer om SQL: Aggregatfunktioner, null-värden, yttre join (hoppa över delen om yttre join)
 
 Det finns ytterligare ett kapitel i boken som är relaterat till bakgrunden av SQL, det går utanför kursens ram så läs endast vid intresse.
 
 1. Kursboken Databasteknik om databasteknikens grunder.
     * Kap 11: Relationsalgebra
-
-
-{/*
-### Artiklar
-
-Kika igenom följande artiklar.
-
-1. XXX
-*/}
-
 
 
 ### Ai som lärare (instuderingsfrågor)
@@ -68,6 +55,8 @@ Här finns ett antal instuderingsfrågor som hjälper dig att finna information 
 1. Vilken typ av aggregerande funktioner finns i SQL, visa några exempel.
 1. Förklara skillnaden mellan WHERE och HAVING.
 1. Förklara begreppet VYER i SQL och när kan det vara användbart?
+1. Vad gör UNION och vad är skillnaden mot UNION ALL?
+1. Hur fungerar `INSERT … SELECT` och när är det bättre att spara ett resultat i en tabell än att använda en vy?
 
 Här är en [utskrift av när en frågesession genomförts](https://chatgpt.com/share/69738697-53dc-8005-b142-c8aaae2cecc1). Dina svar kan skifta från de som visas. Var alltid kritisk till dina källor.
 
@@ -89,10 +78,7 @@ Jobba igenom övningarna, de förbereder dig inför uppgifterna.
 
 1. Jobba igenom övningen "[Övning databasen World: Aggregerande funktioner och vyer](/kmom02/ovning-world-database-aggregation/)". Övningen jobbar vidare med databasen world och går igenom nya koncept som aggregerande funktioner och vyer.
 
-{/*
-1. Verktyg för att modellera?
-
-*/}
+1. Jobba igenom övningen "[Övning databasen World: UNION och INSERT … SELECT](/kmom02/ovning-world-database-union/)". Övningen visar hur man slår ihop resultatet från flera frågor och hur man sparar resultatet av en fråga i en tabell.
 
 
 
@@ -144,24 +130,18 @@ Andra timmen:
 
 
 
-### Onsdag (preliminär, ej klar)
+### Onsdag
 
-Första timmen:
+* UNION och UNION ALL, rader från olika tabeller.
+* `INSERT … SELECT`, spara ett resultat i en tabell, jämför med en vy.
 
-* ER-modellering med relationer
-* Verktyg för modellering: 
-    * dbdiagram.io
-    * draw.io
-    * PlantUML
 
-Andra timmen:
-
-* ER-modellering, övning med WoW
 
 ### Torsdag
 
 * Övning "join" med databasen World klar
 * Övning "aggregate" med databasen World klar
+* Övning "union" med databasen World klar
 * Veckans uppgift med databasen world påbörjad
 
 </details>
