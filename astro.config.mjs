@@ -69,6 +69,7 @@ export default defineConfig({
 								'labbmiljo/terminal-linux',
 								'labbmiljo/git',
 								'labbmiljo/github',
+								'labbmiljo/dotnet',
 							],
 						},
 						{

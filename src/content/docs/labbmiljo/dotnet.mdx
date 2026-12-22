@@ -1,0 +1,176 @@
+---
+title: ".NET och C#"
+description: Installera och uppdatera .NET SDK, minst version 10.
+author: mos
+revision:
+    "2026-12-22": "(A, mos) Översatt från den generella artikeln dotnet.md."
+sidebar:
+    order: 180
+---
+
+{/* article: dotnet.md (~/g/doc/article), translated to Swedish. Course part: the course repo targets net10.0, so
+SDK 10 is the minimum, in "Vilken version du behöver". */}
+
+.NET är Microsofts plattform, med öppen källkod, för C# och dess verktyg. För att skriva och köra C#-program behöver
+du **.NET SDK** (software development kit), som innehåller kompilatorn, kommandot `dotnet` och den runtime som kör
+programmen. Här installerar du SDK:n med din pakethanterare, kollar vilken version du har och uppdaterar en gammal
+installation.
+
+En ny huvudversion av .NET kommer varje november. De jämna (8, 10) är LTS, long term support, med uppdateringar i tre
+år; de udda (9, 11) är STS, standard term support, i två år. I december 2026 stöds .NET 10 (LTS) och .NET 11 (STS);
+.NET 8 och 9 stöds inte längre.
+
+
+
+## Vilken version du behöver
+
+Ett C#-projekt anger i sin projektfil, `.csproj`, vilken version av .NET det är byggt för:
+
+```xml
+<TargetFramework>net10.0</TargetFramework>
+```
+
+Kursrepot är byggt för `net10.0`, så du behöver **minst .NET SDK 10**.
+
+En nyare SDK bygger projekt för äldre versioner, så SDK 11 bygger också ett `net10.0`-projekt. Men programmet körs med
+runtime för sin egen huvudversion, inte en nyare: för att köra ett `net10.0`-program måste runtime för .NET 10 finnas
+installerad. SDK 10 ger dig båda, så installera den, och gärna en nyare bredvid om du vill.
+
+
+
+## Kolla vad du har
+
+```bash title="Visa vilken SDK kommandot dotnet använder."
+dotnet --version
+```
+
+```text
+10.0.116
+```
+
+Versionen ska vara 10 eller högre. `dotnet --version` visar den SDK som kommandot `dotnet` använder, vilket är den
+nyaste som är installerad. Alla installerade SDK:er och runtimes visar du så här:
+
+```bash title="Visa alla SDK:er och runtimes."
+dotnet --list-sdks
+dotnet --list-runtimes
+```
+
+```text
+8.0.134 [/usr/lib/dotnet/sdk]
+10.0.116 [/usr/lib/dotnet/sdk]
+Microsoft.AspNetCore.App 8.0.34 [/usr/lib/dotnet/shared/Microsoft.AspNetCore.App]
+Microsoft.AspNetCore.App 10.0.16 [/usr/lib/dotnet/shared/Microsoft.AspNetCore.App]
+Microsoft.NETCore.App 8.0.34 [/usr/lib/dotnet/shared/Microsoft.NETCore.App]
+Microsoft.NETCore.App 10.0.16 [/usr/lib/dotnet/shared/Microsoft.NETCore.App]
+```
+
+Flera SDK:er kan finnas installerade samtidigt, här 8 och 10. Om `dotnet` inte hittas installerar du enligt nedan.
+
+
+
+## Installera på Ubuntu och WSL
+
+På Ubuntu 24.04 och senare finns .NET 10 i Ubuntus egna paketkälla.
+
+```bash title="Installera .NET SDK 10 på Ubuntu 24.04 och WSL."
+sudo apt update
+sudo apt install dotnet-sdk-10.0
+```
+
+På Ubuntu 22.04 kommer .NET 10 från Ubuntus backports-källa för .NET, som du lägger till först.
+
+```bash title="Installera .NET SDK 10 på Ubuntu 22.04."
+sudo add-apt-repository ppa:dotnet/backports
+sudo apt update
+sudo apt install dotnet-sdk-10.0
+```
+
+På Ubuntu 24.04 finns även .NET 11 (`dotnet-sdk-11.0`) i backports-källan. På Debian kommer .NET från Microsofts
+paketkälla; kommandona finns på Microsofts sida "Install .NET on Debian" (Läs mer).
+
+
+
+## Installera på Mac
+
+Med Homebrew är casken `dotnet-sdk` den nyaste versionen och `dotnet-sdk@10` är .NET 10.
+
+```bash title="Installera .NET SDK 10 på Mac."
+brew install --cask dotnet-sdk@10
+```
+
+Casken `dotnet-sdk@10` tar med sig den nyaste SDK:n, så du får båda. Utan Homebrew använder du installationsprogrammet
+från https://dotnet.microsoft.com/download.
+
+
+
+## Installera på Windows
+
+I WSL jobbar du i Ubuntu, så där installerar du som ovan. Vill du även ha .NET i Windows, till exempel för en editor
+som körs där, använder du WinGet i PowerShell:
+
+```powershell title="Installera .NET SDK 10 i Windows."
+winget install Microsoft.DotNet.SDK.10
+```
+
+
+
+## Uppdatera
+
+Pakethanteraren uppdaterar inom en huvudversion, med de säkerhetsuppdateringar som kommer ungefär en gång i månaden.
+
+```bash title="Uppdatera på Ubuntu, WSL och Mac."
+# Ubuntu och WSL
+sudo apt update && sudo apt upgrade
+
+# Mac
+brew upgrade
+```
+
+I Windows, i PowerShell:
+
+```powershell title="Uppdatera i Windows."
+winget upgrade Microsoft.DotNet.SDK.10
+```
+
+En ny huvudversion är ett nytt paket: har du en äldre version installerar du `dotnet-sdk-10.0` (eller
+`dotnet-sdk@10`) bredvid den gamla, som ovan. `dotnet sdk check` visar vilka av dina versioner som är uppdaterade och
+vilka som inte längre stöds:
+
+```bash title="Kolla om dina versioner är uppdaterade."
+dotnet sdk check
+```
+
+```text
+.NET SDKs:
+Version       Status
+-----------------------------------------
+8.0.134       .NET 8.0 is out of support.
+10.0.116      Up to date.
+```
+
+En gammal SDK kan ligga kvar, eller tas bort när inget projekt använder den (`sudo apt remove dotnet-sdk-8.0`).
+
+
+
+## Felsökning
+
+| Meddelande | Vad det betyder |
+|---|---|
+| `NETSDK1045: The current .NET SDK does not support targeting .NET 10.0.` | Din nyaste SDK är äldre än projektet. Installera SDK 10. En `global.json` i projektet kan också låsa en gammal SDK |
+| `You must install or update .NET to run this application.` | Runtime för projektets version saknas; felet listar de som hittades. Installera SDK:n för den versionen |
+| `A fatal error occurred. The folder [/usr/share/dotnet/host/fxr] does not exist.` | På Linux är .NET installerat från två paketkällor (Ubuntus och Microsofts). Ta bort den ena, se "package mix ups" under Läs mer |
+| `dotnet` hittas inte direkt efter installationen på Mac eller Windows | Öppna en ny terminal, så att den läser in nya `PATH` |
+
+
+
+## Läs mer
+
+- Install .NET on Ubuntu: https://learn.microsoft.com/en-us/dotnet/core/install/linux-ubuntu-install
+- Install .NET on Debian: https://learn.microsoft.com/en-us/dotnet/core/install/linux-debian
+- Install .NET on macOS: https://learn.microsoft.com/en-us/dotnet/core/install/macos
+- Install .NET on Windows, WinGet: https://learn.microsoft.com/en-us/dotnet/core/install/windows
+- Vilken SDK och runtime som används: https://learn.microsoft.com/en-us/dotnet/core/versions/selection
+- Versioner och support, LTS och STS: https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core
+- Package mix ups on Linux: https://learn.microsoft.com/en-us/dotnet/core/install/linux-package-mixup
+- Homebrew-casken: https://formulae.brew.sh/cask/dotnet-sdk@10
