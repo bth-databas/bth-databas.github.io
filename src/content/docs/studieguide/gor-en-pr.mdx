@@ -9,15 +9,17 @@ sidebar:
 import Figure from '@components/CustomFigure.astro';
 import YouTube from '@components/YouTube.astro';
 
-Följ denna instruktionen för att göra en pull request (PR) för att lämna in uppgiften i kmom03 (kmom06 och kmom10).
+Följ denna instruktionen för att göra en pull request (PR) för att lämna in uppgiften i kmom03 (kmom06, kmom10).
 
-Artikeln visar hur du gör mot kmom03, men samma upplägg gäller för kmom06 och kmom10, det är endast branchen som skiljer som du gör inlämningen mot.
+Denna artikel visar hur du gör din första PR i kmom03. Därefter, i kmom06 och kmom10, gör du på samma sätt, men du byter ut "kmom03" mot det kmom du jobbar med.
 
 
 
 ## Förutsättning
 
-Du har uppfyllt kraven i uppgiften kmom03, kmom02 samt kmom01.
+Du har uppfyllt kraven i de kmom som inlämningen omfattar: kmom01-03, kmom04-06 eller kmom07-10.
+
+Du har taggat och pushat ditt repo och [testerna går igenom](/studieguide/automatiserade-tester/) när du kör dem själv.
 
 
 
@@ -42,6 +44,13 @@ Följ stegen nedan för att skapa en PR.
 ### Gå till din kod på GitHub
 
 Du gör detta med hjälp av GitHub. Se till att du har pushat din aktuella kodbas till GitHub och öppna webbläsaren mot din kod på GitHub.
+
+import pr1 from '@assets/pr/pr1.png';
+
+<Figure 
+    src={pr1}
+    caption="Kodbas på GitHub."
+/>
 
 
 
@@ -112,6 +121,8 @@ Som **assignees** lägger du in dig själv.
 Som **label** lägger du in "submitted".
 
 Nu kan du lägga till din PR genom att klicka knappen "Create pull request".
+
+När PR:en är skapad startar testerna i GitHub Actions. Resultatet syns längst ned i din PR.
 
 
 

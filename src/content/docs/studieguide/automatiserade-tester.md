@@ -1,53 +1,39 @@
 ---
-title: "Automatiserade tester" 
-description: Så här kan du testa ditt eget repo inför en inlämning.
+title: "Automatiserade tester"
+description: Så här testar du ditt eget repo inför en inlämning.
 sidebar:
     order: 0860
 ---
 
-När du gör en inlämning så körs ett antal automatiserade tester för att kontroller att ditt repo innehåller tom som förväntas enligt kraven.
+Ditt kursrepo innehåller kursens tester i katalogen `tests/`. Testerna anropar kommandona i din app mot en
+testdatabas och kontrollerar att svaren blir de som kraven säger. Det finns tester för varje kmom från kmom03.
 
-Det är bra att säkerställa att din inlämning passerar dessa tester, innan du gör din PR.
-
-Detta dokument ivsar hur du kan installera och använda verktyget.
-
+När du gör en PR i kmom03, kmom06 och kmom10 så körs testerna i GitHub Actions, för alla kmom fram till och med det
+du lämnar in. Kör dem själv innan du gör din PR, så hittar du felen först.
 
 
-## Installera och uppdatera
 
-Du går till ditt repo och sedan installerar du verktyget som en npm-modul.
+## Kör testerna
 
-```bash
-npm install @dbwebb/databas --save-dev
-```
-
-Uppdatera din lokala installtion till den senaste versionen av verktyget.
+Stå i roten av ditt kursrepo. Så här kör du testerna för ett kmom, till exempel kmom03.
 
 ```bash
-npm update @dbwebb/databas@latest
+dotnet test tests --filter Kmom=03
 ```
 
-
-## Testkör ditt repo
-
-Du kan köra tester mot ett specifikt kursmoment. Om du väljer ett högre kursmoment så kommer det även att köras tester för de tidigare kursmomenten.
-
-För att tex testa ditt kmom03 så skriver du följande.
+Så här kör du alla tester.
 
 ```bash
-npx @dbwebb/databas check kmom03
+dotnet test tests
 ```
 
-<!--
-Om du vill testa dina labbar så anger du vilka labbar som du vill testa, så här kan du testa de labbar som omfattas av kmom03.
-
-```bash
-npx @dbwebb/databas check lab lab_01 lab_02 lab_03
-```
--->
+Testerna behöver en MariaDB som är igång, samma som du använder för din app.
 
 
 
-## Dokumentation
+## När ett test inte går igenom
 
-Du kan läsa om verktyget via dess paket-sida [`@dbwebb/databas`](https://www.npmjs.com/package/@dbwebb/databas), därifrån kan du också nå dess källkod.
+Läs utskriften: den visar vilket test som gick fel, vilket kommando det körde och vad det fick tillbaka jämfört med
+vad det väntade sig. Rätta din kod, kör testet igen, och fortsätt tills alla går igenom.
+
+Ändra inte i testerna. Det är kursens tester som körs när din PR bedöms, inte din kopia av dem.

@@ -19,9 +19,9 @@ Om du missar en deadline så kan du inte räkna med att det blir rättat. Men de
 
 ## Automatiserade tester
 
-I samband med att din inlämning bedöms så körs ett antal automatiserade tester som kontrollerar att din inlämning uppfyller alla krav i de kmom som inlämningen omfattar.
+När du gör din PR så körs kursens automatiserade tester i GitHub Actions. De kontrollerar att kommandona i din app fungerar som kraven säger, för alla kmom som inlämningen omfattar. Testerna behöver gå igenom för att din inlämning skall bli godkänd.
 
-Du kan själv installera verktyget som kör dessa tester så att du kan köra dem själv, innan läraren gör det. Läs mer om hur du installerar och använder verktyget i "[Automatiserade tester](/studieguide/automatiserade-tester/)".
+Du kan köra samma tester själv innan du gör din PR. Läs hur i "[Automatiserade tester](/studieguide/automatiserade-tester/)".
 
 
 
@@ -53,7 +53,7 @@ Vanligtvis gäller att du får en möjlighet att komplettera, om det inte lyckas
 
 ### Underkänd U / F
 
-Om din inlämning bedöms saknr delar, eller inte uppfylla alla kraven, och komplettering känns inte som ett alternativ, då sätter läraren betyget U (kmom03, kmom06) eller F (kmom10) vilket ger din inlämning ett underkänt betyg.
+Om din inlämning bedöms sakna delar, eller inte uppfylla alla kraven, och komplettering känns inte som ett alternativ, då sätter läraren betyget U (kmom03, kmom06) eller F (kmom10) vilket ger din inlämning ett underkänt betyg.
 
 Då får då möjlighet att göra en ny inlämning till nästa ordinarie inlämningstillfälle.
 
@@ -69,7 +69,7 @@ På detta viset försöker vi hitta ett sätt att ge studenten den feedback som 
 
 ## Kursens slutbetyg
 
-Det finns ett eget dokument som beskriver [hur kursens slutbetyg sätts](https://bth-webtec.github.io/website/intro/bedomning-och-betygsattning/) och vilka bedömningskriterier som ligger bakom.
+Det finns ett eget dokument som beskriver [hur kursens slutbetyg sätts](/intro/bedomning-och-betygsattning/) och vilka bedömningskriterier som ligger bakom.
 
 
 

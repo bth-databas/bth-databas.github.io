@@ -11,7 +11,7 @@ Som ett sista steg i varje kursmoment skall du redovisa. Gör så här.
 
 ## Skriv redovisningstext
 
-Du skriver din redovisningstext i filen `README.md` som finns för varje kmom i ditt kursrepo.
+Du skriver din redovisningstext i filen `kmom/NN/README.md` i ditt kursrepo, till exempel `kmom/01/README.md` för kmom01.
 
 I din redovisningstext beskriver du dina reflektioner från kursmomentet, vad som gick bra och om något var mer utmanande. Reflektera över svårigheter, problem, lösningar, erfarenheter, lärdomar, resultatet, etc.
 
@@ -20,10 +20,6 @@ Besvara de specifika frågor som finns för varje uppgift och kursmoment.
 Skriv ett stycke om totalt 15-20 meningar för varje kursmoment. Försök väva in frågorna i löpande text.
 
 Kan du koppla och jämföra (reflektera, resonera) dina lärdomar från nuvarande kursmoment mot andra kursmoment, kurser eller andra lärdomar du har sedan tidigare? Sånt gillar lärare.
-
-{/*
-Läs gärna hur du kan skriva [en bra redovisningstext](kurser/faq/att-skriva-en-bra-redovisningstext).
-*/}
 
 
 
@@ -45,41 +41,24 @@ Du kan använda följande versioner för dina taggar.
 | v8.0.0   | kmom08 |
 | v10.0.0  | kmom10 |
 
-Tagga ditt repo så här.
+Tagga ditt repo och pusha både repo och tagg till GitHub.
 
-```bash title="Lägg till en tagg på ditt repo med versionsnummer."
-git tag -a v1.0.0 -m "Ready with kmom01"
+```bash title="Tagga och pusha inlämningen av kmom01."
+git tag v1.0.0
+git push origin main --tags
 ```
 
-Om du gör ändringar så taggar du din nya inlämning med ett högre versionsnummer, till exempel 1.0.1 eller 1.1.0, du kan själv bestämma vilken version som känns lämplig.
-
-Nu kan du pusha både tagg och repo till GitHub.
-
-```bash title="Pusha repo inklusive taggar."
-git push
-git push --tags
-```
-
-I framtiden kommer du (troligen) att använda versionsnummer enligt något som heter "[Semantic versioning](https://semver.org/)", kika gärna på hur det fungerar.
+Om du gör ändringar så taggar du din nya inlämning med ett högre versionsnummer, till exempel `v1.0.1`. Hur du jobbar med taggar står i [Jobba med Git](/kursrepo/git/#git-tag).
 
 
 
 ## Självtest
 
-Den vanligaste anledningen till komplettering är att man missat någon liten del som står i kraven för uppgiften. Gör en egen självtest att du uppfyller alla kraven i uppgiften, det kan spara en del tid. Dessutom vill man alltid göra en perfekt inlämning, eller hur?
+Den vanligaste anledningen till komplettering är att man missat någon liten del som står i kraven för uppgiften. Gör en egen självtest att du uppfyller alla kraven i uppgiften, och [kör testerna](/studieguide/automatiserade-tester/) från kmom03, det kan spara en del tid. Dessutom vill man alltid göra en perfekt inlämning, eller hur?
 
 Kontrollera att GitHub verkligen innehåller den allra senaste versionen av din kod. Dubbelkolla på GitHub att senaste versionen/committen av din kod finns där, du kan tex titta i "Latest commit" på GitHub-sidan för ditt repo.
 
 Dubbelkolla även att sista versionen av din redovisningstext finns publicerat på GitHub Pages. 
-
-{/*
-Missa inte att köra lintern.
-
-```bash title="Kör eslint."
-# Gå till roten av ditt kursrepo
-npx eslint
-```
-*/}
 
 
 
@@ -95,7 +74,7 @@ Det sker ingen betygsättning, bedömning eller återkoppling när du är klar o
 
 Det sker ingen betygsättning, bedömning eller återkoppling när du är klar och lämnar in kmom07 och kmom08. 
 
-**När du lämnar in kmom10** rättas den och samtidigt kontrolleras att du har godkänt på inlämningen för kmom03 och kmom06 samt kmom07. kmom08. Därefter får du ditt godkända betyg A-E eller Fx för komplettering eller F för underkänt. Betyget på kmom10 blir också ditt slutbetyg på kursen.
+**När du lämnar in kmom10** rättas den och samtidigt kontrolleras att du har godkänt på inlämningen för kmom03 och kmom06 samt kmom07 och kmom08. Därefter får du ditt godkända betyg A-E eller Fx för komplettering eller F för underkänt. Betyget på kmom10 blir också ditt slutbetyg på kursen.
 
 
 
@@ -105,31 +84,4 @@ I samband med att du lämnar in kmom03, kmom06 och kmom10 skall du även göra e
 
 Läraren kommer då att titta på din inlämning och betygsätta den.
 
-
-
-{/*
-Testa din inlämning
----------------------------------------
-
-Du kan själv testköra rättningsprocessen via följande kommando.
-
-```text
-dbwebb test kmom01
-```
-
-Byt ut kmom01 mot det kursmoment du vill inspektera.
-
-Den som rättar och kontrollerar din inlämning utgår från ovan kommando.
-
-Du kan själv provköra och se samma resultat som rättaren ser. Det är en mycket god idé att alltid testköra sin inlämning på samma sätt som rättaren gör. Du sparar tid genom att själv upptäcka eventuella slarvfel.
-*/}
-
-
-{/*
-Feedback och frågor 
----------------------------------------
-
-[Vilken feedback kan jag förvänta mig](kurser/faq/vilken-feedback-far-man-pa-inlamningarna)?
-
-Ställ dina frågor och funderingar i de kanaler som erbjuds i kursen. Se till att du får dina frågor besvarade. Fråga igen om något är oklart. Se till att din fråga alltid blir besvarad.
-*/}
+Hur du gör en PR står i [Gör en PR (kmom03/06/10)](/studieguide/gor-en-pr/), och hur den bedöms i [Bedömning av PR](/studieguide/bedomning-av-pr/).

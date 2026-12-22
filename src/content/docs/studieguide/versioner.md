@@ -11,11 +11,13 @@ Om du påbörjat den äldre version av kursen så skall du också slutföra denn
 
 ## Äldre versioner av kursmaterial
 
+Under vårterminen 2026 användes [den förra versionen av webbplatsen](https://bth-databas.github.io/website/), med kursrepot från `template-student`. Från vårterminen 2027 bygger kursen på kursrepot `databas-template`, med en app i C# som växer genom kursen.
+
 Från vårterminen 2022 till och med våren 2025 användes kursen [databas version 2](http://dbwebb.se/kurser/databas-v2).
 
 Från vårterminen 2018 till och med våren 2021 användes kursen [databas version 1](http://dbwebb.se/kurser/databas-v1).
 
-Undet vårterminen 2017 gavs kursen [dbjs version 1](https://dbwebb.se/kurser/dbjs-v1).
+Under vårterminen 2017 gavs kursen [dbjs version 1](https://dbwebb.se/kurser/dbjs-v1).
 
 
 
