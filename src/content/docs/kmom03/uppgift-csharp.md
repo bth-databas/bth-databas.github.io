@@ -95,7 +95,7 @@ classicmodels> customer list "Leslie Jennings"
 
 ## Testerna
 
-Testerna för kmom03 går igenom när kommandona fungerar som kraven säger. När ett test misslyckas säger meddelandet vilket krav som inte är uppfyllt.
+Testerna för kmom03 går igenom när kommandona fungerar som kraven säger. När ett test misslyckas säger meddelandet vilket krav som inte är uppfyllt. Kör testerna från repots rot, inte från `app/`.
 
 ```bash
 dotnet test tests --filter Kmom=03
