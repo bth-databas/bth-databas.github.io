@@ -3,6 +3,7 @@ title: "Övning databasen World: SELECT och rapporter"
 description: "Övning för att träna på hur en databas ser ut och hur man kan skapa rapporter från den med SQL."
 author: mos
 revision:
+    "2026-12-13": "(B, mos) Översyn inför VT27."
     "2026-01-09": "(A, mos) Första versionen."
 sidebar:
     order: 0010
@@ -10,14 +11,6 @@ sidebar:
 
 import Figure from '@components/CustomFigure.astro';
 import YouTube from '@components/YouTube.astro';
-
-{/*
-TODO
-
-* 
-* 
-
-*/}
 
 I denna övningen skall vi använda en befintlig databas som heter World. Databasen innehåller information om världens länder, städer och kontinenter. Vi skall läsa in databasen i vår MariaDB-server och sedan använda både terminalklienten och desktopklienten för att skapa SQL-frågor mot databasen.
 
@@ -28,8 +21,6 @@ I denna övningen skall vi använda en befintlig databas som heter World. Databa
 Du har installerat labbmiljön för kursen och du har tillgång till terminalklienten och desktopklienten.
 
 Du är van att navigera i terminalen.
-
-Du kan grunderna i SQL.
 
 
 
@@ -79,7 +70,7 @@ Om du inte ser nån utskrift så har det (troligen) gått bra.
 
 Du kan du verifiera att databasen finns genom att lista databaserna i terminalklienten.
 
-```sql title="Verifiera att databasen world finns"
+```bash title="Verifiera att databasen world finns"
 mariadb world -e "SHOW TABLES"
 ```
 

@@ -2,20 +2,13 @@
 title: "Uppgift: Databasen World (kmom01)" 
 description: "Uppgift att använda en databas och ställa frågor mot den."
 revision:
+    "2026-12-13": "(B) Översyn inför VT27."
     "2026-01-09": "(A) Första versionen."
 sidebar:
     order: 0010
 ---
 
 Denna uppgift görs som en del av kmom01.
-
-<!--
-TODO
-
-* 
--->
-
-
 
 ## Förutsättning
 
@@ -29,7 +22,13 @@ Du behöver ha jobbat igenom "Övning med databasen World och SELECT".
 
 Utför följande krav.
 
-1. Spara all din kod i filen `kmom/01/world1/task.sql`, tillsammans med kommentarer ovanför varje uppgift så att det blir enkelt att se vilken uppgift som är löst. 
+1. Spara all din kod i filen `kmom/01/world1/task.sql`, tillsammans med kommentarer ovanför varje uppgift så att det blir enkelt att se vilken uppgift som är löst.
+
+1. Filen skall gå att köra i sin helhet mot databasen world, utan fel. Kontrollera det från roten av ditt kursrepo.
+
+    ```bash
+    mariadb --table world < kmom/01/world1/task.sql
+    ```
 
 
 
@@ -37,7 +36,7 @@ Utför följande krav.
 
 Skapa SQL-kod för att besvara följande frågor. När man kör din SQL-kod skall man se svaret på respektive fråga.
 
-1. Visa alla länder som ligger i Norden (Region) och sortera dem i stigande ordning efter befolkning. Visa ländernas namn, region och befolkning. Sortera tabellen i stigande ordning efter befolkning.
+1. Visa alla länder som ligger i Norden (Region) och sortera dem i stigande ordning efter befolkning. Visa ländernas namn, region och befolkning.
 
 1. Hitta alla länder som ligger i Europa och har en befolkning större än 10 miljoner. Visa ländernas namn, kontinent och befolkning. Sortera tabellen i sjunkande ordning efter befolkning.
 
