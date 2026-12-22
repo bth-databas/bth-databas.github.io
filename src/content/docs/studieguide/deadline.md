@@ -5,50 +5,50 @@ sidebar:
     order: 1000
 ---
 
-This is how the deadlines work in this course.
+Så här fungerar deadlines i den här kursen.
 
-Plan A should always be to meet the deadlines. Create a plan B if you need to, the information below should present the guidelines for plan B.
-
-
-
-## What about a deadline in this course?
-
-If you reach the deadline - be satisfied with yourself. It's good practice to reach a deadline. It is one of the proofs one can present of doing good work. That is what is expected of you as a professional individual.
-
-I will grade the incoming submissions "within 15 work days".
+Plan A bör alltid vara att hålla deadlines. Gör en plan B om du behöver, informationen nedan visar vad som gäller för plan B.
 
 
 
-## Can you extend a deadline "for me, please"?
+## Vad gäller för en deadline i kursen?
 
-> I have a real good excuse, can you extend the deadline for me?
+Om du klarar deadline, var nöjd med dig själv. Det är bra träning att hålla en deadline. Det är ett av bevisen man kan visa upp på att man gör ett bra jobb, och det är vad som förväntas av dig som yrkesperson.
 
-No. That is unfair to the ones making the deadline and takes away the pressure and satisfaction of actually meeting a deadline.
-
-I am usually not comfortable with changing deadlines, nor extending them, so consider them as being fixed to a date and to a time.
-
-It does not depend on your excuse, it depends on my view of deadlines and how they affect the student group at large.
+Jag rättar inlämningarna "inom 15 arbetsdagar".
 
 
 
-## What is the consequence of missing a deadline?
+## Kan du flytta deadline "för mig, snälla"?
 
-> What happens if I submit on Sunday or Monday or next Friday?
+> Jag har en riktigt bra anledning, kan du förlänga deadline för mig?
 
-Missing the deadline means you are sorted in another hat (or pile). All submissions in that hat are not guaranteed to be graded within 15 working days. They are graded later, or when time gets free, or when the next re-submission date is.
+Nej. Det är orättvist mot dem som håller deadline, och det tar bort pressen och tillfredsställelsen i att faktiskt klara en deadline.
 
+Jag ändrar eller förlänger sällan deadlines, så se dem som fasta till ett datum och en tid.
 
-
-## When is later?
-
-You can be sure on that it will be graded at the next deadline for re-submission. There is "always" a next date to do re-submissions.
+Det beror inte på din anledning, utan på min syn på deadlines och hur de påverkar studentgruppen i stort.
 
 
 
-## What are your recommendation?
+## Vad händer om jag missar en deadline?
 
-Proceed with your work. Do your best. Submit when you are done, even if its is after the deadline.
+> Vad händer om jag lämnar in på söndag, måndag eller nästa fredag?
 
-Try to improve your skills of meeting a deadline. Such skills are highly appreciated in any work environment.
+Missar du deadline så sorteras din inlämning i en annan hög. Inlämningarna i den högen rättas inte garanterat inom 15 arbetsdagar. De rättas senare, när det finns tid, eller vid nästa tillfälle för ominlämning.
 
-Cross your thumbs and hope for the best of grading, it might come sooner, but expect the worse if you miss the deadline.
+
+
+## När är senare?
+
+Du kan vara säker på att den rättas vid nästa deadline för ominlämning. Det finns "alltid" ett nästa tillfälle för ominlämning.
+
+
+
+## Vad rekommenderar du?
+
+Fortsätt med ditt arbete. Gör ditt bästa. Lämna in när du är klar, även om det är efter deadline.
+
+Försök bli bättre på att hålla deadlines. Det är en förmåga som uppskattas på alla arbetsplatser.
+
+Håll tummarna och hoppas på det bästa, rättningen kan komma tidigare, men räkna med det sämsta om du missar deadline.
