@@ -1,5 +1,5 @@
 ---
-title: "Uppgift: Databasen World (kmom01)" 
+title: "Uppgift: Databasen World"
 description: "Uppgift att använda en databas och ställa frågor mot den."
 revision:
     "2026-12-22": "(C) Sorteringen i rapporten utskriven, filen i sql/world/."
@@ -104,3 +104,19 @@ Du får tre ledtrådar, om du vill. Försök först med manualen och använd din
 | Nordic Countries | Faroe Islands          | Tórshavn               |          14 542 |
 +------------------+------------------------+------------------------+-----------------+
 ```
+
+
+
+## Avslutningsvis
+
+Kör filen en sista gång och se att alla svar och rapporter skrivs ut utan fel. Kör sedan kontrollen av inlämningen, committa och pusha.
+
+```bash
+mariadb --table world < sql/world/kmom01.sql
+bash scripts/check-submission.sh kmom01
+git add sql/world/kmom01.sql
+git commit -m "Uppgiften Databasen World"
+git push
+```
+
+Kontrollen påminner om redovisningstexten och taggen tills de är klara. Hur du lämnar in står under [Inlämning på kmom01-sidan](/kmom01/#inlämning).
