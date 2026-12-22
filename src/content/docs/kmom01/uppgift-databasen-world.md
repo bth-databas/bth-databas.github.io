@@ -2,6 +2,7 @@
 title: "Uppgift: Databasen World (kmom01)" 
 description: "Uppgift att använda en databas och ställa frågor mot den."
 revision:
+    "2026-12-22": "(C) Sorteringen i rapporten utskriven, filen i sql/world/."
     "2026-12-13": "(B) Översyn inför VT27."
     "2026-01-09": "(A) Första versionen."
 sidebar:
@@ -14,7 +15,7 @@ Denna uppgift görs som en del av kmom01.
 
 Du har tillgång till ditt kursrepo.
 
-Du behöver ha jobbat igenom "[Övning databasen World: SELECT och rapporter](/kmom01/ovning-world-database-with-select/)".
+Du har jobbat igenom "[Övning databasen World: SELECT och rapporter](/kmom01/ovning-world-database-with-select/)".
 
 
 
@@ -52,7 +53,7 @@ Skapa SQL-kod för att besvara följande frågor. När man kör din SQL-kod skal
 
 Skapa SQL-kod för att generera följande rapporter. Din SQL-kod skall generera **exakt samma rapport** som finns i utskriften nedan.
 
-1. Slå ihop tabellerna country och city för att visa alla länder i norden och deras huvudstäder. Visa regionen, landets namn och huvudstadens namn samt hur många som bor i huvudstaden. Sortera tabellen och byt ut rubrikerna i resultatet för att göra dem mer beskrivande.
+1. Slå ihop tabellerna country och city för att visa alla länder i norden och deras huvudstäder. Visa regionen, landets namn och huvudstadens namn samt hur många som bor i huvudstaden. Sortera efter huvudstadens namn och byt ut rubrikerna i resultatet för att göra dem mer beskrivande.
 
 ```txt
 +------------------+------------------------+------------------------+-----------------+
@@ -66,12 +67,11 @@ Skapa SQL-kod för att generera följande rapporter. Din SQL-kod skall generera 
 | Nordic Countries | Sweden                 | Stockholm              |          750348 |
 | Nordic Countries | Faroe Islands          | Tórshavn               |           14542 |
 +------------------+------------------------+------------------------+-----------------+
-7 rows in set (0,001 sec)
 ```
 
 __ÖVERKURS UTMANING__ Klarar du även av att skapa följande variant på rapporten? Du ser vad som är skillnaden under "Antal invånare"? 
 
-Du får tre ledtrådar, om du vill. Manualen är din vän. Om du klarar det med enbart hjälp av manualen så är det bonuspoäng. Använd din Ai-kompis som en allra sista utväg.
+Du får tre ledtrådar, om du vill. Försök först med manualen och använd din AI-kompis som en sista utväg.
 
 <details><summary>Ledtråd 1</summary>
 
@@ -104,9 +104,3 @@ Du får tre ledtrådar, om du vill. Manualen är din vän. Om du klarar det med 
 | Nordic Countries | Faroe Islands          | Tórshavn               |          14 542 |
 +------------------+------------------------+------------------------+-----------------+
 ```
-
-
-
-## Avslutningsvis
-
-Det var en start på SELECT och att jobba med databaser.

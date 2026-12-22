@@ -1,114 +1,64 @@
 ---
-title: "Övning databasen World: SELECT och rapporter" 
-description: "Övning för att träna på hur en databas ser ut och hur man kan skapa rapporter från den med SQL."
+title: "Övning databasen World: SELECT och rapporter"
+description: "Övning där du läser in databasen world, undersöker dess tabeller och skapar rapporter med SELECT och din första JOIN."
 author: mos
 revision:
+    "2026-12-22": "(C, mos) Övningen skriven på svenska här, tidigare en README på GitLab."
     "2026-12-13": "(B, mos) Översyn inför VT27."
     "2026-01-09": "(A, mos) Första versionen."
 sidebar:
     order: 0010
 ---
 
-import Figure from '@components/CustomFigure.astro';
-import YouTube from '@components/YouTube.astro';
+I denna övningen läser du in databasen world i din MariaDB-server och undersöker vad den innehåller. Du ställer frågor med SELECT, filtrerar med WHERE, sorterar med ORDER BY och avslutar med att slå ihop två tabeller med JOIN.
 
-I denna övningen skall vi använda en befintlig databas som heter World. Databasen innehåller information om världens länder, städer och kontinenter. Vi skall läsa in databasen i vår MariaDB-server och sedan använda både terminalklienten och desktopklienten för att skapa SQL-frågor mot databasen.
+På några ställen står **Prova själv**. Försök först på egen hand, lösningen ligger hopfälld under. Ta hjälp av [manualen för SELECT](https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/selecting-data/select).
 
 
 
 ## Förutsättningar
 
-Du har installerat labbmiljön för kursen och du har tillgång till terminalklienten och desktopklienten.
-
-Du är van att navigera i terminalen.
+Du har installerat labbmiljön med MariaDB, terminalklienten och desktopklienten.
 
 
 
 ## Spara ditt arbete i ditt kursrepo
 
-I ditt kursrepo finns katalogen `sql/world` där du sparar ditt arbete med denna övning:
-
-```bash title="Gå till katalogen för övningen"
-# Gå till ditt kursrepo
-cd sql/world
-
-# Öppna katalogen i VS Code
-code .
-```
-
-Skapa filen `select.sql` och spara all SQL-kod du skriver på egen hand under övningen i den filen.
-
-Börja med att lägga till följande header i filen `select.sql`.
+Spara all SQL-kod du skriver i filen `sql/world/select.sql` i ditt kursrepo. Börja filen med en header.
 
 ```sql title="select.sql"
--- SQL-kod för övningen Databasen World
+-- SQL-kod för övningen Databasen World: SELECT och rapporter
 -- Kurs: Databasteknik
 -- Författare: Ditt Namn
 -- Datum: ÅÅÅÅ-MM-DD
 ```
 
-Uppdatera med rätt datum och namn. Du kan skriva kommentarerna på engelska om du vill.
+Du kan skriva frågorna i terminalklienten och kopiera dem till filen, eller skriva dem i filen och köra hela filen.
+
+```bash title="Kör filen mot databasen world, från roten av kursrepot"
+mariadb --table world < sql/world/select.sql
+```
 
 
 
-## Ladda in databasen world från backupfilen
+## Läs in databasen world
 
-I ditt kursrepo ligger en backupfil för databasen World som du kan använda för att läsa in databasen i din MariaDB-server. Du hittar backupfilen i `example/db/world.sql`.
+Databasen world är en exempeldatabas från MySQL med världens länder, städer och språk. Du hittar [mer om den i MySQL-dokumentationen](https://dev.mysql.com/doc/world-setup/en/). En backup av databasen ligger i ditt kursrepo i `example/db/world.sql`. Öppna filen i din texteditor och titta: den innehåller SQL som skapar databasen `world`, dess tabeller och innehållet i dem.
 
-Du kan läsa in den så här i terminalklienten.
+Läs in den från roten av ditt kursrepo. Ser du ingen utskrift så har det gått bra.
 
-```bash title="Läs in databasen world i terminalklienten"
-# Om du står i roten av ditt kursrepo
+```bash
 mariadb < example/db/world.sql
-
-# Om du står i katalogen sql/world
-mariadb < ../../example/db/world.sql
 ```
 
-Om du inte ser nån utskrift så har det (troligen) gått bra.
+Starta terminalklienten, välj databasen och se vilka tabeller den har.
 
-Du kan verifiera att databasen finns genom att lista dess tabeller i terminalklienten.
-
-```bash title="Verifiera att databasen world finns"
-mariadb world -e "SHOW TABLES"
-```
-
-Utskriften kan se ut så här.
-
-```text title="Exempelutskrift från SHOW TABLES"
-$ mariadb world -e "SHOW TABLES"
-+-----------------+
-| Tables_in_world |
-+-----------------+
-| city            |
-| country         |
-| countrylanguage |
-+-----------------+
-```
-
-Nu kan du öppna terminalklienten mot databasen world.
-
-```bash title="Öppna terminalklienten mot databasen world"
-mariadb
-```
-
-När du kommit in i klienten kan du byta till databasen world och dubbelkolla vilka tabeller som finns i databasen igen.
-
-```sql title="Byt till databasen world"
+```sql
 USE world;
-
 SHOW TABLES;
 ```
 
-Det kan se ut så här när du kör kommandona.
-
-```text title="Exempelutskrift från USE och SHOW TABLES"
-$ mariadb
-
-MariaDB [(none)]> USE world;
-Database changed
-
-MariaDB [world]> SHOW TABLES;
+```text
 +-----------------+
 | Tables_in_world |
 +-----------------+
@@ -116,21 +66,251 @@ MariaDB [world]> SHOW TABLES;
 | country         |
 | countrylanguage |
 +-----------------+
-3 rows in set (0,000 sec)
 ```
 
-Nu är du redo att börja jobba med övningen.
+
+
+## Tabellernas struktur
+
+När du möter en ny databas vill du först veta hur tabellerna ser ut. `DESCRIBE` visar en tabells kolumner.
+
+```sql
+DESCRIBE city;
+```
+
+```text
++-------------+----------+------+-----+---------+----------------+
+| Field       | Type     | Null | Key | Default | Extra          |
++-------------+----------+------+-----+---------+----------------+
+| ID          | int(11)  | NO   | PRI | NULL    | auto_increment |
+| Name        | char(35) | NO   |     |         |                |
+| CountryCode | char(3)  | NO   | MUL |         |                |
+| District    | char(20) | NO   |     |         |                |
+| Population  | int(11)  | NO   |     | 0       |                |
++-------------+----------+------+-----+---------+----------------+
+```
+
+`SHOW CREATE TABLE` visar den SQL som skapade tabellen, med primärnyckel (`PRIMARY KEY`) och främmande nycklar (`FOREIGN KEY`). Avsluta med `\G` i stället för `;` så skrivs resultatet radvis.
+
+```sql
+SHOW CREATE TABLE city \G
+```
+
+Gör samma sak för `country` och `countrylanguage`. Titta sedan på några rader ur varje tabell.
+
+```sql
+SELECT * FROM city LIMIT 5;
+```
+
+Vill du se tabellerna som en bild så kan desktopklienten rita dem åt dig. I MySQL Workbench väljer du "Database → Reverse Engineer..." och följer instruktionerna. Jämför med ER-diagrammet på [kmom01-sidan](/kmom01/).
 
 
 
-## Övningen
+## Sverige i tabellen country
 
-Övningen ligger i en artikel i ett repo på GitLab och är beskriven i en README.md fil. Du kan hitta den SQL-kod som används i övningen på samma plats.
+Tabellen `country` har många kolumner, så välj ut de du behöver.
 
-Genomför nu övningen som du hittar här:
+```sql
+SELECT Code, Name
+FROM country
+WHERE Code = 'SWE';
+```
 
-* [World database and SQL: Get going with SELECT](https://gitlab.com/mikael-roos/database/-/tree/main/sql/world/get-going-v2)
+**Prova själv:** ändra frågan så att även Norge visas.
 
-Glöm inte att spara all SQL-kod du skriver i filen `select.sql` i ditt kursrepo.
+<details>
+<summary>Lösning</summary>
 
-När du är klar med övningen så finns det en uppgift som bygger på övningen.
+```sql
+SELECT Code, Name
+FROM country
+WHERE Code = 'SWE' OR Name = 'Norway';
+```
+
+</details>
+
+**Prova själv:** `SELECT * FROM country WHERE Code = 'SWE';` visar alla kolumner. Begränsa den till en rapport som ser ut så här.
+
+```text
++------+--------+-----------+-----------+------------------+-----------------+-----------+------------+
+| Code | Name   | LocalName | Continent | Region           | HeadOfState     | IndepYear | Population |
++------+--------+-----------+-----------+------------------+-----------------+-----------+------------+
+| SWE  | Sweden | Sverige   | Europe    | Nordic Countries | Carl XVI Gustaf |       836 |    8861400 |
++------+--------+-----------+-----------+------------------+-----------------+-----------+------------+
+```
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT
+    Code,
+    Name,
+    LocalName,
+    Continent,
+    Region,
+    HeadOfState,
+    IndepYear,
+    Population
+FROM country
+WHERE Code = 'SWE';
+```
+
+En kolumn per rad gör längre frågor lättare att läsa.
+
+</details>
+
+
+
+## Språken i Sverige
+
+```sql
+SELECT * FROM countrylanguage WHERE CountryCode = 'SWE';
+```
+
+**Prova själv:** sortera rapporten så att språket med högst procent kommer överst. Vänd sedan på ordningen.
+
+```text
++-------------+---------------------------+------------+------------+
+| CountryCode | Language                  | IsOfficial | Percentage |
++-------------+---------------------------+------------+------------+
+| SWE         | Swedish                   | T          |       89.5 |
+| SWE         | Finnish                   | F          |        2.4 |
+| SWE         | Southern Slavic Languages | F          |        1.3 |
+| SWE         | Arabic                    | F          |        0.8 |
+| SWE         | Spanish                   | F          |        0.6 |
+| SWE         | Norwegian                 | F          |        0.5 |
++-------------+---------------------------+------------+------------+
+```
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT * FROM countrylanguage WHERE CountryCode = 'SWE' ORDER BY Percentage DESC;
+SELECT * FROM countrylanguage WHERE CountryCode = 'SWE' ORDER BY Percentage ASC;
+```
+
+</details>
+
+**Prova själv:** visa bara det officiella språket i Sverige.
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT *
+FROM countrylanguage
+WHERE CountryCode = 'SWE' AND IsOfficial = 'T';
+```
+
+</details>
+
+
+
+## Städerna i Sverige
+
+```sql
+SELECT * FROM city WHERE CountryCode = 'SWE';
+```
+
+**Prova själv:** visa de svenska städer som har fler än 110 000 men färre än 117 500 invånare.
+
+```text
++------+-------------+-------------+-------------------+------------+
+| ID   | Name        | CountryCode | District          | Population |
++------+-------------+-------------+-------------------+------------+
+| 3057 | Jönköping   | SWE         | Jönköpings län    |     117095 |
++------+-------------+-------------+-------------------+------------+
+```
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT *
+FROM city
+WHERE CountryCode = 'SWE' AND Population BETWEEN 110000 AND 117500;
+```
+
+`BETWEEN` tar med gränsvärdena. Samma sak går att skriva med `Population > 110000 AND Population < 117500`.
+
+</details>
+
+
+
+## Sortera på svenska
+
+**Prova själv:** visa bara namnen på städerna i Sverige, i bokstavsordning. Hamnar Örebro sist?
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT Name
+FROM city
+WHERE CountryCode = 'SWE'
+ORDER BY Name;
+```
+
+Med serverns standardinställning hamnar Örebro troligen mellan Norrköping och Stockholm, och Gävle före Gothenburg. Ange att du vill sortera efter svenska regler, så hamnar Å, Ä och Ö sist.
+
+```sql
+SELECT Name
+FROM city
+WHERE CountryCode = 'SWE'
+ORDER BY Name COLLATE utf8mb4_swedish_ci;
+```
+
+</details>
+
+En **teckenuppsättning** (character set) bestämmer vilka tecken som går att lagra. `utf8mb4` klarar nästan alla språk och symboler. En **kollationering** (collation) är reglerna för hur tecknen jämförs och sorteras, till exempel om Ö är ett eget tecken efter Z eller en variant av O och om stora och små bokstäver räknas som lika. Du ser serverns inställningar med `SHOW VARIABLES LIKE 'collation%';` och `SHOW VARIABLES LIKE 'char%';`.
+
+
+
+## Landet och dess huvudstad
+
+Vilken av städerna är Sveriges huvudstad? Det går inte att se i tabellen `city`. Men tabellen `country` har kolumnen `Capital`, och dess värde är ett `ID` i tabellen `city`.
+
+```sql
+SELECT Code, Name, Capital FROM country WHERE Code = 'SWE';
+SELECT ID, Name FROM city WHERE ID = 3048;
+```
+
+```text
++------+--------+---------+
+| Code | Name   | Capital |
++------+--------+---------+
+| SWE  | Sweden |    3048 |
++------+--------+---------+
++------+-----------+
+| ID   | Name      |
++------+-----------+
+| 3048 | Stockholm |
++------+-----------+
+```
+
+`city.ID` är tabellens primärnyckel och `country.Capital` pekar på den. Med en JOIN slår du ihop de två tabellerna till en rapport. `ON` anger hur raderna hör ihop, och `AS` ger tabellerna korta alias och kolumnerna nya rubriker.
+
+```sql
+SELECT
+    co.Code,
+    co.Name AS Land,
+    ci.Name AS Huvudstad
+FROM country AS co
+    JOIN city AS ci
+        ON ci.ID = co.Capital
+WHERE co.Code = 'SWE';
+```
+
+```text
++------+--------+-----------+
+| Code | Land   | Huvudstad |
++------+--------+-----------+
+| SWE  | Sweden | Stockholm |
++------+--------+-----------+
+```
+
+Prova att ta bort `ON` och `WHERE`. Då paras varje land ihop med varje stad, en så kallad *cross join*, och du får 974 881 rader (239 länder gånger 4 079 städer). Får du oväntat många rader i en JOIN, kontrollera villkoret som kopplar ihop tabellerna.
+
+Det var din första JOIN. Nu är du redo för [uppgiften](/kmom01/uppgift-databasen-world/), som bygger vidare på samma idéer.

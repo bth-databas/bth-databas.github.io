@@ -33,9 +33,9 @@ Testerna behöver en MariaDB som är igång, samma som du använder för din app
 
 ## Kontrollera inlämningen
 
-Ett skript i ditt kursrepo kontrollerar det som inte är tester: att redovisningstexten i `kmom/NN/README.md` är
-skriven och inte för kort, att inga kommandon i kursmomentet har `Todo` kvar och att taggen finns. Det fungerar för alla kmom, också
-kmom01 och kmom02.
+Ett skript i ditt kursrepo kontrollerar det som inte är tester: att redovisningstexten i `report/kmomNN.md` är
+skriven och inte för kort, att inga kommandon i kursmomentet har `Todo` kvar och att taggen finns. I kmom01 och
+kmom02 kontrollerar det i stället att `sql/world/kmomNN.sql` finns och går att köra mot databasen world.
 
 ```bash
 bash scripts/check-submission.sh kmom03
