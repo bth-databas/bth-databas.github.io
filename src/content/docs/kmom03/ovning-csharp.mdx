@@ -97,7 +97,7 @@ Rad för rad:
 * `=>` är ett kortare sätt att skriva en metod som bara lämnar tillbaka ett värde. `public Result List() => X;` betyder samma sak som `public Result List() { return X; }`. Behöver du fler rader i metoden skriver du den med klamrar och `return`.
 * Raden `throw new Todo("kmom03")` står kvar tills du skrivit kommandot. Det är den som ger meddelandet "Inte gjort än".
 
-Du behöver inte registrera kommandot någonstans. Programmet letar själv upp alla klasser med `[Group]` och metoder med `[Command]` när det startar. Den som vill veta hur det går till, och hur ett kommando tar sig från terminalen till databasen och tillbaka, kan läsa `app/ARCHITECTURE.md` i kursrepot.
+Du behöver inte registrera kommandot någonstans. Programmet letar själv upp alla klasser med `[Group]` och metoder med `[Command]` när det startar. Hur det går till kommer i slutet av övningen.
 
 
 
@@ -262,6 +262,29 @@ dotnet run -- --web
 ```
 
 Öppna `http://localhost:5000` i webbläsaren, välj databasen classicmodels och kör `product list`. Sidan har ingen egen kod för kommandona, den använder samma metoder som terminalen. Avsluta med ctrl-c.
+
+
+
+## Hur terminalprogrammet fungerar
+
+Du har bara skrivit en metod, men den syns ändå i `help`, på webbsidan och i testerna. Det beror på hur terminalprogrammet är byggt.
+
+```mermaid
+flowchart LR
+    Shell["terminalen"] --> Session["Session.Run()"]
+    Web["webbsidan"] --> Session
+    Tests["testerna"] --> Session
+    Session --> Registry["registret"]
+    Registry --> Commands["ditt kommando"]
+    Commands --> Db["Db.Query()"]
+    Db --> MariaDB[(MariaDB)]
+```
+
+Terminalen, webbsidan och testerna är tre ingångar till samma sak. Alla skickar en kommandorad som `product list Harley` till `Session.Run()`. Där tar registret över: det delar upp raden i ord, letar upp rätt metod och gör om argumenten till parametrarnas typer. Registret har ingen lista över kommandona. När programmet startar letar det själv igenom koden efter klasser med `[Group]` och metoder med `[Command]`, med en teknik som kallas reflection. Ditt kommando kör SQL med `Db.Query()`, och svaret går som ett `Result` tillbaka samma väg.
+
+Programmet är alltså uppdelat i delar som var och en gör en sak. Du behöver bara skriva kommandona, och de fungerar direkt i alla tre ingångarna. Och eftersom testerna går samma väg som terminalen testar de precis det du ser när du kör programmet.
+
+Läs gärna igenom `app/ARCHITECTURE.md` i ditt kursrepo. Den beskriver varje del, med ett klassdiagram och ett sekvensdiagram som följer `product list Harley` från tangentbordet till databasen och tillbaka. Koden är vanlig C# och du kan läsa den i `app/Tui/` och `app/Data/`.
 
 
 
