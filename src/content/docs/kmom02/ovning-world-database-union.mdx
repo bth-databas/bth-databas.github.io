@@ -3,38 +3,37 @@ title: "Övning: Databasen World med UNION och INSERT … SELECT"
 description: "Övning för att slå ihop resultatet från flera frågor med UNION och spara resultatet av en fråga i en tabell med INSERT … SELECT."
 author: mos
 revision:
+    "2026-12-22": "(B, mos) Samma upplägg som övriga övningar i kmom02."
     "2026-12-13": "(A, mos) Första versionen."
 sidebar:
     order: 0040
 ---
 
-I denna övningen fortsätter vi med databasen World. Vi slår ihop resultatet från flera SELECT-satser till en tabell med UNION och vi sparar resultatet av en fråga i en ny tabell med `INSERT … SELECT`.
+I denna övningen fortsätter du med databasen world. Du slår ihop resultatet från flera SELECT-satser till en tabell med UNION och sparar resultatet av en fråga i en ny tabell med `INSERT … SELECT`.
 
-Allt arbete vi gör sparar vi i en SQL-fil som vi kan återanvända senare.
+Som tidigare står det **Prova själv** på några ställen. Försök först på egen hand, lösningen ligger hopfälld under.
 
 
 
 ## Förutsättningar
 
-Du har jobbat igenom övningarna "Övning: Databasen World med JOIN och rapporter" och "Övning: Databasen World med aggregerande funktioner och vyer".
+Du har jobbat igenom övningarna [Databasen World med JOIN och rapporter](/kmom02/ovning-world-database-join/) och [Databasen World med aggregerande funktioner och vyer](/kmom02/ovning-world-database-aggregation/).
 
 
 
 ## Spara ditt arbete i ditt kursrepo
 
-Gå till katalogen `sql/world` i ditt kursrepo och skapa filen `union.sql`. Spara all SQL-kod du skriver under övningen i den filen.
+Spara all SQL-kod du skriver i filen `sql/world/union.sql` i ditt kursrepo. Börja filen med en header.
 
 ```sql title="union.sql"
 -- SQL-kod för övningen Databasen World med UNION och INSERT … SELECT
--- Kurs: Databasteknik
+-- Kurs: databas
 -- Författare: Ditt Namn
 -- Datum: ÅÅÅÅ-MM-DD
 ```
 
-Du kan köra hela filen så här och se alla resultat.
-
-```bash title="Kör filen mot databasen world"
-mariadb --table world < union.sql
+```bash title="Kör filen mot databasen world, från roten av kursrepot"
+mariadb --table world < sql/world/union.sql
 ```
 
 
@@ -125,7 +124,48 @@ ORDER BY Namn;
 +-------------+------+
 ```
 
-Testa själv. Ändra frågan så att den visar länder och städer som börjar på någon annan bokstavskombination.
+**Prova själv:** gör en lista med alla länder och städer i Norden. Länderna hittar du med `Region = 'Nordic Countries'`. Ta med städerna som har fler än 400 000 invånare, de hittar du med en JOIN mot `country`. Visa namn, typ och invånare, sorterat efter invånare med flest först.
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT Name AS Namn, 'Land' AS Typ, Population AS Invånare
+FROM country
+WHERE Region = 'Nordic Countries'
+UNION
+SELECT ci.Name, 'Stad', ci.Population
+FROM city AS ci
+    JOIN country AS co
+        ON co.Code = ci.CountryCode
+WHERE
+    co.Region = 'Nordic Countries'
+    AND ci.Population > 400000
+ORDER BY Invånare DESC;
+```
+
+```text
++------------------------+------+-----------+
+| Namn                   | Typ  | Invånare  |
++------------------------+------+-----------+
+| Sweden                 | Land |   8861400 |
+| Denmark                | Land |   5330000 |
+| Finland                | Land |   5171300 |
+| Norway                 | Land |   4478500 |
+| Stockholm              | Stad |    750348 |
+| Helsinki [Helsingfors] | Stad |    555474 |
+| Oslo                   | Stad |    508726 |
+| København              | Stad |    495699 |
+| Gothenburg [Göteborg]  | Stad |    466990 |
+| Iceland                | Land |    279000 |
+| Faroe Islands          | Land |     43000 |
+| Svalbard and Jan Mayen | Land |      3200 |
++------------------------+------+-----------+
+```
+
+Den andra SELECT-satsen kan vara hur avancerad som helst, med JOIN och WHERE, så länge den ger lika många kolumner som den första.
+
+</details>
 
 
 

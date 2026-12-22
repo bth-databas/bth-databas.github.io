@@ -1,64 +1,386 @@
 ---
-title: "Övning: Databasen World med JOIN och rapporter" 
-description: "Övning för att träna på hur man joinar flera tabeller till en rapport."
+title: "Övning: Databasen World med JOIN och rapporter"
+description: "Övning där du slår ihop tre tabeller med JOIN, samlar flera värden i en kolumn med GROUP_CONCAT och gör rapporter om länders yta och livslängd."
 author: mos
 revision:
-    "2026-01-23": "(A, mos) Första versionen."
+    "2026-12-22": "(C, mos) Övningen skriven på svenska här, tidigare en README på GitLab."
     "2026-12-13": "(B, mos) Översyn inför VT27."
+    "2026-01-23": "(A, mos) Första versionen."
 sidebar:
     order: 0020
 ---
 
-import Figure from '@components/CustomFigure.astro';
-import YouTube from '@components/YouTube.astro';
+I denna övningen fortsätter du med databasen world. Du bygger vidare på din JOIN från kmom01, slår ihop tre tabeller och gör rapporter om länderna, deras språk, yta och förväntade livslängd.
 
-I denna övningen fortsätter vi att använda databasen World. Nu skall vi titta mer på hur man joinar flera tabeller.
-
-Allt arbete vi gör sparar vi i en SQL-fil som vi kan återanvända senare.
+Som tidigare står det **Prova själv** på några ställen. Försök först på egen hand, lösningen ligger hopfälld under.
 
 
 
 ## Förutsättningar
 
-Du har jobbat igenom övningen "Övning: Databasen World med SELECT och rapporter".
-
-Du har läst på om SQL.
+Du har jobbat igenom övningen [Databasen World med SELECT och rapporter](/kmom01/ovning-world-database-with-select/) och gjort uppgiften i kmom01.
 
 
 
 ## Spara ditt arbete i ditt kursrepo
 
-Spara ditt arbete med denna övning i katalogen `sql/world` i ditt kursrepo:
-
-```bash title="Gå till katalogen för övningen"
-# Gå till ditt kursrepo
-cd sql/world
-
-# Öppna katalogen i VS Code
-code .
-```
-
-Skapa filen `join.sql` och spara all SQL-kod du skriver på egen hand under övningen i den filen.
-
-Börja med att lägga till följande header i filen `join.sql`.
+Spara all SQL-kod du skriver i filen `sql/world/join.sql` i ditt kursrepo. Börja filen med en header.
 
 ```sql title="join.sql"
--- SQL-kod för övningen Databasen World
--- Kurs: Databasteknik
+-- SQL-kod för övningen Databasen World med JOIN och rapporter
+-- Kurs: databas
 -- Författare: Ditt Namn
 -- Datum: ÅÅÅÅ-MM-DD
 ```
 
-Uppdatera med rätt datum och namn. Du kan skriva kommentarerna på engelska om du vill.
+```bash title="Kör filen mot databasen world, från roten av kursrepot"
+mariadb --table world < sql/world/join.sql
+```
 
 
 
-## Övningen
+## Där vi slutade
 
-Övningen ligger i en artikel i ett repo på GitLab och är beskriven i en README.md fil. Du kan hitta den SQL-kod som används i övningen på samma plats.
+Övningen i kmom01 slutade med en JOIN som visar ett land och dess huvudstad.
 
-Genomför nu övningen som du hittar här:
+```sql
+SELECT
+    co.Code,
+    co.Name AS Land,
+    ci.Name AS Huvudstad
+FROM country AS co
+    JOIN city AS ci
+        ON ci.ID = co.Capital
+WHERE co.Code = 'SWE';
+```
 
-* [World database and SQL: JOIN tables](https://gitlab.com/mikael-roos/database/-/tree/main/sql/world/join)
+`ON` säger hur raderna i de två tabellerna hör ihop: landets kolumn `Capital` innehåller id:t på en rad i `city`.
 
-Glöm inte att spara alla SQL-kod du skriver i filen `join.sql` i ditt kursrepo.
+
+
+## Tre tabeller
+
+Lägg till landets officiella språk i rapporten. Språken finns i tabellen `countrylanguage`, där `CountryCode` hör ihop med landets `Code`. En tredje tabell är bara ytterligare en `JOIN` med sitt eget `ON`.
+
+```sql
+SELECT
+    co.Code,
+    co.Name AS Land,
+    ci.Name AS Huvudstad,
+    cl.Language AS Språk
+FROM country AS co
+    JOIN city AS ci
+        ON ci.ID = co.Capital
+    JOIN countrylanguage AS cl
+        ON cl.CountryCode = co.Code
+WHERE
+    co.Code = 'SWE'
+    AND cl.IsOfficial = 'T';
+```
+
+```text
++------+--------+-----------+---------+
+| Code | Land   | Huvudstad | Språk   |
++------+--------+-----------+---------+
+| SWE  | Sweden | Stockholm | Swedish |
++------+--------+-----------+---------+
+```
+
+Blir en JOIN fel så testa delarna var för sig. Kör till exempel `SELECT * FROM countrylanguage WHERE CountryCode = 'SWE';` och se att det finns rader som matchar innan du lägger till tabellen i den stora frågan. En fjärde tabell lägger du till på samma sätt, med ännu en `JOIN … ON`.
+
+
+
+## Länderna i Norden
+
+Länderna är indelade i kontinenter och regioner. `DISTINCT` tar bort dubbletter så att varje värde bara visas en gång. Kör frågan med och utan `DISTINCT` och jämför.
+
+```sql
+SELECT DISTINCT Continent FROM country ORDER BY Continent;
+```
+
+**Prova själv:** visa vilka regioner som finns. Gör sedan en rapport med de nordiska länderna, deras huvudstad, officiella språk, region och kontinent.
+
+```text
++------+------------------------+------------------------+-----------+------------------+-----------+
+| Code | Land                   | Huvudstad              | Språk     | Region           | Kontinent |
++------+------------------------+------------------------+-----------+------------------+-----------+
+| DNK  | Denmark                | København              | Danish    | Nordic Countries | Europe    |
+| FRO  | Faroe Islands          | Tórshavn               | Danish    | Nordic Countries | Europe    |
+| FRO  | Faroe Islands          | Tórshavn               | Faroese   | Nordic Countries | Europe    |
+| FIN  | Finland                | Helsinki [Helsingfors] | Finnish   | Nordic Countries | Europe    |
+| FIN  | Finland                | Helsinki [Helsingfors] | Swedish   | Nordic Countries | Europe    |
+| ISL  | Iceland                | Reykjavík              | Icelandic | Nordic Countries | Europe    |
+| NOR  | Norway                 | Oslo                   | Norwegian | Nordic Countries | Europe    |
+| SJM  | Svalbard and Jan Mayen | Longyearbyen           | Norwegian | Nordic Countries | Europe    |
+| SWE  | Sweden                 | Stockholm              | Swedish   | Nordic Countries | Europe    |
++------+------------------------+------------------------+-----------+------------------+-----------+
+```
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT DISTINCT Region FROM country ORDER BY Region;
+
+SELECT
+    co.Code,
+    co.Name AS Land,
+    ci.Name AS Huvudstad,
+    cl.Language AS Språk,
+    co.Region,
+    co.Continent AS Kontinent
+FROM country AS co
+    JOIN city AS ci
+        ON ci.ID = co.Capital
+    JOIN countrylanguage AS cl
+        ON cl.CountryCode = co.Code
+WHERE
+    co.Region = 'Nordic Countries'
+    AND cl.IsOfficial = 'T'
+ORDER BY co.Name, cl.Language;
+```
+
+Det finns 25 regioner.
+
+</details>
+
+
+
+## Flera språk i en kolumn
+
+Finland och Färöarna finns på två rader var, eftersom de har två officiella språk. En JOIN ger en rad för varje kombination som matchar.
+
+Vill du ha en rad per land kan du samla språken i en kolumn med `GROUP_CONCAT()`. Den används tillsammans med `GROUP BY`, som säger vilka rader som hör ihop. Här grupperar du på landets kod, så att alla rader för samma land blir en.
+
+```sql
+SELECT
+    co.Code,
+    co.Name AS Land,
+    ci.Name AS Huvudstad,
+    GROUP_CONCAT(cl.Language) AS Språk
+FROM country AS co
+    JOIN city AS ci
+        ON ci.ID = co.Capital
+    JOIN countrylanguage AS cl
+        ON cl.CountryCode = co.Code
+WHERE
+    co.Region = 'Nordic Countries'
+    AND cl.IsOfficial = 'T'
+GROUP BY co.Code
+ORDER BY co.Name;
+```
+
+```text
++------+------------------------+------------------------+-----------------+
+| Code | Land                   | Huvudstad              | Språk           |
++------+------------------------+------------------------+-----------------+
+| DNK  | Denmark                | København              | Danish          |
+| FRO  | Faroe Islands          | Tórshavn               | Danish,Faroese  |
+| FIN  | Finland                | Helsinki [Helsingfors] | Finnish,Swedish |
+| ISL  | Iceland                | Reykjavík              | Icelandic       |
+| NOR  | Norway                 | Oslo                   | Norwegian       |
+| SJM  | Svalbard and Jan Mayen | Longyearbyen           | Norwegian       |
+| SWE  | Sweden                 | Stockholm              | Swedish         |
++------+------------------------+------------------------+-----------------+
+```
+
+`GROUP_CONCAT()` kan mer än så, till exempel välja vilket tecken som skiljer värdena åt. Läs om den i [manualen](https://mariadb.com/docs/server/reference/sql-functions/aggregate-functions/group_concat). `GROUP BY` går du igenom mer i nästa övning.
+
+
+
+## Största och minsta länderna
+
+Kolumnen `SurfaceArea` är landets yta i kvadratkilometer.
+
+**Prova själv:** visa de nordiska länderna med huvudstad, sorterade efter yta med det största först.
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT
+    co.Name AS Land,
+    ci.Name AS Huvudstad,
+    co.SurfaceArea AS Yta
+FROM country AS co
+    JOIN city AS ci
+        ON ci.ID = co.Capital
+WHERE co.Region = 'Nordic Countries'
+ORDER BY co.SurfaceArea DESC;
+```
+
+```text
++------------------------+------------------------+-----------+
+| Land                   | Huvudstad              | Yta       |
++------------------------+------------------------+-----------+
+| Sweden                 | Stockholm              | 449964.00 |
+| Finland                | Helsinki [Helsingfors] | 338145.00 |
+| Norway                 | Oslo                   | 323877.00 |
+| Iceland                | Reykjavík              | 103000.00 |
+| Svalbard and Jan Mayen | Longyearbyen           |  62422.00 |
+| Denmark                | København              |  43094.00 |
+| Faroe Islands          | Tórshavn               |   1399.00 |
++------------------------+------------------------+-----------+
+```
+
+</details>
+
+**Prova själv:** gör samma sak för Europa, en rapport med de tre största länderna och en med de tre minsta. Gör det sedan för hela världen.
+
+<details>
+<summary>Lösning</summary>
+
+Byt WHERE-satsen mot `WHERE co.Continent = 'Europe'` och lägg till `LIMIT 3`. Vänd på sorteringen för de minsta. För hela världen tar du bort WHERE-satsen.
+
+Störst i Europa.
+
+```text
++--------------------+-----------+-------------+
+| Land               | Huvudstad | Yta         |
++--------------------+-----------+-------------+
+| Russian Federation | Moscow    | 17075400.00 |
+| Ukraine            | Kyiv      |   603700.00 |
+| France             | Paris     |   551500.00 |
++--------------------+-----------+-------------+
+```
+
+Störst i världen.
+
+```text
++--------------------+-----------+-------------+
+| Land               | Huvudstad | Yta         |
++--------------------+-----------+-------------+
+| Russian Federation | Moscow    | 17075400.00 |
+| Canada             | Ottawa    |  9970610.00 |
+| China              | Peking    |  9572900.00 |
++--------------------+-----------+-------------+
+```
+
+Minst i Europa, och även i hela världen.
+
+```text
++-------------------------------+--------------------+------+
+| Land                          | Huvudstad          | Yta  |
++-------------------------------+--------------------+------+
+| Holy See (Vatican City State) | Città del Vaticano | 0.40 |
+| Monaco                        | Monaco-Ville       | 1.50 |
+| Gibraltar                     | Gibraltar          | 6.00 |
++-------------------------------+--------------------+------+
+```
+
+</details>
+
+
+
+## Förväntad livslängd
+
+Kolumnen `LifeExpectancy` visar hur många år en person i landet förväntas leva.
+
+**Prova själv:** visa livslängden i de nordiska länderna, högst först. Gör sedan samma sak för Europa. Vilket land ligger överst och vilket ligger nederst? Ta bort länder som saknar värde med `LifeExpectancy IS NOT NULL`.
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT
+    Name AS Land,
+    LifeExpectancy AS Livslängd
+FROM country
+WHERE
+    Continent = 'Europe'
+    AND LifeExpectancy IS NOT NULL
+ORDER BY LifeExpectancy DESC;
+```
+
+I Norden ligger Sverige överst med 79.6 år och Danmark nederst med 76.5. Svalbard saknar värde. I Europa ligger Andorra överst med 83.5 år och Moldavien nederst med 64.5.
+
+</details>
+
+**Prova själv:** visa de tio länder i världen som har högst förväntad livslängd, med huvudstad, officiella språk och kontinent.
+
+```text
++-------------+------------------+-------------------------------+---------------+-----------+
+| Land        | Huvudstad        | Språk                         | Kontinent     | Livslängd |
++-------------+------------------+-------------------------------+---------------+-----------+
+| Andorra     | Andorra la Vella | Catalan                       | Europe        |      83.5 |
+| Macao       | Macao            | Portuguese                    | Asia          |      81.6 |
+| San Marino  | San Marino       | Italian                       | Europe        |      81.1 |
+| Japan       | Tokyo            | Japanese                      | Asia          |      80.7 |
+| Singapore   | Singapore        | Chinese,Malay,Tamil           | Asia          |      80.1 |
+| Australia   | Canberra         | English                       | Oceania       |      79.8 |
+| Sweden      | Stockholm        | Swedish                       | Europe        |      79.6 |
+| Switzerland | Bern             | French,German,Italian,Romansh | Europe        |      79.6 |
+| Hong Kong   | Victoria         | English                       | Asia          |      79.5 |
+| Canada      | Ottawa           | English,French                | North America |      79.4 |
++-------------+------------------+-------------------------------+---------------+-----------+
+```
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT
+    co.Name AS Land,
+    ci.Name AS Huvudstad,
+    GROUP_CONCAT(cl.Language) AS Språk,
+    co.Continent AS Kontinent,
+    co.LifeExpectancy AS Livslängd
+FROM country AS co
+    JOIN city AS ci
+        ON ci.ID = co.Capital
+    JOIN countrylanguage AS cl
+        ON cl.CountryCode = co.Code
+WHERE
+    cl.IsOfficial = 'T'
+    AND co.LifeExpectancy IS NOT NULL
+GROUP BY co.Code
+ORDER BY co.LifeExpectancy DESC, co.Name
+LIMIT 10;
+```
+
+</details>
+
+
+
+## En JOIN kan tappa rader
+
+Vänd på sorteringen i rapporten ovan och visa de tio länder som har lägst förväntad livslängd. Jämför sedan med en fråga som bara använder tabellen `country`.
+
+```sql
+SELECT
+    Name AS Land,
+    LifeExpectancy AS Livslängd
+FROM country
+WHERE LifeExpectancy IS NOT NULL
+ORDER BY LifeExpectancy
+LIMIT 5;
+```
+
+```text
++------------+-----------+
+| Land       | Livslängd |
++------------+-----------+
+| Zambia     |      37.2 |
+| Mozambique |      37.5 |
+| Malawi     |      37.6 |
+| Zimbabwe   |      37.8 |
+| Angola     |      38.3 |
++------------+-----------+
+```
+
+Zambia, Mozambique och Angola syns inte i din rapport. Varför?
+
+<details>
+<summary>Svar</summary>
+
+De har inget officiellt språk i tabellen `countrylanguage`. En JOIN tar bara med rader som har en matchning i båda tabellerna, så länder utan officiellt språk försvinner ur rapporten. Det gäller 41 av länderna som har ett värde för livslängd.
+
+Kontrollera därför att en rapport med JOIN inte tappar rader du behöver. Den JOIN du använt hittills kallas inner join. Det finns också en yttre join, outer join, som behåller raderna även när de saknar matchning. Den kommer senare i kursen.
+
+</details>
+
+
+
+## Avslutningsvis
+
+Du har slagit ihop tre tabeller med JOIN, samlat flera värden i en kolumn med `GROUP_CONCAT()` och sett att en JOIN bara tar med rader som matchar. Kör hela `join.sql` en gång till och se att den går igenom utan fel.

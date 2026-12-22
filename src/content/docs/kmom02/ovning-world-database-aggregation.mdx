@@ -1,64 +1,566 @@
 ---
-title: "Övning: Databasen World med aggregerande funktioner och vyer" 
-description: "Övning för att träna på konceptet aggregerande funktioner och vyer."
+title: "Övning: Databasen World med aggregerande funktioner och vyer"
+description: "Övning där du räknar fram medelvärden, antal och summor per kontinent och region med AVG, COUNT och SUM, filtrerar med HAVING och sparar en rapport som en vy."
 author: mos
 revision:
-    "2026-01-23": "(A, mos) Första versionen."
+    "2026-12-22": "(C, mos) Övningen skriven på svenska här, tidigare en README på GitLab."
     "2026-12-13": "(B, mos) Översyn inför VT27."
+    "2026-01-23": "(A, mos) Första versionen."
 sidebar:
     order: 0030
 ---
 
-import Figure from '@components/CustomFigure.astro';
-import YouTube from '@components/YouTube.astro';
+I förra övningen gjorde du rapporter där varje rad är ett land. I denna övningen slår du ihop många rader till en, till exempel medellivslängden per kontinent eller antal invånare per region. Det gör du med aggregerande funktioner som `AVG()`, `COUNT()` och `SUM()`. Till sist sparar du en rapport som en vy.
 
-I denna övningen fortsätter vi att använda databasen World. Nu skall vi titta på aggregerande funktioner och vyer.
-
-Allt arbete vi gör sparar vi i en SQL-fil som vi kan återanvända senare.
+Som tidigare står det **Prova själv** på några ställen. Försök först på egen hand, lösningen ligger hopfälld under.
 
 
 
 ## Förutsättningar
 
-Du har jobbat igenom övningen "Övning: Databasen World med JOIN och rapporter".
-
-Du har läst på om SQL.
+Du har jobbat igenom övningen [Databasen World med JOIN och rapporter](/kmom02/ovning-world-database-join/).
 
 
 
 ## Spara ditt arbete i ditt kursrepo
 
-Spara ditt arbete med denna övning i katalogen `sql/world` i ditt kursrepo. Gå dit och öppna katalogen i din texteditor.
-
-```bash title="Gå till katalog för övningen"
-# Gå till ditt kursrepo
-cd sql/world
-
-# Öppna katalogen i VS Code
-code .
-```
-
-Skapa filen `aggregate.sql` och spara all SQL-kod du skriver på egen hand under övningen i den filen.
-
-Börja med att lägga till följande header i filen `aggregate.sql`.
+Spara all SQL-kod du skriver i filen `sql/world/aggregate.sql` i ditt kursrepo. Börja filen med en header.
 
 ```sql title="aggregate.sql"
--- SQL-kod för övningen Databasen World
--- Kurs: Databasteknik
+-- SQL-kod för övningen Databasen World med aggregerande funktioner och vyer
+-- Kurs: databas
 -- Författare: Ditt Namn
 -- Datum: ÅÅÅÅ-MM-DD
 ```
 
-Uppdatera med rätt datum och namn. Du kan skriva kommentarerna på engelska om du vill.
+```bash title="Kör filen mot databasen world, från roten av kursrepot"
+mariadb --table world < sql/world/aggregate.sql
+```
 
 
 
-## Övningen
+## AVG() räknar ut medelvärdet
 
-Övningen ligger i en artikel i ett repo på GitLab och är beskriven i en README.md fil. Du kan hitta den SQL-kod som används i övningen på samma plats.
+En aggregerande funktion räknar fram ett värde från många rader. `AVG()` ger medelvärdet, här den förväntade livslängden för alla länder i världen.
 
-Genomför nu övningen som du hittar här:
+```sql
+SELECT
+    AVG(LifeExpectancy) AS Livslängd
+FROM country;
+```
 
-* [World database and SQL: Aggregate and builtin functions](https://gitlab.com/mikael-roos/database/-/tree/main/sql/world/aggregate)
+```text
++-----------+
+| Livslängd |
++-----------+
+|  66.48604 |
++-----------+
+```
 
-Glöm inte att spara alla SQL-kod du skriver i filen `aggregate.sql` i ditt kursrepo.
+Den inbyggda funktionen `ROUND()` avrundar till ett visst antal decimaler, det blir lättare att läsa.
+
+```sql
+SELECT
+    ROUND(AVG(LifeExpectancy), 1) AS Livslängd
+FROM country;
+```
+
+```text
++-----------+
+| Livslängd |
++-----------+
+|      66.5 |
++-----------+
+```
+
+I manualen finns en lista över alla [aggregerande funktioner](https://mariadb.com/docs/server/reference/sql-functions/aggregate-functions).
+
+
+
+## GROUP BY delar in raderna i grupper
+
+Med `GROUP BY` räknas medelvärdet ut för varje grupp av rader i stället för för hela tabellen. Här blir det en rad per kontinent.
+
+```sql
+SELECT
+    Continent AS Kontinent,
+    ROUND(AVG(LifeExpectancy), 1) AS Livslängd
+FROM country
+GROUP BY Continent
+ORDER BY AVG(LifeExpectancy) DESC;
+```
+
+```text
++---------------+-----------+
+| Kontinent     | Livslängd |
++---------------+-----------+
+| Europe        |      75.1 |
+| North America |      73.0 |
+| South America |      70.9 |
+| Oceania       |      69.7 |
+| Asia          |      67.4 |
+| Africa        |      52.6 |
+| Antarctica    |      NULL |
++---------------+-----------+
+```
+
+**Prova själv:** Antarktis får värdet NULL. Visa länderna i Antarktis och deras livslängd för att se varför.
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT
+    Name AS Land,
+    LifeExpectancy AS Livslängd
+FROM country
+WHERE Continent = 'Antarctica';
+```
+
+Alla fem länderna saknar värde för livslängd. `AVG()` hoppar över NULL-värden, och när alla värden i gruppen är NULL blir svaret NULL.
+
+</details>
+
+**Prova själv:** visa de fem regioner som har högst förväntad livslängd, med region, kontinent och livslängd. Visa sedan de fem som har lägst.
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT
+    Region,
+    Continent AS Kontinent,
+    ROUND(AVG(LifeExpectancy), 1) AS Livslängd
+FROM country
+GROUP BY Region
+ORDER BY AVG(LifeExpectancy) DESC
+LIMIT 5;
+```
+
+```text
++---------------------------+-----------+-----------+
+| Region                    | Kontinent | Livslängd |
++---------------------------+-----------+-----------+
+| Australia and New Zealand | Oceania   |      78.8 |
+| Nordic Countries          | Europe    |      78.3 |
+| Western Europe            | Europe    |      78.3 |
+| British Islands           | Europe    |      77.3 |
+| Southern Europe           | Europe    |      76.5 |
++---------------------------+-----------+-----------+
+```
+
+Ta bort `DESC` för de lägsta.
+
+```text
++----------------------+------------+-----------+
+| Region               | Kontinent  | Livslängd |
++----------------------+------------+-----------+
+| Antarctica           | Antarctica |      NULL |
+| Micronesia/Caribbean | Oceania    |      NULL |
+| Southern Africa      | Africa     |      44.8 |
+| Central Africa       | Africa     |      50.3 |
+| Eastern Africa       | Africa     |      50.8 |
++----------------------+------------+-----------+
+```
+
+</details>
+
+
+
+## WHERE eller HAVING
+
+Raderna med NULL säger inte så mycket. Ett sätt att ta bort dem är med `WHERE`, som tar bort länder innan de grupperas.
+
+```sql
+SELECT
+    Region,
+    Continent AS Kontinent,
+    ROUND(AVG(LifeExpectancy), 1) AS Livslängd
+FROM country
+WHERE LifeExpectancy IS NOT NULL
+GROUP BY Region
+ORDER BY AVG(LifeExpectancy)
+LIMIT 5;
+```
+
+```text
++---------------------------+-----------+-----------+
+| Region                    | Kontinent | Livslängd |
++---------------------------+-----------+-----------+
+| Southern Africa           | Africa    |      44.8 |
+| Central Africa            | Africa    |      50.3 |
+| Eastern Africa            | Africa    |      50.8 |
+| Western Africa            | Africa    |      52.7 |
+| Southern and Central Asia | Asia      |      61.4 |
++---------------------------+-----------+-----------+
+```
+
+Det andra sättet är `HAVING`. Den fungerar som `WHERE` men på det aggregerade värdet, efter att raderna grupperats. Byt WHERE-satsen mot följande, placerad efter `GROUP BY`, och se att du får samma rapport.
+
+```sql
+HAVING AVG(LifeExpectancy) IS NOT NULL
+```
+
+Här ger de samma resultat, men bara `HAVING` kan filtrera på själva medelvärdet. Så här visar du de regioner där livslängden är mellan 60 och 65 år.
+
+```sql
+SELECT
+    Region,
+    Continent AS Kontinent,
+    ROUND(AVG(LifeExpectancy), 1) AS Livslängd
+FROM country
+GROUP BY Region
+HAVING AVG(LifeExpectancy) BETWEEN 60 AND 65
+ORDER BY AVG(LifeExpectancy) DESC;
+```
+
+```text
++---------------------------+-----------+-----------+
+| Region                    | Kontinent | Livslängd |
++---------------------------+-----------+-----------+
+| Southeast Asia            | Asia      |      64.4 |
+| Southern and Central Asia | Asia      |      61.4 |
++---------------------------+-----------+-----------+
+```
+
+Sammanfattat: `WHERE` filtrerar bort enskilda rader innan de grupperas, `HAVING` filtrerar bort grupper efter att de räknats ut.
+
+
+
+## COUNT() räknar rader
+
+`COUNT(*)` räknar alla rader. `COUNT()` med en kolumn räknar bara de rader där kolumnen har ett värde, NULL räknas inte.
+
+```sql
+SELECT
+    COUNT(*) AS Länder,
+    COUNT(LifeExpectancy) AS 'Med livslängd'
+FROM country;
+```
+
+```text
++--------+---------------+
+| Länder | Med livslängd |
++--------+---------------+
+|    239 |           222 |
++--------+---------------+
+```
+
+Det finns 239 länder och 222 av dem har ett värde för livslängd.
+
+**Prova själv:** visa de fem regioner som har flest länder. Visa sedan de fem regioner som har flest länder med en förväntad livslängd på minst 75 år.
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT
+    Region,
+    Continent AS Kontinent,
+    COUNT(*) AS Länder
+FROM country
+GROUP BY Region
+ORDER BY COUNT(*) DESC, Region
+LIMIT 5;
+```
+
+```text
++-----------------+---------------+--------+
+| Region          | Kontinent     | Länder |
++-----------------+---------------+--------+
+| Caribbean       | North America |     24 |
+| Eastern Africa  | Africa        |     20 |
+| Middle East     | Asia          |     18 |
+| Western Africa  | Africa        |     17 |
+| Southern Europe | Europe        |     15 |
++-----------------+---------------+--------+
+```
+
+För den andra rapporten lägger du till `WHERE LifeExpectancy >= 75` före `GROUP BY`.
+
+```text
++------------------+---------------+--------+
+| Region           | Kontinent     | Länder |
++------------------+---------------+--------+
+| Caribbean        | North America |     11 |
+| Western Europe   | Europe        |      9 |
+| Southern Europe  | Europe        |      8 |
+| Nordic Countries | Europe        |      6 |
+| Eastern Asia     | Asia          |      4 |
++------------------+---------------+--------+
+```
+
+</details>
+
+
+
+## SUM() summerar
+
+`SUM()` lägger ihop värdena. Så här många invånare finns det i världen.
+
+```sql
+SELECT
+    SUM(Population) AS Invånare
+FROM country;
+```
+
+```text
++------------+
+| Invånare   |
++------------+
+| 6078749450 |
++------------+
+```
+
+Den inbyggda funktionen `FORMAT()` gör stora tal lättare att läsa. Den andra parametern är antal decimaler.
+
+```sql
+SELECT
+    FORMAT(SUM(Population), 0) AS Invånare
+FROM country;
+```
+
+```text
++---------------+
+| Invånare      |
++---------------+
+| 6,078,749,450 |
++---------------+
+```
+
+`FORMAT()` gör om talet till en sträng och strängar vänsterjusteras. Med `LPAD()` fyller du på med mellanslag till vänster så att talen hamnar till höger. Du anger hur lång strängen ska bli. Är talet längre än så kapas det, så räkna tecknen i det längsta talet: 3,705,025,700 är 13 tecken.
+
+```sql
+SELECT
+    Continent AS Kontinent,
+    LPAD(FORMAT(SUM(Population), 0), 13) AS Invånare
+FROM country
+GROUP BY Continent
+ORDER BY SUM(Population) DESC;
+```
+
+```text
++---------------+---------------+
+| Kontinent     | Invånare      |
++---------------+---------------+
+| Asia          | 3,705,025,700 |
+| Africa        |   784,475,000 |
+| Europe        |   730,074,600 |
+| North America |   482,993,000 |
+| South America |   345,780,000 |
+| Oceania       |    30,401,150 |
+| Antarctica    |             0 |
++---------------+---------------+
+```
+
+Pröva med 12 i stället för 13 och se vad som händer med Asien. Det här är bara för att rapporten ska se bra ut i terminalen. Ett program som läser från databasen formaterar talen själv.
+
+**Prova själv:** visa de fem regioner som har flest invånare. Visa sedan de fem regioner som har minst antal invånare, men inte de som har 0.
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT
+    Region,
+    Continent AS Kontinent,
+    LPAD(FORMAT(SUM(Population), 0), 13) AS Invånare
+FROM country
+GROUP BY Region
+ORDER BY SUM(Population) DESC
+LIMIT 5;
+```
+
+```text
++---------------------------+---------------+---------------+
+| Region                    | Kontinent     | Invånare      |
++---------------------------+---------------+---------------+
+| Eastern Asia              | Asia          | 1,507,328,000 |
+| Southern and Central Asia | Asia          | 1,490,776,000 |
+| Southeast Asia            | Asia          |   518,541,000 |
+| South America             | South America |   345,780,000 |
+| North America             | North America |   309,632,000 |
++---------------------------+---------------+---------------+
+```
+
+För de minsta lägger du till `HAVING SUM(Population) > 0` och vänder på sorteringen. Det hade också fungerat med `WHERE Population > 0`, eftersom ett land med 0 invånare inte ändrar summan.
+
+```text
++---------------------------+-----------+---------------+
+| Region                    | Kontinent | Invånare      |
++---------------------------+-----------+---------------+
+| Micronesia                | Oceania   |       543,000 |
+| Polynesia                 | Oceania   |       633,050 |
+| Melanesia                 | Oceania   |     6,472,000 |
+| Baltic Countries          | Europe    |     7,561,900 |
+| Australia and New Zealand | Oceania   |    22,753,100 |
++---------------------------+-----------+---------------+
+```
+
+</details>
+
+
+
+## Allt i en rapport
+
+Du kan ha flera aggregerande funktioner i samma fråga, var och en blir en kolumn.
+
+```sql
+SELECT
+    Region,
+    Continent AS Kontinent,
+    LPAD(FORMAT(SUM(Population), 0), 13) AS Invånare,
+    ROUND(AVG(LifeExpectancy), 1) AS Livslängd,
+    COUNT(*) AS Länder
+FROM country
+GROUP BY Region
+ORDER BY SUM(Population) DESC
+LIMIT 5;
+```
+
+```text
++---------------------------+---------------+---------------+-----------+--------+
+| Region                    | Kontinent     | Invånare      | Livslängd | Länder |
++---------------------------+---------------+---------------+-----------+--------+
+| Eastern Asia              | Asia          | 1,507,328,000 |      75.3 |      8 |
+| Southern and Central Asia | Asia          | 1,490,776,000 |      61.4 |     14 |
+| Southeast Asia            | Asia          |   518,541,000 |      64.4 |     11 |
+| South America             | South America |   345,780,000 |      70.9 |     14 |
+| North America             | North America |   309,632,000 |      75.8 |      5 |
++---------------------------+---------------+---------------+-----------+--------+
+```
+
+
+
+## Spara rapporten som en vy
+
+En vy är en sparad SELECT-sats som du kan använda som om den vore en tabell. Det gör en stor rapport lättare att jobba med. Skapa vyn med `CREATE VIEW`. Börja med `DROP VIEW IF EXISTS` så att du kan köra filen flera gånger.
+
+```sql
+DROP VIEW IF EXISTS region_report;
+
+CREATE VIEW region_report
+AS
+SELECT
+    Region,
+    Continent,
+    SUM(Population) AS Population,
+    ROUND(AVG(LifeExpectancy), 1) AS LifeExpectancy,
+    COUNT(*) AS Countries
+FROM country
+GROUP BY Region;
+```
+
+Vyn har varken `ORDER BY` eller `LIMIT`, det lägger du till när du använder den. Talen sparas som tal och inte formaterade. Annars skulle de sorteras som strängar och du kunde inte räkna med dem.
+
+Nu kan du ställa frågor mot vyn som mot en tabell.
+
+```sql
+SELECT *
+FROM region_report
+ORDER BY Population DESC
+LIMIT 3;
+```
+
+```text
++---------------------------+-----------+------------+----------------+-----------+
+| Region                    | Continent | Population | LifeExpectancy | Countries |
++---------------------------+-----------+------------+----------------+-----------+
+| Eastern Asia              | Asia      | 1507328000 |           75.3 |         8 |
+| Southern and Central Asia | Asia      | 1490776000 |           61.4 |        14 |
+| Southeast Asia            | Asia      |  518541000 |           64.4 |        11 |
++---------------------------+-----------+------------+----------------+-----------+
+```
+
+**Prova själv:** visa från vyn de regioner där livslängden är minst 78 år och hur många länder de har. Gör sedan en fråga mot vyn som visar de tre regioner som har flest invånare, med invånarna formaterade som tidigare.
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT
+    Region,
+    Countries
+FROM region_report
+WHERE LifeExpectancy >= 78
+ORDER BY LifeExpectancy DESC, Region;
+
+SELECT
+    Region,
+    LPAD(FORMAT(Population, 0), 13) AS Invånare
+FROM region_report
+ORDER BY Population DESC
+LIMIT 3;
+```
+
+```text
++---------------------------+-----------+
+| Region                    | Countries |
++---------------------------+-----------+
+| Australia and New Zealand |         5 |
+| Nordic Countries          |         7 |
+| Western Europe            |         9 |
++---------------------------+-----------+
+```
+
+Med vyn blir `HAVING` ett vanligt `WHERE`, eftersom aggregeringen redan är gjord i vyn.
+
+</details>
+
+Vyerna syns bland tabellerna när du kör `SHOW FULL TABLES`, med typen `VIEW`.
+
+```sql
+SHOW FULL TABLES;
+SHOW FULL TABLES WHERE Table_type = 'VIEW';
+```
+
+```text
++-----------------+------------+
+| Tables_in_world | Table_type |
++-----------------+------------+
+| city            | BASE TABLE |
+| country         | BASE TABLE |
+| countrylanguage | BASE TABLE |
+| region_report   | VIEW       |
++-----------------+------------+
+```
+
+Du ser hur en vy är skapad med `SHOW CREATE VIEW region_report;`, på samma sätt som med en tabell.
+
+
+
+## Inbyggda funktioner
+
+Du har använt `ROUND()`, `FORMAT()` och `LPAD()`. Det finns många fler [inbyggda funktioner](https://mariadb.com/docs/server/reference/sql-functions), uppdelade i grupper som strängar, datum och tid, tal och aggregering. Med dem kan du formatera rapporten direkt i SQL.
+
+`CONCAT()` sätter ihop en sträng av flera delar.
+
+```sql
+SELECT
+    CONCAT(Name, ' (', Code, ') styrs av ', HeadOfState, '.') AS Detaljer
+FROM country
+WHERE Region = 'Nordic Countries'
+ORDER BY Name;
+```
+
+```text
++-------------------------------------------------+
+| Detaljer                                        |
++-------------------------------------------------+
+| Denmark (DNK) styrs av Margrethe II.            |
+| Faroe Islands (FRO) styrs av Margrethe II.      |
+| Finland (FIN) styrs av Tarja Halonen.           |
+| Iceland (ISL) styrs av Ólafur Ragnar Grímsson.  |
+| Norway (NOR) styrs av Harald V.                 |
+| Svalbard and Jan Mayen (SJM) styrs av Harald V. |
+| Sweden (SWE) styrs av Carl XVI Gustaf.          |
++-------------------------------------------------+
+```
+
+När du vill göra något med ett värde, leta först efter en inbyggd funktion som gör det.
+
+
+
+## Avslutningsvis
+
+Du har räknat fram medelvärden, antal och summor per grupp med `AVG()`, `COUNT()`, `SUM()` och `GROUP BY`, filtrerat grupperna med `HAVING` och sparat en rapport som en vy. Vyn får gärna ligga kvar i databasen, den skapas om varje gång du kör `aggregate.sql`.
