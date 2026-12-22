@@ -2,7 +2,7 @@
 title: "Uppgift: CSharp mot Classic Models"
 description: "Uppgift att skriva kommandon i kursens terminalprogram som visar rapporter från databasen classicmodels."
 revision:
-    "2026-12-22": "(B) Omskriven för kursens terminalprogram i app/ med tester, kunder utan säljare ska med, ER-diagrammet som PNG."
+    "2026-12-22": "(B) Kraven per kommando med exempel. Omskriven för kursens terminalprogram i app/ med tester, kunder utan säljare ska med, ER-diagrammet som PNG."
     "2026-01-30": "(A) Första utgåvan."
 sidebar:
     order: 0030
@@ -18,21 +18,84 @@ Du har gjort övningarna [Databasen Classic Models](/kmom03/ovning-classicmodels
 
 
 
-## Krav
+## Krav: product list
 
-1. Kommandot `product list [search]` i `app/Commands/Classic/ProductCommands.cs` visar alla produkter, sorterade på produktkoden, med kolumnerna `productCode`, `productName`, `productLine` och `productVendor`. Med ett sökord visas bara de produkter där sökordet finns i någon av de fyra kolumnerna. I övningen sökte du bara i `productName`, nu ska `product list Motorcycles` också hitta motorcyklarna.
+Kommandot `product list [search]` finns i `app/Commands/Classic/ProductCommands.cs`. Du började på det i övningen.
 
-1. Kommandot `customer list [search]` i `app/Commands/Classic/CustomerCommands.cs` visar alla kunder, sorterade på kundnumret, med kolumnerna `customerNumber`, `customerName`, `city`, `country` och `salesRep`. Kolumnen `salesRep` är säljarens för- och efternamn, till exempel `Gerard Hernandez`.
+1. Utan sökord visas alla 110 produkter, sorterade på `productCode`.
+1. Kolumnerna är `productCode`, `productName`, `productLine` och `productVendor`.
+1. Med ett sökord visas de produkter där sökordet finns i någon av de fyra kolumnerna. I övningen sökte du bara i `productName`, nu ska `product list Motorcycles` ge de 13 motorcyklarna och `product list S10_1678` en produkt.
 
-1. Alla 122 kunder ska komma med i `customer list`, även de som inte har någon säljare. För dem är `salesRep` NULL.
+```text
+classicmodels> product list S10_1678
+╭─────────────┬────────────────────────────────┬─────────────┬─────────────────╮
+│ productCode │ productName                    │ productLine │ productVendor   │
+├─────────────┼────────────────────────────────┼─────────────┼─────────────────┤
+│ S10_1678    │ 1969 Harley Davidson Ultimate  │ Motorcycles │ Min Lin Diecast │
+│             │ Chopper                        │             │                 │
+╰─────────────┴────────────────────────────────┴─────────────┴─────────────────╯
+                                    1 rader
+```
 
-1. Med ett sökord visar `customer list` bara de kunder där sökordet finns i kundnumret, namnet, staden, landet eller säljarens namn. `customer list "Leslie Jennings"` visar alltså de kunder som Leslie Jennings är säljare för.
+
+
+## Krav: customer list
+
+Kommandot `customer list [search]` finns i `app/Commands/Classic/CustomerCommands.cs`.
+
+1. Utan sökord visas alla 122 kunder, sorterade på `customerNumber`. Även kunderna som inte har någon säljare ska med.
+1. Kolumnerna är `customerNumber`, `customerName`, `city`, `country` och `salesRep`.
+1. `salesRep` är säljarens för- och efternamn, till exempel `Gerard Hernandez`. En kund utan säljare har NULL i `salesRep`.
+1. Med ett sökord visas de kunder där sökordet finns i kundnumret, namnet, staden, landet eller säljarens namn.
+
+En kund utan säljare:
+
+```text
+classicmodels> customer list Havel
+╭────────────────┬────────────────────┬──────────┬─────────┬──────────╮
+│ customerNumber │ customerName       │ city     │ country │ salesRep │
+├────────────────┼────────────────────┼──────────┼─────────┼──────────┤
+│ 125            │ Havel & Zbyszek Co │ Warszawa │ Poland  │ NULL     │
+╰────────────────┴────────────────────┴──────────┴─────────┴──────────╯
+                                1 rader
+```
+
+En sökning på säljarens namn ger de kunder som säljaren har:
+
+```text
+classicmodels> customer list "Leslie Jennings"
+╭────────────────┬─────────────────┬───────────────┬─────────┬─────────────────╮
+│ customerNumber │ customerName    │ city          │ country │ salesRep        │
+├────────────────┼─────────────────┼───────────────┼─────────┼─────────────────┤
+│ 124            │ Mini Gifts      │ San Rafael    │ USA     │ Leslie Jennings │
+│                │ Distributors    │               │         │                 │
+│                │ Ltd.            │               │         │                 │
+│ 129            │ Mini Wheels Co. │ San Francisco │ USA     │ Leslie Jennings │
+│ 161            │ Technics Stores │ Burlingame    │ USA     │ Leslie Jennings │
+│                │ Inc.            │               │         │                 │
+│ 321            │ Corporate Gift  │ San Francisco │ USA     │ Leslie Jennings │
+│                │ Ideas Co.       │               │         │                 │
+│ 450            │ The Sharp Gifts │ San Jose      │ USA     │ Leslie Jennings │
+│                │ Warehouse       │               │         │                 │
+│ 487            │ Signal          │ Brisbane      │ USA     │ Leslie Jennings │
+│                │ Collectibles    │               │         │                 │
+│                │ Ltd.            │               │         │                 │
+╰────────────────┴─────────────────┴───────────────┴─────────┴─────────────────╯
+                                    6 rader
+```
+
+
+
+## Krav: allmänt
 
 1. Sökordet skickas till databasen med `?`, inte som en del av SQL-satsen.
-
 1. ER-diagrammet över classicmodels finns som `er/classicmodels.png`, se övningen.
 
-Testerna för kmom03 går igenom när kommandona fungerar som kraven säger.
+
+
+## Testerna
+
+Testerna för kmom03 går igenom när kommandona fungerar som kraven säger. När ett test misslyckas säger meddelandet vilket krav som inte är uppfyllt.
 
 ```bash
 dotnet test tests --filter Kmom=03
