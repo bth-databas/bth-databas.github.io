@@ -8,18 +8,52 @@ revision:
 
 import Figure from '@components/CustomFigure.astro';
 import YouTube from '@components/YouTube.astro';
+import report from '@assets/kmom01/kmom01-report.png';
 
 
 
-Vi skall jobba med databasen MariaDB som är en relationsdatabas. Som klienter använder vi en terminalbaserad klient och en fönsterbaserad grafisk klient. Klienterna har båda sin plats i vår verktygslåda och de är bra att använda vid olika typer av tillfällen.
+Veckan handlar om att komma igång med databaser. Du installerar MariaDB med en terminalklient och en grafisk klient, läser in databasen world och ställer dina första frågor i SQL med SELECT, WHERE och ORDER BY.
 
-I kursen använder vi MariaDB som databas. MariaDB är en "fork" av MySQL och i praktiken är de väldigt lika varandra. MySQL är mer kommersiellt medan MariaDB är mer community-drivet. För kursens syften kan vi betrakta dem som likvärdiga.
+Databasen world har tre tabeller med världens länder, städer och språk.
 
-I en relationsdatabas pratar vi SQL med databasen. SQL är ett deklarativt frågespråk för relationsdatabaser men det finns också inslag av imperativ programmering likt ett "vanligt" programmeringsspråk.
+```mermaid
+erDiagram
+    country ||--o{ city : "har"
+    country ||--o{ countrylanguage : "talar"
+    country |o--o| city : "har huvudstad"
+    country {
+        char Code PK
+        char Name
+        enum Continent
+        char Region
+        decimal SurfaceArea
+        smallint IndepYear
+        int Population
+        int Capital FK
+    }
+    city {
+        int ID PK
+        char Name
+        char CountryCode FK
+        int Population
+    }
+    countrylanguage {
+        char CountryCode PK, FK
+        char Language PK
+        enum IsOfficial
+        decimal Percentage
+    }
+```
 
-När databasserver och klienterna är på plats så kikar vi på grunderna i SQL: att hämta data med SELECT, välja rader med WHERE och sortera med ORDER BY.
+Veckan avslutas med en rapport där du slår ihop två av tabellerna.
 
-Vi börjar med att använda en befintlig databas som heter "world" som innehåller data om världens länder, städer och kontinenter. Vi skapar SQL-frågor mot databasen för att hämta ut information ur den.
+<Figure
+    src={report}
+    width={800}
+    height={226}
+    alt="En tabell i terminalen med region, land, huvudstad och antal invånare för länderna i Norden"
+    caption="Rapporten i uppgiften visar Nordens huvudstäder, med kolumnrubriker på svenska."
+/>
 
 
 
