@@ -19,7 +19,7 @@ Du skriver i `report/kmomNN.md` i ditt kursrepo, en fil per kursmoment. Committa
 
 ## Hur den ser ut
 
-Skriv löpande text med egna ord, en halv till en hel A4-sida (15-30 meningar). Varje kursmoment har frågor under rubriken Redovisningstext. Väv in svaren i texten i stället för att ställa upp dem som en lista med fråga och svar. Avsluta med din TIL, det viktigaste du lärde dig i kursmomentet.
+Skriv löpande text med egna ord, en halv till en hel A4-sida (20-30 meningar). Kontrollskriptet kräver minst 300 ord, rubriker och kod oräknade. Varje kursmoment har frågor under rubriken Redovisningstext. Väv in svaren i texten i stället för att ställa upp dem som en lista med fråga och svar. Avsluta med din TIL, det viktigaste du lärde dig i kursmomentet.
 
 Längden är inte målet. En kort text med konkreta exempel från ditt eget arbete är bättre än en lång som kunde ha skrivits av vem som helst.
 
