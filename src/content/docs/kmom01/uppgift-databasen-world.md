@@ -15,7 +15,7 @@ Denna uppgift görs som en del av kmom01.
 
 Du har tillgång till ditt kursrepo.
 
-Du har jobbat igenom "[Övning databasen World: SELECT och rapporter](/kmom01/ovning-world-database-with-select/)".
+Du har jobbat igenom "[Övning: Databasen World med SELECT och rapporter](/kmom01/ovning-world-database-with-select/)".
 
 
 
