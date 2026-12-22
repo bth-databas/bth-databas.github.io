@@ -54,7 +54,7 @@ DROP USER IF EXISTS 'dbadm'@'localhost';
 
 ## Använd den nya användaren
 
-Prova nu om du kan logga in med din nya användare. Avsluta din nuvarande databaskoppling (skriv "exit") och öppna en ny så här. Själva lösenorder är alltså `P@ssword`, stort P, med ett @-tecken och med en nolla 0.
+Prova nu om du kan logga in med din nya användare. Avsluta din nuvarande databaskoppling (skriv "exit") och öppna en ny så här. Själva lösenordet är alltså `P@ssw0rd`, stort P, med ett @-tecken och med en nolla 0.
 
 ```sql
 mariadb -udbadm -pP@ssw0rd
@@ -71,13 +71,13 @@ Du kan kontrollera att du nu är inloggad som din "dbadm" användare.
 ```text
 MariaDB [(none)]> SELECT CURRENT_USER();
 +-----------------+
-| USER()          |
+| CURRENT_USER()  |
 +-----------------+
 | dbadm@%         |
 +-----------------+
 ```
 
-Den kan stå antingen `dbadm@%` ovan, eller `dbadm@localhost`, beroende av hur din databasserver beteer sig. Båda varianterna är rätt och det viktiga är att du kan logga in som användaren `dbadm.`
+Den kan stå antingen `dbadm@%` ovan, eller `dbadm@localhost`, beroende av hur din databasserver beter sig. Båda varianterna är rätt och det viktiga är att du kan logga in som användaren `dbadm`.
 
 Du kan också kontrollera vilka rättigheter din användare har med kommandot `SHOW GRANTS;`.
 
