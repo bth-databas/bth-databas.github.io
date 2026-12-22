@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import { remarkReadingTime } from './src/plugins/remark-reading-time.mjs';
 import starlight from '@astrojs/starlight';
 import starlightImageZoom from 'starlight-image-zoom'
+import mermaid from 'astro-mermaid';
 
 // https://astro.build/config
 export default defineConfig({
@@ -12,6 +13,10 @@ export default defineConfig({
 		remarkPlugins: [remarkReadingTime],
 	},
 	integrations: [
+		mermaid({
+			theme: 'default',
+			autoTheme: true,
+		}),
 		starlight({
 			plugins: [
 				starlightImageZoom(),
@@ -43,17 +48,17 @@ export default defineConfig({
 				{
 					label: 'Introduktion',
 					collapsed: true,
-					autogenerate: { directory: 'intro' },
+					items: [{ autogenerate: { directory: 'intro' } }],
 				},
 				{
 					label: 'Labbmiljö',
 					collapsed: true,
-					autogenerate: { directory: 'labbmiljo' },
+					items: [{ autogenerate: { directory: 'labbmiljo' } }],
 				},
 				{
 					label: 'Kursrepo',
 					collapsed: true,
-					autogenerate: { directory: 'kursrepo' },
+					items: [{ autogenerate: { directory: 'kursrepo' } }],
 				},
 				{
 					label: 'Kmom01: Databas och SQL',
@@ -156,7 +161,7 @@ export default defineConfig({
 				{
 					label: 'Studieguide',
 					collapsed: true,
-					autogenerate: { directory: 'studieguide' },
+					items: [{ autogenerate: { directory: 'studieguide' } }],
 				},
 			],
 		}),
