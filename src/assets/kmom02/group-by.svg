@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 290" width="780" height="290" font-family="sans-serif" font-size="14">
+  <rect width="780" height="290" rx="8" fill="#ffffff"/>
+  <g fill="#222" font-weight="bold">
+    <text x="20" y="30">country</text>
+    <text x="300" y="30">GROUP BY Continent</text>
+    <text x="560" y="30">AVG(LifeExpectancy)</text>
+  </g>
+
+  <!-- country, osorterad -->
+  <g stroke="#666">
+    <rect x="20" y="40" width="230" height="28" fill="#e8eef7"/>
+    <rect x="20" y="68" width="230" height="28" fill="#dbeafe"/>
+    <rect x="20" y="96" width="230" height="28" fill="#fde68a"/>
+    <rect x="20" y="124" width="230" height="28" fill="#dbeafe"/>
+    <rect x="20" y="152" width="230" height="28" fill="#dcfce7"/>
+    <rect x="20" y="180" width="230" height="28" fill="#fde68a"/>
+    <rect x="20" y="208" width="230" height="28" fill="#dcfce7"/>
+    <rect x="20" y="236" width="230" height="28" fill="#dbeafe"/>
+  </g>
+  <g fill="#222">
+    <text x="28" y="59" font-weight="bold">Name</text><text x="105" y="59" font-weight="bold">Continent</text><text x="195" y="59" font-weight="bold">Life</text>
+    <g font-family="monospace" font-size="13">
+      <text x="28" y="87">Sweden</text><text x="105" y="87">Europe</text><text x="200" y="87">79.6</text>
+      <text x="28" y="115">Kenya</text><text x="105" y="115">Africa</text><text x="200" y="115">48.0</text>
+      <text x="28" y="143">Norway</text><text x="105" y="143">Europe</text><text x="200" y="143">78.7</text>
+      <text x="28" y="171">Japan</text><text x="105" y="171">Asia</text><text x="200" y="171">80.7</text>
+      <text x="28" y="199">Nigeria</text><text x="105" y="199">Africa</text><text x="200" y="199">51.6</text>
+      <text x="28" y="227">China</text><text x="105" y="227">Asia</text><text x="200" y="227">71.4</text>
+      <text x="28" y="255">Denmark</text><text x="105" y="255">Europe</text><text x="200" y="255">76.5</text>
+    </g>
+  </g>
+
+  <g stroke="#444" stroke-width="2" fill="#444">
+    <line x1="258" y1="152" x2="282" y2="152"/><polygon points="282,145 294,152 282,159"/>
+    <line x1="508" y1="152" x2="532" y2="152"/><polygon points="532,145 544,152 532,159"/>
+  </g>
+
+  <!-- grupper -->
+  <g stroke="#666">
+    <rect x="300" y="44" width="200" height="84" rx="6" fill="#dbeafe"/>
+    <rect x="300" y="140" width="200" height="58" rx="6" fill="#fde68a"/>
+    <rect x="300" y="210" width="200" height="58" rx="6" fill="#dcfce7"/>
+  </g>
+  <g fill="#222" font-family="monospace" font-size="13">
+    <text x="310" y="64">Sweden</text><text x="440" y="64">79.6</text>
+    <text x="310" y="88">Norway</text><text x="440" y="88">78.7</text>
+    <text x="310" y="112">Denmark</text><text x="440" y="112">76.5</text>
+    <text x="310" y="162">Kenya</text><text x="440" y="162">48.0</text>
+    <text x="310" y="186">Nigeria</text><text x="440" y="186">51.6</text>
+    <text x="310" y="232">Japan</text><text x="440" y="232">80.7</text>
+    <text x="310" y="256">China</text><text x="440" y="256">71.4</text>
+  </g>
+
+  <!-- resultat -->
+  <g stroke="#666">
+    <rect x="560" y="72" width="200" height="30" fill="#dbeafe"/>
+    <rect x="560" y="154" width="200" height="30" fill="#fde68a"/>
+    <rect x="560" y="224" width="200" height="30" fill="#dcfce7"/>
+  </g>
+  <g fill="#222" font-family="monospace" font-size="13">
+    <text x="570" y="92">Europe</text><text x="700" y="92">78.3</text>
+    <text x="570" y="174">Africa</text><text x="700" y="174">49.8</text>
+    <text x="570" y="244">Asia</text><text x="700" y="244">76.1</text>
+  </g>
+</svg>

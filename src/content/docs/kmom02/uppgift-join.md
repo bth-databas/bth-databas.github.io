@@ -2,6 +2,7 @@
 title: "Uppgift: Databasen World med JOIN"
 description: "Uppgift att använda en databas och ställa frågor mot den."
 revision:
+    "2026-12-22": "(D) Svenska kolumnnamn, krav på HAVING, medelvärdet räknas från en vy, avslutning som i kmom01."
     "2026-12-13": "(C) Översyn inför VT27, krav på UNION och INSERT … SELECT, rättade rapporten om officiella språk."
     "2026-01-26": "(B) Uppdaterade utskrifter av förväntat resultat."
     "2026-01-25": "(A) Första versionen."
@@ -17,7 +18,7 @@ Denna uppgift görs som en del av kmom02.
 
 Du har tillgång till ditt kursrepo.
 
-Du behöver ha jobbat igenom övningarna "Övning: Databasen World med JOIN och rapporter", "Övning: Databasen World med aggregerande funktioner och vyer" och "Övning: Databasen World med UNION och INSERT … SELECT".
+Du har jobbat igenom övningarna [Databasen World med JOIN och rapporter](/kmom02/ovning-world-database-join/), [Databasen World med aggregerande funktioner och vyer](/kmom02/ovning-world-database-aggregation/) och [Databasen World med UNION och INSERT … SELECT](/kmom02/ovning-world-database-union/).
 
 
 
@@ -37,7 +38,7 @@ Utför följande krav.
 
 Skapa SQL-kod för att besvara följande frågor. När man kör din SQL-kod skall man se svaret på respektive fråga.
 
-1. Visa vilket styrelseskick de olika länderna i norden har och namnet på landets ledare.
+1. Visa vilket styrelseskick de olika länderna i Norden har och namnet på landets ledare.
 
     <details><summary>Resultat</summary>
 
@@ -80,27 +81,27 @@ Skapa SQL-kod för att besvara följande frågor. När man kör din SQL-kod skal
     <details><summary>Resultat</summary>
 
     ```text
-    +--------------------+---------------------+
-    | country_name       | number_of_languages |
-    +--------------------+---------------------+
-    | Canada             |                  12 |
-    | China              |                  12 |
-    | India              |                  12 |
-    | Russian Federation |                  12 |
-    | United States      |                  12 |
-    +--------------------+---------------------+
+    +--------------------+--------------+
+    | Land               | Antal språk  |
+    +--------------------+--------------+
+    | Canada             |           12 |
+    | China              |           12 |
+    | India              |           12 |
+    | Russian Federation |           12 |
+    | United States      |           12 |
+    +--------------------+--------------+
     ```
 
     ```text
-    +------------------------+---------------------+
-    | country_name           | number_of_languages |
-    +------------------------+---------------------+
-    | Anguilla               |                   1 |
-    | Bermuda                |                   1 |
-    | Bosnia and Herzegovina |                   1 |
-    | Cayman Islands         |                   1 |
-    | Cuba                   |                   1 |
-    +------------------------+---------------------+
+    +------------------------+--------------+
+    | Land                   | Antal språk  |
+    +------------------------+--------------+
+    | Anguilla               |            1 |
+    | Bermuda                |            1 |
+    | Bosnia and Herzegovina |            1 |
+    | Cayman Islands         |            1 |
+    | Cuba                   |            1 |
+    +------------------------+--------------+
     ```
 
     </details>
@@ -110,68 +111,85 @@ Skapa SQL-kod för att besvara följande frågor. När man kör din SQL-kod skal
     <details><summary>Resultat</summary>
 
     ```text
-    +--------------+---------------------+
-    | country_name | number_of_languages |
-    +--------------+---------------------+
-    | South Africa |                   4 |
-    | Switzerland  |                   4 |
-    | Belgium      |                   3 |
-    | Bolivia      |                   3 |
-    | Luxembourg   |                   3 |
-    +--------------+---------------------+
+    +--------------+--------------+
+    | Land         | Antal språk  |
+    +--------------+--------------+
+    | South Africa |            4 |
+    | Switzerland  |            4 |
+    | Belgium      |            3 |
+    | Bolivia      |            3 |
+    | Luxembourg   |            3 |
+    +--------------+--------------+
     ```
 
     </details>
 
-
-
-1. Visa en lista med de städer som har störst befolkning i världen. Visa stadens namn, landets namn, och stadens befolkning. Begränsa resultatet till 10 rader.
+1. Visa de språk som är officiella i minst fem länder och i hur många länder de är officiella.
 
     <details><summary>Resultat</summary>
 
     ```text
-    +-------------------+--------------------+-----------------+
-    | city_name         | country_name       | city_population |
-    +-------------------+--------------------+-----------------+
-    | Mumbai (Bombay)   | India              |        10500000 |
-    | Seoul             | South Korea        |         9981619 |
-    | São Paulo         | Brazil             |         9968485 |
-    | Shanghai          | China              |         9696300 |
-    | Jakarta           | Indonesia          |         9604900 |
-    | Karachi           | Pakistan           |         9269265 |
-    | Istanbul          | Turkey             |         8787958 |
-    | Ciudad de México  | Mexico             |         8591309 |
-    | Moscow            | Russian Federation |         8389200 |
-    | New York          | United States      |         8008278 |
-    +-------------------+--------------------+-----------------+
-    ```
-
-    </details>
-
-
-
-1. Använd rapporten ovan men visa hur många som bor i snitt i dessa städer.
-
-    <details><summary>Resultat</summary>
-
-    ```text
-    +--------------------+
-    | average_population |
-    +--------------------+
-    |       9279731.4000 |
-    +--------------------+
+    +------------+---------------+
+    | Språk      | Antal länder  |
+    +------------+---------------+
+    | English    |            44 |
+    | Arabic     |            22 |
+    | Spanish    |            20 |
+    | French     |            18 |
+    | German     |             6 |
+    | Portuguese |             6 |
+    +------------+---------------+
     ```
 
     </details>
 
     <details><summary>Ledtråd</summary>
 
-    Att göra den frågan på ett dynamiskt sätt har vi ännu inte lärt oss, då får vi ta och hårdkoda lösningen. Alla vägar är tillåtna?
+    * HAVING
 
-    ```sql
-    WHERE 
-        ci.population >= 8008278
+    </details>
+
+1. Visa en lista med de städer som har störst befolkning i världen. Visa stadens namn, landets namn, och stadens befolkning. Begränsa resultatet till 10 rader. Spara frågan som en vy, den behöver du i nästa fråga. Börja med `DROP VIEW IF EXISTS` så att filen går att köra flera gånger.
+
+    <details><summary>Resultat</summary>
+
+    ```text
+    +-------------------+--------------------+-----------+
+    | Stad              | Land               | Invånare  |
+    +-------------------+--------------------+-----------+
+    | Mumbai (Bombay)   | India              |  10500000 |
+    | Seoul             | South Korea        |   9981619 |
+    | São Paulo         | Brazil             |   9968485 |
+    | Shanghai          | China              |   9696300 |
+    | Jakarta           | Indonesia          |   9604900 |
+    | Karachi           | Pakistan           |   9269265 |
+    | Istanbul          | Turkey             |   8787958 |
+    | Ciudad de México  | Mexico             |   8591309 |
+    | Moscow            | Russian Federation |   8389200 |
+    | New York          | United States      |   8008278 |
+    +-------------------+--------------------+-----------+
     ```
+
+    </details>
+
+
+1. Använd vyn från frågan ovan och visa hur många som bor i snitt i dessa städer.
+
+    <details><summary>Resultat</summary>
+
+    ```text
+    +--------------+
+    | Medelvärde   |
+    +--------------+
+    | 9279731.4000 |
+    +--------------+
+    ```
+
+    </details>
+
+    <details><summary>Ledtråd</summary>
+
+    En vy kan ha `ORDER BY` och `LIMIT`. Då innehåller vyn bara de tio städerna och du kan använda `AVG()` på den som på en tabell.
 
     </details>
 
@@ -228,19 +246,19 @@ Skapa SQL-kod för att generera följande rapporter. Din SQL-kod skall generera 
     <details><summary>Ledtråd 2</summary>
 
     ```sql
-    GROUP_CONCAT(la.language ORDER BY la.language ASC SEPARATOR ' ')
+    GROUP_CONCAT(cl.Language ORDER BY cl.Language SEPARATOR ' ')
     ```
 
     </details>
 
 1. __ÖVERKURS UTMANING__ Klarar du av att skapa en **exakt likadan rapport** som visar vilka språk som talas mest, baserat på antalet invånare i respektive land som talar språket?
 
-    Du får ledtrådar, om du vill. Manualen är din vän. Om du klarar det med enbart hjälp av manualen så är det bonuspoäng. Använd din Ai-kompis som en allra sista utväg.
+    Du får ledtrådar om du vill. Försök först med hjälp av manualen och använd AI som en sista utväg.
 
     <details><summary>Ledtråd 1</summary>
 
     ```sql
-    FROM countrylanguage AS la
+    FROM countrylanguage AS cl
         JOIN country AS co
     ```
 
@@ -250,13 +268,13 @@ Skapa SQL-kod för att generera följande rapporter. Din SQL-kod skall generera 
 
     * SUM()
 
-    * (la.percentage / 100) * co.population
+    * cl.Percentage / 100 * co.Population
 
     </details>
 
     <details><summary>Ledtråd 3</summary>
 
-    * ORDER BY `Antal` DESC
+    * GROUP BY cl.Language
 
     </details>
 
@@ -329,4 +347,14 @@ Skapa SQL-kod för att generera följande rapporter. Din SQL-kod skall generera 
 
 ## Avslutningsvis
 
-Det var träning i JOIN, aggregerande funktioner, UNION och `INSERT … SELECT`. Nu har du en bra grund för SQL, SELECT och rapporter från databasen.
+Kör filen en sista gång och se att alla svar och rapporter skrivs ut utan fel. Kör sedan kontrollen av inlämningen, committa och pusha.
+
+```bash
+mariadb --table world < sql/world/kmom02.sql
+bash scripts/check-submission.sh kmom02
+git add sql/world/kmom02.sql
+git commit -m "Uppgiften Databasen World med JOIN"
+git push
+```
+
+Kontrollen påminner om redovisningstexten och taggen tills de är klara. Taggen sätter du först när hela kursmomentet är klart, med redovisningstexten, se [Inlämning på kmom02-sidan](/kmom02/#inlämning).

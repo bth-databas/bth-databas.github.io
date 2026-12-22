@@ -10,6 +10,9 @@ sidebar:
     order: 0030
 ---
 
+import Figure from '@components/CustomFigure.astro';
+import groupByImg from '@assets/kmom02/group-by.svg';
+
 I förra övningen gjorde du rapporter där varje rad är ett land. I denna övningen slår du ihop många rader till en, till exempel medellivslängden per kontinent eller antal invånare per region. Det gör du med aggregerande funktioner som `AVG()`, `COUNT()` och `SUM()`. Till sist sparar du en rapport som en vy.
 
 Som tidigare står det **Prova själv** på några ställen. Försök först på egen hand, lösningen ligger hopfälld under.
@@ -80,6 +83,14 @@ I manualen finns en lista över alla [aggregerande funktioner](https://mariadb.c
 ## GROUP BY delar in raderna i grupper
 
 Med `GROUP BY` räknas medelvärdet ut för varje grupp av rader i stället för för hela tabellen. Här blir det en rad per kontinent.
+
+<Figure
+    src={groupByImg}
+    width={780}
+    height={290}
+    alt="Sju länder delas in i grupper efter kontinent och varje grupp blir en rad med medelvärdet av livslängden."
+    caption="GROUP BY delar in raderna i grupper och AVG() räknar ut ett värde per grupp, här för sju av länderna."
+/>
 
 ```sql
 SELECT

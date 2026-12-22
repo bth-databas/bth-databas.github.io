@@ -10,6 +10,9 @@ sidebar:
     order: 0020
 ---
 
+import Figure from '@components/CustomFigure.astro';
+import joinImg from '@assets/kmom02/join-matchning.svg';
+
 I denna övningen fortsätter du med databasen world. Du bygger vidare på din JOIN från kmom01, slår ihop tre tabeller och gör rapporter om länderna, deras språk, yta och förväntade livslängd.
 
 Som tidigare står det **Prova själv** på några ställen. Försök först på egen hand, lösningen ligger hopfälld under.
@@ -60,7 +63,29 @@ WHERE co.Code = 'SWE';
 
 ## Tre tabeller
 
-Lägg till landets officiella språk i rapporten. Språken finns i tabellen `countrylanguage`, där `CountryCode` hör ihop med landets `Code`. En tredje tabell är bara ytterligare en `JOIN` med sitt eget `ON`.
+Lägg till landets officiella språk i rapporten. Språken finns i tabellen `countrylanguage`, där `CountryCode` hör ihop med landets `Code`. Diagrammet visar de kolumner som binder ihop tabellerna.
+
+```mermaid
+erDiagram
+    country |o--o| city : "Capital = ID"
+    country ||--o{ countrylanguage : "Code = CountryCode"
+    country {
+        char Code PK
+        char Name
+        int Capital FK
+    }
+    city {
+        int ID PK
+        char Name
+    }
+    countrylanguage {
+        char CountryCode PK, FK
+        char Language PK
+        enum IsOfficial
+    }
+```
+
+En tredje tabell är bara ytterligare en `JOIN` med sitt eget `ON`.
 
 ```sql
 SELECT
@@ -149,6 +174,14 @@ Det finns 25 regioner.
 ## Flera språk i en kolumn
 
 Finland och Färöarna finns på två rader var, eftersom de har två officiella språk. En JOIN ger en rad för varje kombination som matchar.
+
+<Figure
+    src={joinImg}
+    width={780}
+    height={250}
+    alt="Tabellerna country och countrylanguage med linjer mellan raderna som matchar, och resultatet av JOIN."
+    caption="Varje rad i country paras ihop med de rader i countrylanguage som matchar. FIN blir två rader, ZMB ingen."
+/>
 
 Vill du ha en rad per land kan du samla språken i en kolumn med `GROUP_CONCAT()`. Den används tillsammans med `GROUP BY`, som säger vilka rader som hör ihop. Här grupperar du på landets kod, så att alla rader för samma land blir en.
 
@@ -373,7 +406,7 @@ Zambia, Mozambique och Angola syns inte i din rapport. Varför?
 <details>
 <summary>Svar</summary>
 
-De har inget officiellt språk i tabellen `countrylanguage`. En JOIN tar bara med rader som har en matchning i båda tabellerna, så länder utan officiellt språk försvinner ur rapporten. Det gäller 41 av länderna som har ett värde för livslängd.
+De har inget officiellt språk i tabellen `countrylanguage`, som ZMB i bilden ovan. En JOIN tar bara med rader som har en matchning i båda tabellerna, så länder utan officiellt språk försvinner ur rapporten. Det gäller 41 av länderna som har ett värde för livslängd.
 
 Kontrollera därför att en rapport med JOIN inte tappar rader du behöver. Den JOIN du använt hittills kallas inner join. Det finns också en yttre join, outer join, som behåller raderna även när de saknar matchning. Den kommer senare i kursen.
 

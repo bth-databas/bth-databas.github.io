@@ -9,6 +9,9 @@ sidebar:
     order: 0040
 ---
 
+import Figure from '@components/CustomFigure.astro';
+import unionImg from '@assets/kmom02/union-venn.svg';
+
 I denna övningen fortsätter du med databasen world. Du slår ihop resultatet från flera SELECT-satser till en tabell med UNION och sparar resultatet av en fråga i en ny tabell med `INSERT … SELECT`.
 
 Som tidigare står det **Prova själv** på några ställen. Försök först på egen hand, lösningen ligger hopfälld under.
@@ -85,6 +88,14 @@ Några regler att komma ihåg.
 ## UNION eller UNION ALL
 
 UNION tar bort dubbletter. Brazil, China och United States finns i båda delresultaten ovan men visas bara en gång. Vill du behålla alla rader använder du `UNION ALL`.
+
+<Figure
+    src={unionImg}
+    width={720}
+    height={390}
+    alt="Två överlappande cirklar med länderna från de två frågorna. Brazil, China och United States ligger i överlappet."
+    caption="Resultatet av de två SELECT-satserna. Länderna i mitten finns i båda."
+/>
 
 ```sql
 SELECT Name FROM country WHERE Population > 150000000
