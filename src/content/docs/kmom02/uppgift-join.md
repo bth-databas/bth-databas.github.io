@@ -2,7 +2,7 @@
 title: "Uppgift: Databasen World med JOIN"
 description: "Uppgift att använda en databas och ställa frågor mot den."
 revision:
-    "2026-12-22": "(D) Svenska kolumnnamn, krav på HAVING, medelvärdet räknas från en vy, avslutning som i kmom01."
+    "2026-12-22": "(D) Svenska kolumnnamn, krav på HAVING, medelvärdet räknas från en vy, överkurs med underfråga, avslutning som i kmom01."
     "2026-12-13": "(C) Översyn inför VT27, krav på UNION och INSERT … SELECT, rättade rapporten om officiella språk."
     "2026-01-26": "(B) Uppdaterade utskrifter av förväntat resultat."
     "2026-01-25": "(A) Första versionen."
@@ -190,6 +190,47 @@ Skapa SQL-kod för att besvara följande frågor. När man kör din SQL-kod skal
     <details><summary>Ledtråd</summary>
 
     En vy kan ha `ORDER BY` och `LIMIT`. Då innehåller vyn bara de tio städerna och du kan använda `AVG()` på den som på en tabell.
+
+    </details>
+
+1. __ÖVERKURS__ Visa för varje region i Europa det land som har flest invånare. Lös det med en underfråga.
+
+    <details><summary>Resultat</summary>
+
+    ```text
+    +------------------+--------------------+-----------+
+    | Region           | Land               | Invånare  |
+    +------------------+--------------------+-----------+
+    | Eastern Europe   | Russian Federation | 146934000 |
+    | Western Europe   | Germany            |  82164700 |
+    | British Islands  | United Kingdom     |  59623400 |
+    | Southern Europe  | Italy              |  57680000 |
+    | Nordic Countries | Sweden             |   8861400 |
+    | Baltic Countries | Lithuania          |   3698500 |
+    +------------------+--------------------+-----------+
+    ```
+
+    </details>
+
+    <details><summary>Ledtråd 1</summary>
+
+    Underfrågan räknar ut det största antalet invånare i regionen med `MAX()`. Landet ska ha just så många invånare.
+
+    </details>
+
+    <details><summary>Ledtråd 2</summary>
+
+    Underfrågan kan använda kolumner från den yttre frågan. Ge den yttre tabellen ett alias och jämför med det.
+
+    ```sql
+    FROM country AS co
+    WHERE
+        co.Population = (
+            SELECT MAX(Population)
+            FROM country
+            WHERE Region = co.Region
+        )
+    ```
 
     </details>
 

@@ -1,6 +1,6 @@
 ---
 title: "Övning: Databasen World med aggregerande funktioner och vyer"
-description: "Övning där du räknar fram medelvärden, antal och summor per kontinent och region med AVG, COUNT och SUM, filtrerar med HAVING och sparar en rapport som en vy."
+description: "Övning där du räknar fram medelvärden, antal och summor per kontinent och region med AVG, COUNT och SUM, filtrerar med HAVING, sparar en rapport som en vy och ställer en fråga inuti en annan med underfrågor."
 author: mos
 revision:
     "2026-12-22": "(C, mos) Övningen skriven på svenska här, tidigare en README på GitLab."
@@ -572,6 +572,133 @@ När du vill göra något med ett värde, leta först efter en inbyggd funktion 
 
 
 
+## Underfrågor
+
+En underfråga är en SELECT inuti en annan SELECT, inom parentes. Den yttre frågan använder svaret från den inre. Här är de nordiska länder som har längre förväntad livslängd än medelvärdet för Norden, som är 78.3 år.
+
+```sql
+SELECT
+    Name AS Land,
+    LifeExpectancy AS Livslängd
+FROM country
+WHERE
+    Region = 'Nordic Countries'
+    AND LifeExpectancy > (
+        SELECT AVG(LifeExpectancy)
+        FROM country
+        WHERE Region = 'Nordic Countries'
+    )
+ORDER BY LifeExpectancy DESC;
+```
+
+```text
++---------------+-----------+
+| Land          | Livslängd |
++---------------+-----------+
+| Sweden        |      79.6 |
+| Iceland       |      79.4 |
+| Norway        |      78.7 |
+| Faroe Islands |      78.4 |
++---------------+-----------+
+```
+
+Underfrågan ger ett enda värde, så den kan stå där du annars hade skrivit ett tal. Du behöver inte veta medelvärdet i förväg.
+
+**Prova själv:** hur många länder i världen har längre förväntad livslängd än medelvärdet för hela världen?
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT
+    COUNT(*) AS Länder
+FROM country
+WHERE LifeExpectancy > (
+    SELECT AVG(LifeExpectancy) FROM country
+);
+```
+
+Det är 140 länder.
+
+</details>
+
+En underfråga kan också ge en lista med värden. Den använder du med `IN`. Här är länderna där svenska talas.
+
+```sql
+SELECT
+    Name AS Land
+FROM country
+WHERE Code IN (
+    SELECT CountryCode
+    FROM countrylanguage
+    WHERE Language = 'Swedish'
+)
+ORDER BY Name;
+```
+
+Frågan ger Denmark, Finland, Norway och Sweden.
+
+**Prova själv:** i förra övningen såg du att Zambia försvann ur en rapport med JOIN, eftersom landet inte har något officiellt språk. Använd `NOT IN` och visa de fem länder utan officiellt språk som har lägst förväntad livslängd. Hur många länder saknar officiellt språk?
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT
+    Name AS Land,
+    LifeExpectancy AS Livslängd
+FROM country
+WHERE
+    Code NOT IN (
+        SELECT CountryCode
+        FROM countrylanguage
+        WHERE IsOfficial = 'T'
+    )
+    AND LifeExpectancy IS NOT NULL
+ORDER BY LifeExpectancy
+LIMIT 5;
+```
+
+```text
++------------+-----------+
+| Land       | Livslängd |
++------------+-----------+
+| Zambia     |      37.2 |
+| Mozambique |      37.5 |
+| Angola     |      38.3 |
+| Botswana   |      39.3 |
+| Niger      |      41.3 |
++------------+-----------+
+```
+
+Byt kolumnerna mot `COUNT(*)` och ta bort `AND LifeExpectancy IS NOT NULL`, `ORDER BY` och `LIMIT`, så får du antalet: 49 länder.
+
+</details>
+
+En underfråga kan till sist stå i `FROM`. Då blir resultatet en tillfällig tabell som den yttre frågan räknar på, och den måste ha ett namn med `AS`. Så här räknar du ut hur många språk som talas i ett land i genomsnitt: först antalet språk per land, sedan medelvärdet av dem.
+
+```sql
+SELECT
+    ROUND(AVG(Antal), 1) AS 'Språk per land'
+FROM (
+    SELECT CountryCode, COUNT(*) AS Antal
+    FROM countrylanguage
+    GROUP BY CountryCode
+) AS per_land;
+```
+
+```text
++----------------+
+| Språk per land |
++----------------+
+|            4.2 |
++----------------+
+```
+
+Det går inte att skriva `AVG(COUNT(*))` direkt, en aggregerande funktion kan inte ligga i en annan. Underfrågan löser det.
+
+
+
 ## Avslutningsvis
 
-Du har räknat fram medelvärden, antal och summor per grupp med `AVG()`, `COUNT()`, `SUM()` och `GROUP BY`, filtrerat grupperna med `HAVING` och sparat en rapport som en vy. Vyn får gärna ligga kvar i databasen, den skapas om varje gång du kör `aggregate.sql`.
+Du har räknat fram medelvärden, antal och summor per grupp med `AVG()`, `COUNT()`, `SUM()` och `GROUP BY`, filtrerat grupperna med `HAVING`, sparat en rapport som en vy och använt underfrågor. Vyn får gärna ligga kvar i databasen, den skapas om varje gång du kör `aggregate.sql`.
