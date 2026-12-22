@@ -29,7 +29,7 @@ Det är inte rimligt att låta AI:ns tab-completion skriva lösningarna åt dig 
 
 Det är inte rimligt att klistra in instruktionen eller källkoden för ett kmom och be AI att lösa uppgiften.
 
-Använd inte tekniker som ligger utanför din kompetensnivå eller som inte lärs ut i kursen. Om du ändå gör det, se till att du kan förklara vad du har gjort.
+Använd inte tekniker som ligger utanför din kompetensnivå eller som inte lärs ut i kursen. Om du ändå gör det, se till att du kan förklara vad du har gjort och förklara det i din redovisningstext.
 
 Är du stressad och pressad av en deadline? Fundera först över om du är på rätt plats och verkligen vill det här, och gör sedan en ny plan för ditt lärande. Använd inte AI för att komma i mål.
 

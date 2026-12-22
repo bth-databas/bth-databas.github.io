@@ -12,6 +12,7 @@ sidebar:
 
 import Figure from '@components/CustomFigure.astro';
 import joinImg from '@assets/kmom02/join-matchning.svg';
+import joinVennImg from '@assets/kmom02/join-venn.svg';
 
 I denna övningen fortsätter du med databasen world. Du bygger vidare på din JOIN från kmom01, slår ihop tre tabeller och gör rapporter om länderna, deras språk, yta och förväntade livslängd.
 
@@ -408,9 +409,13 @@ Zambia, Mozambique och Angola syns inte i din rapport. Varför?
 
 De har inget officiellt språk i tabellen `countrylanguage`, som ZMB i bilden ovan. En JOIN tar bara med rader som har en matchning i båda tabellerna, så länder utan officiellt språk försvinner ur rapporten. Det gäller 41 av länderna som har ett värde för livslängd.
 
-Kontrollera därför att en rapport med JOIN inte tappar rader du behöver. Den JOIN du använt hittills kallas inner join. Det finns också en yttre join, outer join, som behåller raderna även när de saknar matchning. Den kommer senare i kursen.
-
 </details>
+
+Rita tabellerna som två cirklar. En JOIN tar bara med mitten, där raderna matchar.
+
+<Figure src={joinVennImg} width={720} height={400} alt="Två cirklar, country och countrylanguage. Mitten med 190 länder som matchar är markerad, 49 länder utan officiellt språk ligger utanför." caption="JOIN tar med de länder som finns i båda tabellerna. Länderna utan officiellt språk faller bort."/>
+
+Kontrollera därför att en rapport med JOIN inte tappar rader du behöver. Den JOIN du använt hittills kallas inner join. Det finns också en yttre join, outer join, som behåller raderna även när de saknar matchning. Den kommer senare i kursen.
 
 
 
