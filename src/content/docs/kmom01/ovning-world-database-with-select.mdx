@@ -26,12 +26,11 @@ Du är van att navigera i terminalen.
 
 ## Spara ditt arbete i ditt kursrepo
 
-I ditt kursrepo, skapa följande katalog där du kan spara ditt arbete med denna övning:
+I ditt kursrepo finns katalogen `sql/world` där du sparar ditt arbete med denna övning:
 
-```bash title="Skapa katalog för övningen"
+```bash title="Gå till katalogen för övningen"
 # Gå till ditt kursrepo
-mkdir -p kmom/01/world1
-cd kmom/01/world1
+cd sql/world
 
 # Öppna katalogen i VS Code
 code .
@@ -62,8 +61,8 @@ Du kan läsa in den så här i terminalklienten.
 # Om du står i roten av ditt kursrepo
 mariadb < example/db/world.sql
 
-# Om du står i katalogen kmom/01/world1
-mariadb < ../../../example/db/world.sql
+# Om du står i katalogen sql/world
+mariadb < ../../example/db/world.sql
 ```
 
 Om du inte ser nån utskrift så har det (troligen) gått bra.

@@ -22,12 +22,12 @@ Du behöver ha jobbat igenom "[Övning databasen World: SELECT och rapporter](/k
 
 Utför följande krav.
 
-1. Spara all din kod i filen `kmom/01/world1/task.sql`, tillsammans med kommentarer ovanför varje uppgift så att det blir enkelt att se vilken uppgift som är löst.
+1. Spara all din kod i filen `sql/world/kmom01.sql`, tillsammans med kommentarer ovanför varje uppgift så att det blir enkelt att se vilken uppgift som är löst.
 
 1. Filen skall gå att köra i sin helhet mot databasen world, utan fel. Kontrollera det från roten av ditt kursrepo.
 
     ```bash
-    mariadb --table world < kmom/01/world1/task.sql
+    mariadb --table world < sql/world/kmom01.sql
     ```
 
 

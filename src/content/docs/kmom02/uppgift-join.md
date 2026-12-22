@@ -25,9 +25,9 @@ Du behöver ha jobbat igenom övningarna "Övning databasen World: JOIN och rapp
 
 Utför följande krav.
 
-1. Spara all din kod i filen `kmom/02/world2/task.sql`, tillsammans med kommentarer ovanför varje uppgift så att det blir enkelt att se vilken uppgift som är löst.
+1. Spara all din kod i filen `sql/world/kmom02.sql`, tillsammans med kommentarer ovanför varje uppgift så att det blir enkelt att se vilken uppgift som är löst.
 
-1. Filen ska gå att köra från början till slut utan fel, och flera gånger i rad. Kontrollera med `mariadb --table world < kmom/02/world2/task.sql`.
+1. Filen ska gå att köra från början till slut utan fel, och flera gånger i rad. Kontrollera med `mariadb --table world < sql/world/kmom02.sql`.
 
 1. När flera rader har samma värde i det du sorterar på, sortera dem på namnet så att du får samma rader som i utskriften.
 
