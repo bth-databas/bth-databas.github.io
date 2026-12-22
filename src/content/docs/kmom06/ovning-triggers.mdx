@@ -168,7 +168,7 @@ En bokning ger nu två rader i loggen, en från varje trigger.
 
 ## En trigger kan inte visa något
 
-En trigger kan inte skriva ut något med SELECT eller returnera ett resultat. Försöker du får du ett fel.
+En trigger kan inte skriva ut något med SELECT eller returnera ett resultat. Försöker du får du ett fel redan när triggern skapas, och `db reset` stannar där.
 
 ```text
 ERROR 1415 (0A000): Not allowed to return a result set from a trigger

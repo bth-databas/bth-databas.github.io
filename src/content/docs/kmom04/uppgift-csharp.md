@@ -2,6 +2,7 @@
 title: "Uppgift: CSharp bank med transaktioner"
 description: "Uppgift att bygga en bank i kursens terminalprogram, där pengar flyttas mellan konton i en transaktion."
 revision:
+    "2026-12-23": "(C) Förtydligat att varje tx.Query ger en tabell."
     "2026-12-22": "(B) Omskriven för kursens terminalprogram i app/ med tester. Databasen i sql/bank/, transaktionen med Db.Transaction. Borttaget: egen meny, kommandot move utan argument, bank.puml och tipsen i forumet."
     "2026-02-08": "(A) Första utgåvan."
 sidebar:
@@ -111,7 +112,7 @@ public Result Move(decimal amount, string from, string to) => Db.Transaction(tx 
 });
 ```
 
-`tx.Exec` kör en `UPDATE`, `INSERT` eller `DELETE` och returnerar antalet rader som ändrades. `tx.Query` kör en `SELECT`, och dess tabell blir det som kommandot visar. Ett fel som du själv vill ge kastar du med `throw new TuiException("meddelande")`; terminalprogrammet visar meddelandet och transaktionen rullas tillbaka.
+`tx.Exec` kör en `UPDATE`, `INSERT` eller `DELETE` och returnerar antalet rader som ändrades. `tx.Query` kör en `SELECT`, och dess tabell blir det som kommandot visar. Varje `tx.Query` lägger till en tabell, så använd den bara för det som kommandot skall visa. Ett fel som du själv vill ge kastar du med `throw new TuiException("meddelande")`; terminalprogrammet visar meddelandet och transaktionen rullas tillbaka.
 
 I kmom05 flyttar du transaktionen från C# till en lagrad procedur i databasen. Det är samma flytt, men skriven där datan finns.
 
