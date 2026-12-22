@@ -35,17 +35,118 @@ Utför följande krav.
 
 ## Krav - Besvara frågor
 
-Skapa SQL-kod för att besvara följande frågor. När man kör din SQL-kod skall man se svaret på respektive fråga.
+Skapa SQL-kod för att besvara följande frågor. När man kör din SQL-kod skall man se svaret på respektive fråga. Försök själv först, och jämför sedan med det rätta svaret under frågan.
 
 1. Visa alla länder som ligger i Norden (Region) och sortera dem i stigande ordning efter befolkning. Visa ländernas namn, region och befolkning.
 
+    <details>
+    <summary>Rätt svar</summary>
+
+    ```text
+    +------------------------+------------------+------------+
+    | Name                   | Region           | Population |
+    +------------------------+------------------+------------+
+    | Svalbard and Jan Mayen | Nordic Countries |       3200 |
+    | Faroe Islands          | Nordic Countries |      43000 |
+    | Iceland                | Nordic Countries |     279000 |
+    | Norway                 | Nordic Countries |    4478500 |
+    | Finland                | Nordic Countries |    5171300 |
+    | Denmark                | Nordic Countries |    5330000 |
+    | Sweden                 | Nordic Countries |    8861400 |
+    +------------------------+------------------+------------+
+    ```
+
+    </details>
+
 1. Hitta alla länder som ligger i Europa och har en befolkning större än 10 miljoner. Visa ländernas namn, kontinent och befolkning. Sortera tabellen i sjunkande ordning efter befolkning.
+
+    <details>
+    <summary>Rätt svar</summary>
+
+    ```text
+    +--------------------+-----------+------------+
+    | Name               | Continent | Population |
+    +--------------------+-----------+------------+
+    | Russian Federation | Europe    |  146934000 |
+    | Germany            | Europe    |   82164700 |
+    | United Kingdom     | Europe    |   59623400 |
+    | France             | Europe    |   59225700 |
+    | Italy              | Europe    |   57680000 |
+    | Ukraine            | Europe    |   50456000 |
+    | Spain              | Europe    |   39441700 |
+    | Poland             | Europe    |   38653600 |
+    | Romania            | Europe    |   22455500 |
+    | Netherlands        | Europe    |   15864000 |
+    | Yugoslavia         | Europe    |   10640000 |
+    | Greece             | Europe    |   10545700 |
+    | Czech Republic     | Europe    |   10278100 |
+    | Belgium            | Europe    |   10239000 |
+    | Belarus            | Europe    |   10236000 |
+    | Hungary            | Europe    |   10043200 |
+    +--------------------+-----------+------------+
+    ```
+
+    </details>
 
 1. Hitta alla länder som har "United" i sitt namn. Visa ländernas namn och region. Sortera tabellen i stigande ordning efter namn. Ledtråd är att använda operatorn LIKE.
 
+    <details>
+    <summary>Rätt svar</summary>
+
+    ```text
+    +--------------------------------------+----------------------+
+    | Name                                 | Region               |
+    +--------------------------------------+----------------------+
+    | United Arab Emirates                 | Middle East          |
+    | United Kingdom                       | British Islands      |
+    | United States                        | North America        |
+    | United States Minor Outlying Islands | Micronesia/Caribbean |
+    +--------------------------------------+----------------------+
+    ```
+
+    </details>
+
 1. Visa de 5 länder som har den minsta landytan (SurfaceArea). Visa ländernas namn och landyta. Sortera tabellen i stigande ordning efter landyta.
 
-1. Lista alla länder som blev självständiga (IndepYear) någon gång mellan år 1980 och 1990. Visa ländernas namn och år för självständighet. Sortera tabellen i stigande ordning efter år för självständighet.
+    <details>
+    <summary>Rätt svar</summary>
+
+    ```text
+    +-------------------------------+-------------+
+    | Name                          | SurfaceArea |
+    +-------------------------------+-------------+
+    | Holy See (Vatican City State) |        0.40 |
+    | Monaco                        |        1.50 |
+    | Gibraltar                     |        6.00 |
+    | Tokelau                       |       12.00 |
+    | Cocos (Keeling) Islands       |       14.00 |
+    +-------------------------------+-------------+
+    ```
+
+    </details>
+
+1. Lista alla länder som blev självständiga (IndepYear) åren 1980 till 1990, båda åren inräknade. Visa ländernas namn och år för självständighet. Sortera tabellen i stigande ordning efter år för självständighet och därefter efter namn.
+
+    <details>
+    <summary>Rätt svar</summary>
+
+    ```text
+    +---------------------------------+-----------+
+    | Name                            | IndepYear |
+    +---------------------------------+-----------+
+    | Vanuatu                         |      1980 |
+    | Zimbabwe                        |      1980 |
+    | Antigua and Barbuda             |      1981 |
+    | Belize                          |      1981 |
+    | Saint Kitts and Nevis           |      1983 |
+    | Brunei                          |      1984 |
+    | Marshall Islands                |      1990 |
+    | Micronesia, Federated States of |      1990 |
+    | Namibia                         |      1990 |
+    +---------------------------------+-----------+
+    ```
+
+    </details>
 
 
 

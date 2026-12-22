@@ -290,7 +290,42 @@ SELECT ID, Name FROM city WHERE ID = 3048;
 +------+-----------+
 ```
 
-`city.ID` är tabellens primärnyckel och `country.Capital` pekar på den. Med en JOIN slår du ihop de två tabellerna till en rapport. `ON` anger hur raderna hör ihop, och `AS` ger tabellerna korta alias och kolumnerna nya rubriker.
+`city.ID` är tabellens primärnyckel och `country.Capital` är en främmande nyckel som pekar på den. Kan vi få ihop de två svaren till en rapport?
+
+
+
+### En ful join
+
+Ett första försök är att välja från båda tabellerna och koppla ihop raderna i WHERE. `AS` ger tabellerna korta alias och kolumnerna nya rubriker.
+
+```sql
+SELECT
+    co.Code,
+    co.Name AS Land,
+    ci.Name AS Huvudstad
+FROM country AS co, city AS ci
+WHERE
+    co.Code = 'SWE'
+    AND co.Capital = ci.ID;
+```
+
+```text
++------+--------+-----------+
+| Code | Land   | Huvudstad |
++------+--------+-----------+
+| SWE  | Sweden | Stockholm |
++------+--------+-----------+
+```
+
+Det fungerar. Frågan har två viktiga delar: `FROM` väljer från två tabeller, och villkoret `co.Capital = ci.ID` behåller bara de rader där landet och staden hör ihop. Det är en äldre stil som du kommer att stöta på, men villkoren för att koppla ihop tabellerna blandas med villkoren som filtrerar.
+
+Ta bort hela `WHERE` och kör igen. Då paras varje land ihop med varje stad, en så kallad *cross join*, och du får 974 881 rader (239 länder gånger 4 079 städer). Får du oväntat många rader i en join, kontrollera villkoret som kopplar ihop tabellerna.
+
+
+
+### En snygg join
+
+Samma fråga skriven med `JOIN`. Villkoret som kopplar ihop tabellerna står i `ON`, och WHERE används bara för att filtrera.
 
 ```sql
 SELECT
@@ -303,14 +338,6 @@ FROM country AS co
 WHERE co.Code = 'SWE';
 ```
 
-```text
-+------+--------+-----------+
-| Code | Land   | Huvudstad |
-+------+--------+-----------+
-| SWE  | Sweden | Stockholm |
-+------+--------+-----------+
-```
-
-Prova att ta bort `ON` och `WHERE`. Då paras varje land ihop med varje stad, en så kallad *cross join*, och du får 974 881 rader (239 länder gånger 4 079 städer). Får du oväntat många rader i en JOIN, kontrollera villkoret som kopplar ihop tabellerna.
+Resultatet blir detsamma. Det är så här vi skriver en join i kursen.
 
 Det var din första JOIN. Nu är du redo för [uppgiften](/kmom01/uppgift-databasen-world/), som bygger vidare på samma idéer.
