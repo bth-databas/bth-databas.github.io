@@ -90,17 +90,40 @@ Följande uppgifter skall utföras och resultatet skall redovisas.
 
 
 
-## Resultat & Redovisning
+## Redovisningstext
 
-Läs [instruktionen om hur du skall redovisa](/studieguide/resultat-och-redovisning).
-
-Se till att följande frågor besvaras i din redovisningstext i din rapportsida.
+Skriv din redovisningstext i `kmom/02/README.md` i ditt kursrepo, se [Resultat och redovisning](/studieguide/resultat-och-redovisning/). Se till att följande frågor besvaras.
 
 * Jämför SQL med andra sätt att programmera, relatera till några av de programmeringsspråk du kan.
 * Förklara för någon som inte kan databaser, vad JOIN gör och hur det fungerar.
 * Hur gick det att genomföra övningar och uppgifterna, berätta gärna vad som var enkelt och vad som var mer utmanande att hantera?
 
 * Vilken är din TIL för detta kmom?
+
+
+
+## Inlämning
+
+Lämna in kursmomentet när du är klar med uppgifterna och redovisningstexten.
+
+1. Kör kontrollen av inlämningen. Den kontrollerar att redovisningstexten är skriven och påminner dig om taggen.
+
+```bash
+bash scripts/check-submission.sh kmom02
+```
+
+2. Committa, tagga och pusha.
+
+```bash
+git add .
+git commit -m "Ready with kmom02"
+git tag v2.0.0
+git push origin main --tags
+```
+
+Taggen startar en kontroll i GitHub Actions, under fliken **Actions** i ditt repo, som kör samma kontroll som du körde själv. Kontrollera att den blir grön. Blir den röd: öppna körningen, läs felet, rätta det och lämna in igen med en ny tagg, till exempel `v2.0.1`. Hur du jobbar med taggar står i [Jobba med Git](/kursrepo/git/#git-tag).
+
+Kursmomentet bedöms inte för sig, utan tillsammans med kmom03 när du gör din PR där.
 
 
 

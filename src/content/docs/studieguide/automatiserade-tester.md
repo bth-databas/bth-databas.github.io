@@ -1,6 +1,6 @@
 ---
 title: "Automatiserade tester"
-description: Så här testar du ditt eget repo inför en inlämning.
+description: Så här testar och kontrollerar du ditt eget repo inför en inlämning.
 sidebar:
     order: 0860
 ---
@@ -28,6 +28,20 @@ dotnet test tests
 ```
 
 Testerna behöver en MariaDB som är igång, samma som du använder för din app.
+
+
+
+## Kontrollera inlämningen
+
+Ett skript i ditt kursrepo kontrollerar det som inte är tester: att redovisningstexten i `kmom/NN/README.md` är
+skriven, att inga kommandon i kursmomentet har `Todo` kvar och att taggen finns. Det fungerar för alla kmom, också
+kmom01 och kmom02.
+
+```bash
+bash scripts/check-submission.sh kmom03
+```
+
+Samma kontroll körs i GitHub Actions när du pushar en tagg och när du gör en PR.
 
 
 

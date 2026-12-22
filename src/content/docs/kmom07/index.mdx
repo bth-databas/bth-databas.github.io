@@ -98,11 +98,9 @@ Följande uppgifter skall utföras och resultatet skall redovisas.
 
 
 
-## Resultat & Redovisning
+## Redovisningstext
 
-Läs [instruktionen om hur du skall redovisa](/studieguide/resultat-och-redovisning).
-
-Se till att följande frågor besvaras i din redovisningstext i din rapportsida.
+Skriv din redovisningstext i `kmom/07/README.md` i ditt kursrepo, se [Resultat och redovisning](/studieguide/resultat-och-redovisning/). Se till att följande frågor besvaras.
 
 * Hur gick det att komma igång med lagrade funktioner?
 * Skriv ett kort stycke (2-5 meningar med egna ord) om funktioner där du förklarar begreppen (fördel, nackdel, användningsområde) för en som inte är insatt.
@@ -114,6 +112,37 @@ Se till att följande frågor besvaras i din redovisningstext i din rapportsida.
 * Kan du kort förklara vad begreppet normalisering handlar om, (2-5 meningar med egna ord), för någon som ännu inte lärt sig det?
 
 * Vilken är din TIL för detta kmom?
+
+
+
+## Inlämning
+
+Lämna in kursmomentet när du är klar med uppgifterna och redovisningstexten.
+
+1. Kör testerna för kursmomentet och se till att de går igenom, se [Automatiserade tester](/studieguide/automatiserade-tester/).
+
+```bash
+dotnet test tests --filter Kmom=07
+```
+
+2. Kör kontrollen av inlämningen. Den kontrollerar att redovisningstexten är skriven, att inga kommandon i kursmomentet har `Todo` kvar och påminner dig om taggen.
+
+```bash
+bash scripts/check-submission.sh kmom07
+```
+
+3. Committa, tagga och pusha.
+
+```bash
+git add .
+git commit -m "Ready with kmom07"
+git tag v7.0.0
+git push origin main --tags
+```
+
+Taggen startar en kontroll i GitHub Actions, under fliken **Actions** i ditt repo, som kör samma kontroll och testerna som du körde själv. Kontrollera att den blir grön. Blir den röd: öppna körningen, läs felet, rätta det och lämna in igen med en ny tagg, till exempel `v7.0.1`. Hur du jobbar med taggar står i [Jobba med Git](/kursrepo/git/#git-tag).
+
+Kursmomentet bedöms inte för sig, utan tillsammans med kmom10 när du gör din PR där.
 
 
 

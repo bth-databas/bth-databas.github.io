@@ -95,15 +95,11 @@ Följande uppgifter skall utföras och resultatet skall redovisas.
 
 1. Jobba igenom uppgiften "[Uppgift: ER-modellering - fysisk (kmom06)](/kmom06/uppgift-er-fysisk/)".
 
-1. När du är helt klar med detta kursmomentet (och kmom04, kmom05) så lämnar du in genom att göra en pull request (PR) mot din branch `bth/submit/kmom06`. Om du behöver hjälp med att göra en PR så läser du [instruktionen om hur du gör en PR i kmom03](/studieguide/gor-en-pr/).
 
 
+## Redovisningstext
 
-## Resultat & Redovisning
-
-Läs [instruktionen om hur du skall redovisa](/studieguide/resultat-och-redovisning).
-
-Se till att följande frågor besvaras i din redovisningstext i din rapportsida.
+Skriv din redovisningstext i `kmom/06/README.md` i ditt kursrepo, se [Resultat och redovisning](/studieguide/resultat-och-redovisning/). Se till att följande frågor besvaras.
 
 * Hur gick det att komma igång med triggers?
 * Hur är din syn på att "programmera" med triggers i databasen, jämför med att skriva motsvarande kod i klienten eller i en lagrad procedur?
@@ -112,6 +108,39 @@ Se till att följande frågor besvaras i din redovisningstext i din rapportsida.
 * Hur vill du sammanfatta ditt arbete med ER-uppgiften, nu när du är klar med den efter tre veckors arbete? Blev det en bra databas?
 
 * Vilken är din TIL för detta kmom?
+
+
+
+## Inlämning
+
+Lämna in kursmomentet när du är klar med uppgifterna och redovisningstexten.
+
+1. Kör testerna för kursmomentet och se till att de går igenom, se [Automatiserade tester](/studieguide/automatiserade-tester/).
+
+```bash
+dotnet test tests --filter Kmom=06
+```
+
+2. Kör kontrollen av inlämningen. Den kontrollerar att redovisningstexten är skriven, att inga kommandon i kursmomentet har `Todo` kvar och påminner dig om taggen.
+
+```bash
+bash scripts/check-submission.sh kmom06
+```
+
+3. Committa, tagga och pusha.
+
+```bash
+git add .
+git commit -m "Ready with kmom06"
+git tag v6.0.0
+git push origin main --tags
+```
+
+Taggen startar en kontroll i GitHub Actions, under fliken **Actions** i ditt repo, som kör samma kontroll och testerna som du körde själv. Kontrollera att den blir grön. Blir den röd: öppna körningen, läs felet, rätta det och lämna in igen med en ny tagg, till exempel `v6.0.1`. Hur du jobbar med taggar står i [Jobba med Git](/kursrepo/git/#git-tag).
+
+4. Gör en pull request (PR) mot din branch `bth/submit/kmom06`, se [Gör en PR](/studieguide/gor-en-pr/). Kontrollen och testerna för kmom04-06 körs på din PR, och resultatet av kontrollen kommer som en kommentar.
+
+Läraren bedömer kmom04-06 när du har gjort din PR, se [Bedömning av PR](/studieguide/bedomning-av-pr/).
 
 
 

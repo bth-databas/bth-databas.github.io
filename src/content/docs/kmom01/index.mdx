@@ -118,11 +118,9 @@ Dessa uppgifter skall utföras och redovisas.
 
 
 
-## Resultat & Redovisning
+## Redovisningstext
 
-Läs [instruktionen om hur du skall redovisa](/studieguide/resultat-och-redovisning).
-
-Se till att följande frågor besvaras i din redovisningstext i din rapportsida.
+Skriv din redovisningstext i `kmom/01/README.md` i ditt kursrepo, se [Resultat och redovisning](/studieguide/resultat-och-redovisning/). Se till att följande frågor besvaras.
 
 * Hur känns det att komma igång med databaser, klienter och SQL - är det något du ser fram emot eller fasar inför?
 * Har du jobbat med databaser eller liknande tekniker tidigare?
@@ -131,6 +129,31 @@ Se till att följande frågor besvaras i din redovisningstext i din rapportsida.
 * Vilken är din TIL för detta kmom?
 
 TIL är en akronym för "Today I Learned" vilket leksamt anspelar på att det finns alltid nya saker att lära sig, varje dag. Man brukar lyfta upp saker man lärt sig och där man kanske hajade till lite extra över dess nyttighet eller enkelhet, eller så var det bara en ny lärdom för dagen som man vill notera.
+
+
+
+## Inlämning
+
+Lämna in kursmomentet när du är klar med uppgifterna och redovisningstexten.
+
+1. Kör kontrollen av inlämningen. Den kontrollerar att redovisningstexten är skriven och påminner dig om taggen.
+
+```bash
+bash scripts/check-submission.sh kmom01
+```
+
+2. Committa, tagga och pusha.
+
+```bash
+git add .
+git commit -m "Ready with kmom01"
+git tag v1.0.0
+git push origin main --tags
+```
+
+Taggen startar en kontroll i GitHub Actions, under fliken **Actions** i ditt repo, som kör samma kontroll som du körde själv. Kontrollera att den blir grön. Blir den röd: öppna körningen, läs felet, rätta det och lämna in igen med en ny tagg, till exempel `v1.0.1`. Hur du jobbar med taggar står i [Jobba med Git](/kursrepo/git/#git-tag).
+
+Kursmomentet bedöms inte för sig, utan tillsammans med kmom03 när du gör din PR där.
 
 
 

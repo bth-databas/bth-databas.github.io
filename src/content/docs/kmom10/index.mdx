@@ -301,9 +301,11 @@ Följande är förslag till hur du själv kan testa delar av kravet.
 
 1. Använd backupfilen som underlag när du genomför självtesterna för de kommandon du implementerat.
 
-1. Tagga du ditt repo (v10.0.0 eller högre) och pushar till GitHub.
+1. Kör testerna (`dotnet test tests --filter Kmom=10`) och kontrollen av inlämningen (`bash scripts/check-submission.sh kmom10`), se [Automatiserade tester](/studieguide/automatiserade-tester/).
 
-1. Gör du en pull request (PR) mot branchen `bth/submit/kmom10`. [Läs om hur du gör en PR](/studieguide/gor-en-pr/).
+1. Tagga ditt repo (v10.0.0 eller högre) och pusha till GitHub. Kontrollera att körningen under fliken **Actions** blir grön.
+
+1. Gör en pull request (PR) mot branchen `bth/submit/kmom10`. [Läs om hur du gör en PR](/studieguide/gor-en-pr/). Kontrollen och testerna för kmom03-10 körs på din PR.
 
 
 
