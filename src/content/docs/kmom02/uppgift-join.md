@@ -149,7 +149,7 @@ Skapa SQL-kod för att besvara följande frågor. När man kör din SQL-kod skal
 
     </details>
 
-1. Visa en lista med de städer som har störst befolkning i världen. Visa stadens namn, landets namn, och stadens befolkning. Begränsa resultatet till 10 rader. Spara frågan som en vy, den behöver du i nästa fråga. Börja med `DROP VIEW IF EXISTS` så att filen går att köra flera gånger.
+1. Visa en lista med de städer som har störst befolkning i världen. Visa stadens namn, landets namn, och stadens befolkning. Begränsa resultatet till 10 rader. Spara frågan som en vy, med ett namn du väljer själv, den behöver du i nästa fråga. Börja med `DROP VIEW IF EXISTS` så att filen går att köra flera gånger.
 
     <details><summary>Resultat</summary>
 
@@ -366,7 +366,7 @@ Skapa SQL-kod för att generera följande rapporter. Din SQL-kod skall generera 
     +------------------------+-----------+
     ```
 
-1. Skapa tabellen `continent_summary` med kolumnerna `continent`, `countries` och `population`. Fyll den med en enda `INSERT … SELECT` som räknar antalet länder och summerar befolkningen per kontinent i tabellen `country`. Börja med `DROP TABLE IF EXISTS continent_summary` så att filen går att köra flera gånger.
+1. Skapa tabellen `continent_summary` med kolumnerna `continent`, `countries` och `population`. Fyll den med en enda `INSERT … SELECT` som räknar antalet länder och summerar befolkningen per kontinent i tabellen `country`. Börja med `DROP TABLE IF EXISTS continent_summary` så att filen går att köra flera gånger. Kolumntyperna väljer du själv, men tänk på att befolkningen i Asien inte får plats i en `INT`.
 
 1. Visa innehållet i `continent_summary` som en rapport, sorterad på befolkning. Din SQL-kod skall generera **exakt samma rapport** som utskriften.
 

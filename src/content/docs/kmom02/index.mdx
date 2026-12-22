@@ -101,6 +101,6 @@ git tag v2.0.0
 git push origin main --tags
 ```
 
-Taggen startar en kontroll i GitHub Actions, under fliken **Actions** i ditt repo, som kör samma kontroll som du körde själv. Kontrollera att den blir grön. Blir den röd: öppna körningen, läs felet, rätta det och lämna in igen med en ny tagg, till exempel `v2.0.1`. Hur du jobbar med taggar står i [Jobba med Git](/kursrepo/git/#git-tag).
+Taggen startar en kontroll i GitHub Actions, under fliken **Actions** i ditt repo, som kör samma kontroll som du körde själv, utom att den inte har databasen world och därför bara ser att `sql/world/kmom02.sql` finns. Kontrollera att den blir grön. Blir den röd: öppna körningen, läs felet, rätta det och lämna in igen med en ny tagg, till exempel `v2.0.1`. Hur du jobbar med taggar står i [Jobba med Git](/kursrepo/git/#git-tag).
 
 Kursmomentet bedöms inte för sig, utan tillsammans med kmom03 när du gör din PR där.
