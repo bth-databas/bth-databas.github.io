@@ -3,7 +3,7 @@ title: ".NET och C#"
 description: Installera och uppdatera .NET SDK, minst version 10.
 author: mos
 revision:
-    "2026-12-22": "(A, mos) Översatt från den generella artikeln dotnet.md."
+    "2026-12-22": "(A, mos) Översatt från den generella artikeln dotnet.md. Ubuntu och WSL installerar med dotnet-install.sh, så att C# Dev Kit fungerar."
 sidebar:
     order: 180
 ---
@@ -13,8 +13,7 @@ SDK 10 is the minimum, in "Vilken version du behöver". */}
 
 .NET är Microsofts plattform, med öppen källkod, för C# och dess verktyg. För att skriva och köra C#-program behöver
 du **.NET SDK** (software development kit), som innehåller kompilatorn, kommandot `dotnet` och den runtime som kör
-programmen. Här installerar du SDK:n med din pakethanterare, kollar vilken version du har och uppdaterar en gammal
-installation.
+programmen. Här installerar du SDK:n, kollar vilken version du har och uppdaterar en gammal installation.
 
 En ny huvudversion av .NET kommer varje november. De jämna (8, 10) är LTS, long term support, med uppdateringar i tre
 år; de udda (9, 11) är STS, standard term support, i två år. I december 2026 stöds .NET 10 (LTS) och .NET 11 (STS);
@@ -36,6 +35,10 @@ En nyare SDK bygger projekt för äldre versioner, så SDK 11 bygger också ett 
 runtime för sin egen huvudversion, inte en nyare: för att köra ett `net10.0`-program måste runtime för .NET 10 finnas
 installerad. SDK 10 ger dig båda, så installera den, och gärna en nyare bredvid om du vill.
 
+Inom en huvudversion kommer SDK:n i feature bands, `10.0.1xx`, `10.0.2xx` och så vidare, ungefär en per kvartal.
+Tillägget C# Dev Kit i VS Code behöver SDK 10.0.400 eller nyare, annars laddas inga projekt och allt i editorn blir
+rött.
+
 
 
 ## Kolla vad du har
@@ -45,10 +48,10 @@ dotnet --version
 ```
 
 ```text
-10.0.116
+10.0.405
 ```
 
-Versionen ska vara 10 eller högre. `dotnet --version` visar den SDK som kommandot `dotnet` använder, vilket är den
+Versionen ska vara 10.0.400 eller högre. `dotnet --version` visar den SDK som kommandot `dotnet` använder, vilket är den
 nyaste som är installerad. Alla installerade SDK:er och runtimes visar du så här:
 
 ```bash title="Visa alla SDK:er och runtimes."
@@ -57,12 +60,12 @@ dotnet --list-runtimes
 ```
 
 ```text
-8.0.134 [/usr/lib/dotnet/sdk]
-10.0.116 [/usr/lib/dotnet/sdk]
-Microsoft.AspNetCore.App 8.0.34 [/usr/lib/dotnet/shared/Microsoft.AspNetCore.App]
-Microsoft.AspNetCore.App 10.0.16 [/usr/lib/dotnet/shared/Microsoft.AspNetCore.App]
-Microsoft.NETCore.App 8.0.34 [/usr/lib/dotnet/shared/Microsoft.NETCore.App]
-Microsoft.NETCore.App 10.0.16 [/usr/lib/dotnet/shared/Microsoft.NETCore.App]
+8.0.416 [/home/user/.dotnet/sdk]
+10.0.405 [/home/user/.dotnet/sdk]
+Microsoft.AspNetCore.App 8.0.22 [/home/user/.dotnet/shared/Microsoft.AspNetCore.App]
+Microsoft.AspNetCore.App 10.0.5 [/home/user/.dotnet/shared/Microsoft.AspNetCore.App]
+Microsoft.NETCore.App 8.0.22 [/home/user/.dotnet/shared/Microsoft.NETCore.App]
+Microsoft.NETCore.App 10.0.5 [/home/user/.dotnet/shared/Microsoft.NETCore.App]
 ```
 
 Flera SDK:er kan finnas installerade samtidigt, här 8 och 10. Om `dotnet` inte hittas installerar du enligt nedan.
@@ -71,23 +74,33 @@ Flera SDK:er kan finnas installerade samtidigt, här 8 och 10. Om `dotnet` inte 
 
 ## Installera på Ubuntu och WSL
 
-På Ubuntu 24.04 och senare finns .NET 10 i Ubuntus egna paketkälla.
+Ubuntu har .NET i sin paketkälla (`sudo apt install dotnet-sdk-10.0`), men det paketet stannar i första feature band,
+10.0.1xx, som är för gammalt för C# Dev Kit. Installera i stället med Microsofts skript `dotnet-install.sh`. Det lägger
+den nyaste SDK:n för en huvudversion i `~/.dotnet` i din hemkatalog, utan `sudo`.
 
-```bash title="Installera .NET SDK 10 på Ubuntu 24.04 och WSL."
-sudo apt update
-sudo apt install dotnet-sdk-10.0
+```bash title="Installera .NET SDK 10 på Ubuntu och WSL."
+wget https://dot.net/v1/dotnet-install.sh -O dotnet-install.sh
+chmod +x dotnet-install.sh
+./dotnet-install.sh --channel 10.0
 ```
 
-På Ubuntu 22.04 kommer .NET 10 från Ubuntus backports-källa för .NET, som du lägger till först.
+Sedan berättar du för skalet var .NET finns: lägg de här två raderna sist i `~/.profile` och öppna en ny terminal (i
+WSL stänger du den och startar den igen).
 
-```bash title="Installera .NET SDK 10 på Ubuntu 22.04."
-sudo add-apt-repository ppa:dotnet/backports
-sudo apt update
-sudo apt install dotnet-sdk-10.0
+```bash title="Sist i ~/.profile."
+export DOTNET_ROOT="$HOME/.dotnet"
+export PATH="$HOME/.dotnet:$HOME/.dotnet/tools:$PATH"
 ```
 
-På Ubuntu 24.04 finns även .NET 11 (`dotnet-sdk-11.0`) i backports-källan. På Debian kommer .NET från Microsofts
-paketkälla; kommandona finns på Microsofts sida "Install .NET on Debian" (Läs mer).
+Nu ska `dotnet --version` visa 10.0.400 eller senare. Spara `dotnet-install.sh`, du uppdaterar också med den. Samma
+skript fungerar på Debian och andra Linux-distributioner.
+
+Har du redan installerat `dotnet-sdk-10.0` med apt tar du bort det, så att du bara har en .NET att hålla reda på.
+
+```bash title="Ta bort .NET som installerats med apt."
+sudo apt remove 'dotnet*' 'aspnetcore*' 'netstandard*'
+sudo apt autoremove
+```
 
 
 
@@ -117,13 +130,16 @@ winget install Microsoft.DotNet.SDK.10
 
 ## Uppdatera
 
-Pakethanteraren uppdaterar inom en huvudversion, med de säkerhetsuppdateringar som kommer ungefär en gång i månaden.
+Uppdateringar inom en huvudversion, med säkerhetsuppdateringar, kommer ungefär en gång i månaden. På Ubuntu och WSL
+kör du installationsskriptet igen; det installerar den nyaste SDK:n bredvid de du har.
 
-```bash title="Uppdatera på Ubuntu, WSL och Mac."
-# Ubuntu och WSL
-sudo apt update && sudo apt upgrade
+```bash title="Uppdatera på Ubuntu och WSL."
+./dotnet-install.sh --channel 10.0
+```
 
-# Mac
+På Mac uppdaterar Homebrew:
+
+```bash title="Uppdatera på Mac."
 brew upgrade
 ```
 
@@ -133,8 +149,8 @@ I Windows, i PowerShell:
 winget upgrade Microsoft.DotNet.SDK.10
 ```
 
-En ny huvudversion är ett nytt paket: har du en äldre version installerar du `dotnet-sdk-10.0` (eller
-`dotnet-sdk@10`) bredvid den gamla, som ovan. `dotnet sdk check` visar vilka av dina versioner som är uppdaterade och
+En ny huvudversion är en ny installation: kör skriptet med `--channel 11.0` (eller installera `dotnet-sdk@11`), så
+hamnar den bredvid den gamla. `dotnet sdk check` visar vilka av dina versioner som är uppdaterade och
 vilka som inte längre stöds:
 
 ```bash title="Kolla om dina versioner är uppdaterade."
@@ -145,11 +161,12 @@ dotnet sdk check
 .NET SDKs:
 Version       Status
 -----------------------------------------
-8.0.134       .NET 8.0 is out of support.
-10.0.116      Up to date.
+8.0.416       .NET 8.0 is out of support.
+10.0.405      Up to date.
 ```
 
-En gammal SDK kan ligga kvar, eller tas bort när inget projekt använder den (`sudo apt remove dotnet-sdk-8.0`).
+En gammal SDK kan ligga kvar, eller tas bort när inget projekt använder den. I `~/.dotnet` tar du bort dess katalog
+(`rm -r ~/.dotnet/sdk/8.0.416`).
 
 
 
@@ -160,13 +177,16 @@ En gammal SDK kan ligga kvar, eller tas bort när inget projekt använder den (`
 | `NETSDK1045: The current .NET SDK does not support targeting .NET 10.0.` | Din nyaste SDK är äldre än projektet. Installera SDK 10. En `global.json` i projektet kan också låsa en gammal SDK |
 | `You must install or update .NET to run this application.` | Runtime för projektets version saknas; felet listar de som hittades. Installera SDK:n för den versionen |
 | `A fatal error occurred. The folder [/usr/share/dotnet/host/fxr] does not exist.` | På Linux är .NET installerat från två paketkällor (Ubuntus och Microsofts). Ta bort den ena, se "package mix ups" under Läs mer |
-| `dotnet` hittas inte direkt efter installationen på Mac eller Windows | Öppna en ny terminal, så att den läser in nya `PATH` |
+| `dotnet` hittas inte direkt efter installationen | Öppna en ny terminal, så att den läser in nya `PATH`. På Linux, kolla de två raderna i `~/.profile` |
+| C# Dev Kit i VS Code laddar inga projekt och allt blir rött | SDK:n är äldre än 10.0.400. På Ubuntu och WSL installerar du med `dotnet-install.sh` som ovan; `which dotnet` ska visa `~/.dotnet/dotnet` |
+| `Couldn't find a valid ICU package installed on the system.` | Ett bibliotek som .NET behöver saknas på Linux: `sudo apt install libicu-dev` |
 
 
 
 ## Läs mer
 
 - Install .NET on Ubuntu: https://learn.microsoft.com/en-us/dotnet/core/install/linux-ubuntu-install
+- Install .NET with dotnet-install.sh: https://learn.microsoft.com/en-us/dotnet/core/install/linux-scripted-manual
 - Install .NET on Debian: https://learn.microsoft.com/en-us/dotnet/core/install/linux-debian
 - Install .NET on macOS: https://learn.microsoft.com/en-us/dotnet/core/install/macos
 - Install .NET on Windows, WinGet: https://learn.microsoft.com/en-us/dotnet/core/install/windows
