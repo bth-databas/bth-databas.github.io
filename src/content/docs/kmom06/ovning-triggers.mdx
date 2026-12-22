@@ -1,509 +1,275 @@
 ---
 title: "Övning: Triggers i databas" 
-description: "Övning för att använda triggers i databas."
+description: "Övning för att använda triggers i en databas."
 author: mos
 revision:
+    "2026-12-23": "(B, mos) Bokningen i sql/booking/ i stället för kontona i mydb, triggrarna sparas i proc.sql. En BEFORE-trigger som kontrollerar bokningen och ett avsnitt om backup med db backup och db restore."
     "2026-02-20": "(A, mos) Första versionen utifrån en befintlig artikel https://dbwebb.se/kunskap/triggers-i-databas."
 sidebar:
     order: 0600
 ---
 
-import Figure from '@components/CustomFigure.astro';
-import YouTube from '@components/YouTube.astro';
+Ibland vill man att en händelse ska trigga en annan. Säg att varje bokning, och varje ändring av antalet platser, ska loggas i en loggtabell. En UPDATE av tabellen `event` ska alltså trigga en INSERT i loggtabellen.
 
-{/*
-TODO
-* 
-* 
-*/}
-
-Ibland vill man att en händelse skall trigga en annan. Säg att man flyttar pengar mellan konton (i en bank) och man vill att varje sådan flytt skall loggas i en loggtabell.
-
-En flytt av pengarna, eller en UPDATE av kontotabellen, skall trigga igång en händelse som loggar information till loggtabellen.
-
-Till vår hjälp kommer triggers och det bygger vidare på koncepten om lagrade procedurer och "compund statements".
-
-{/*
-import cs1 from '@assets/databas/csharp/cs1.png';
-
-<Figure 
-    src={cs1}
-    caption="Ett C# program som presenterar data från databasen classicmodels."
-/>
-*/}
+Till vår hjälp kommer triggers. De bygger vidare på det du gjorde med lagrade procedurer och compound statements.
 
 
 
 ## Förutsättningar
 
-Artikeln bygger på kunskap som du fått i övningen "[Lagrade procedurer i databas](/kmom05/ovning-lagrade-procedurer/)" och de artiklar som är närliggande.
+Du har gjort övningen [Lagrade procedurer i databas](/kmom05/ovning-lagrade-procedurer/) och har proceduren `book` i `sql/booking/proc.sql`.
 
-Artikeln visar grunderna i [Triggers](https://mariadb.com/docs/server/server-usage/triggers-events/triggers) som kan skrivas med [compund statements](https://mariadb.com/docs/server/reference/sql-statements/programmatic-compound-statements).
+Du kan läsa om [Triggers](https://mariadb.com/docs/server/server-usage/triggers-events/triggers) i manualen för MariaDB.
 
-
-
-## Om trigger
-
-I denna artikeln lär vi oss om trigger. Du kan läsa [om triggers i MariaDB docs](https://mariadb.com/docs/server/server-usage/triggers-events/triggers).
-
-
-
-## Spara ditt arbete i ditt kursrepo
-
-I ditt kursrepo, skapa följande katalog där du kan spara ditt arbete med denna övning:
-
-```bash title="Skapa katalog för övningen"
-# Gå till ditt kursrepo
-cd kmom/06
-
-# Skapa en katalog
-mkdir trigger
-cd trigger
-
-# Öppna katalogen i VS Code
-code .
-```
-
-Skapa filen `trigger.sql` och lägg in följande kommentar, överst i filen.
-
-```sql title="trigger.sql"
--- Example code on how to work with triggers.
--- Course: databas
--- Author: Your Name
--- Date: ÅÅÅÅ-MM-DD
-```
-
-Uppdatera med rätt datum och namn. 
-
-
-
-## Nuvarande exempel
-
-Låt oss kika på vårt nuvarande exempel som är en lagrad procedur som flyttar pengar mellan två konton, förutsatt att det finns pengar.
-
-<details>
-<summary>Följande kod skapar tabell och innehåll.</summary>
-
-```sql
---
--- Create the database
---
-DROP DATABASE IF EXISTS `mydb`;
-CREATE DATABASE `mydb`
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci
-;
-
-USE `mydb`;
-
---
--- Table account
---
-DROP TABLE IF EXISTS `account`;
-CREATE TABLE `account`
-(
-    `id` CHAR(4) PRIMARY KEY,
-    `name` VARCHAR(8),
-    `balance` DECIMAL(4, 2)
-);
-
---
--- Insert into table account
---
-DELETE FROM `account`;
-INSERT INTO `account`
-VALUES
-    ('1111', 'Adam', 10.0),
-    ('2222', 'Eva', 7.0)
-;
-
-SELECT * FROM `account`;
-```
-
-</details>
-
-Sedan har vi den lagrade proceduren som utför flytten mellan två konton, i skydd av en transaktion. Proceduren du ser här nedan är aningen uppdaterad med ett `MAIN:BEGIN` och `LEAVE MAIN` för att undvika användandet av en ELSE-sats och göra koden mer läsbar. När man ser att det inte finns pengar på kontot kan man direkt avsluta proceduren, [LEAVE](https://mariadb.com/docs/server/reference/sql-statements/programmatic-compound-statements/leave) kan hjälpa till med det.
-
-```sql
---
--- Procedure move_money()
---
-DROP PROCEDURE IF EXISTS move_money;
-
-DELIMITER ;;
-
-CREATE PROCEDURE move_money(
-    p_from_account CHAR(4),
-    p_to_account CHAR(4),
-    p_amount NUMERIC(4, 2)
-)
-MAIN:BEGIN
-    DECLARE v_current_balance NUMERIC(4, 2);
-
-    START TRANSACTION;
-
-    SELECT `balance` INTO v_current_balance FROM `account` WHERE `id` = p_from_account;
-    -- SELECT p_current_balance;
-
-    IF v_current_balance - p_amount < 0 THEN
-        ROLLBACK;
-        SELECT 'Amount on the account is not enough to make transaction.' AS message;
-        LEAVE MAIN;
-    END IF;
-
-    UPDATE `account` SET `balance` = `balance` - p_amount WHERE `id` = p_from_account;
-    UPDATE `account` SET `balance` = `balance` + p_amount WHERE `id` = p_to_account;
-
-    COMMIT;
-    -- SELECT * FROM account;
-END
-;;
-
-DELIMITER ;
-
-CALL move_money('1111', '2222', 1.5);
--- SELECT * FROM account;
-```
-
-Kontrollera att din kod fungerar innan du går vidare.
-
-```sql
-MariaDB [mydb]> SELECT * FROM account;
-+------+------+---------+
-| id   | name | balance |
-+------+------+---------+
-| 1111 | Adam |   10.00 |
-| 2222 | Eva  |    7.00 |
-+------+------+---------+
-2 rows in set (0,000 sec)
-
-MariaDB [mydb]> CALL move_money('1111', '2222', 1.5);
-Query OK, 3 rows affected (0,002 sec)
-
-MariaDB [mydb]> SELECT * FROM account;
-+------+------+---------+
-| id   | name | balance |
-+------+------+---------+
-| 1111 | Adam |    8.50 |
-| 2222 | Eva  |    8.50 |
-+------+------+---------+
-2 rows in set (0,000 sec)
-```
-
-Låt detta vara vår startpunkt när vi nu går vidare och bygger ut exemplet med en loggtabell.
+Du jobbar som i förra övningen: ändra i filerna i `sql/booking/`, kör `db reset booking` i terminalprogrammet och prova med `CALL` i `mariadb booking`.
 
 
 
 ## En tabell för loggar
 
-Tanken är att vi har en tabell som loggar alla förändringar i tabellen account. På det viset kan man se samtliga förändringar i balansen och återskapa alla transaktioner som skett.
+Loggtabellen ska spara alla ändringar av platserna och alla bokningar. Då kan man i efterhand se vad som har hänt, vilket är bra när något går snett.
 
-Det kan vara bra att ha om något går snett. Som felsökning och extra kontroll. Det låter som en bra grej, speciellt när pengar eller känslig data är inblandad.
+Lägg till tabellen sist i `sql/booking/ddl.sql`.
 
-Vi skapar en loggtabell.
-
-```sql
---
--- Log table
---
-DROP TABLE IF EXISTS `account_log`;
-CREATE TABLE `account_log`
+```sql title="sql/booking/ddl.sql"
+CREATE TABLE log
 (
-    `id` INTEGER PRIMARY KEY AUTO_INCREMENT,
-    `when` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    `what` VARCHAR(20),
-    `account` CHAR(4),
-    `balance` DECIMAL(4, 2),
-    `amount` DECIMAL(4, 2)
+    log_id INT AUTO_INCREMENT,
+    created DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    what VARCHAR(80) NOT NULL,
+    event_id INT,
+    seats INT,
+    tickets INT,
+
+    PRIMARY KEY (log_id)
 );
-
--- DELETE FROM account_log;
-SELECT * FROM account_log;
 ```
 
-Det blir en tabell med autoincrementerande id och en kolumn som automatiskt, via `DEFAULT CURRENT_TIMESTAMP`, loggar en tidsstämpel för när en rad läggs till i tabellen. I övrigt så loggar vi en anledning till förändringen tillsammans med kontot och det belopp som förändras.
-
-Tanken är alltså att logga information som text och siffror. Vi har inga relationer till några tabeller eller FK.
-
-Bra, då är det bara att börja logga.
+Kolumnen `created` får automatiskt tiden när raden läggs till, via `DEFAULT CURRENT_TIMESTAMP`. Övriga kolumner beskriver händelsen med text och siffror. Tabellen har ingen FOREIGN KEY, loggen ska finnas kvar även om ett evenemang tas bort.
 
 
 
-## Logga med SQL i den lagrade proceduren
+## Logga i den lagrade proceduren
 
-Bara som ett exempel, innan jag visar triggern, så visar jag hur jag kan utföra loggningen i den lagrade proceduren, med en sedvanlig INSERT.
-
-Det handlar om att utföra följande INSERT inom ramen för den lyckade transaktionen.
+Först loggar vi utan trigger, med en INSERT i proceduren `book`, direkt före COMMIT.
 
 ```sql
-INSERT INTO
-    `account_log` (`what`, `account`, `amount`)
-VALUES
-    ('move_money from', p_from_account, -p_amount),
-    ('move_money to', p_to_account, p_amount)
-;
+    INSERT INTO log (what, event_id, tickets)
+    VALUES ('book', a_event_id, a_tickets);
 ```
 
-Det är en enkel INSERT-sats som lägger till två rader i logg-tabellen, en rad för varje förändring som gjorts. En rad för kontot som minskar och en rad för kontot som ökar. I den lagrade proceduren kan jag placera koden direkt innan COMMIT.
+Kör `db reset booking` och gör en bokning.
 
-Här väljer jag att inte logga nuvarande balans för respektive konton, det hade krävt att jag läste av balansen på kontona i en SELECT-sats.
-
-Jag vill logga saker, men inte krångla alltför mycket.
-
-Uppdatera din procedur och provkör den för att se om du får något som loggas.
-
-Så här ser det ut för mig när jag tittar i loggtabellen.
-
-```sql
-MariaDB [mydb]> CALL move_money('1111', '2222', 1.5);
-Query OK, 5 rows affected (0,004 sec)
-
-MariaDB [mydb]> SELECT * FROM account_log;
-+----+---------------------+-----------------+---------+---------+--------+
-| id | when                | what            | account | balance | amount |
-+----+---------------------+-----------------+---------+---------+--------+
-|  1 | 2026-02-20 13:40:20 | move_money from | 1111    |    NULL |  -1.50 |
-|  2 | 2026-02-20 13:40:20 | move_money to   | 2222    |    NULL |   1.50 |
-+----+---------------------+-----------------+---------+---------+--------+
-2 rows in set (0,000 sec)
+```text
+MariaDB [booking]> CALL book(2, 'Eva', 4);
+MariaDB [booking]> SELECT * FROM log;
++--------+---------------------+------+----------+-------+---------+
+| log_id | created             | what | event_id | seats | tickets |
++--------+---------------------+------+----------+-------+---------+
+|      1 | 2026-12-23 10:14:31 | book |        2 |  NULL |       4 |
++--------+---------------------+------+----------+-------+---------+
 ```
 
-Då kikar vi på hur man gör samma loggningen, men med en trigger.
+Det fungerar, men bara när någon bokar via proceduren. Ändrar någon platserna med en egen UPDATE syns det inte i loggen. Ta bort INSERT-satsen från proceduren innan du går vidare.
 
 
 
-## Logga med triggers
+## Logga med en trigger
 
-Låt oss nu se hur vi kan göra samma sak med en databastrigger. Vi kopplar en trigger till account-tabellen och vid varje UPDATE på account så lägger vi till en ny rad i account_log.
+En trigger är kopplad till en tabell och körs av databasen när en rad läggs till, ändras eller tas bort. Liksom en procedur sparas den i databasen och skapas med `CREATE TRIGGER`.
 
-En trigger är likt en lagrad procedur ett objekt som sparas i databasen och skapas, redigeras och raderas med CREATE, DROP och ALTER.
+Lägg till triggern i `proc.sql`, inom samma `DELIMITER ;;` som procedurerna.
 
-```sql
---
--- Trigger for logging updating balance
---
-DROP TRIGGER IF EXISTS `log_balance_update`;
-
-CREATE TRIGGER `log_balance_update`
-AFTER UPDATE
-ON `account` FOR EACH ROW
-    INSERT INTO `account_log` (`what`, `account`, `balance`, `amount`)
-        VALUES ('trigger', NEW.id, NEW.balance, NEW.balance - OLD.balance);
+```sql title="sql/booking/proc.sql"
+CREATE TRIGGER event_update
+AFTER UPDATE ON event
+FOR EACH ROW
+    INSERT INTO log (what, event_id, seats, tickets)
+    VALUES ('Platserna ändrades', NEW.event_id, NEW.seats, NEW.seats - OLD.seats)
+;;
 ```
 
-När du har skapat din trigger enligt ovan så kan du se att den körs, genom att anropa din procedur.
+Kör `db reset booking`, gör en bokning och ändra sedan platserna med en egen UPDATE.
 
-```sql
-CALL move_money('1111', '2222', 1.5);
+```text
+MariaDB [booking]> CALL book(2, 'Eva', 4);
+MariaDB [booking]> UPDATE event SET seats = 150 WHERE event_id = 1;
+MariaDB [booking]> SELECT * FROM log;
++--------+---------------------+--------------------+----------+-------+---------+
+| log_id | created             | what               | event_id | seats | tickets |
++--------+---------------------+--------------------+----------+-------+---------+
+|      1 | 2026-12-23 10:20:05 | Platserna ändrades |        2 |     8 |      -4 |
+|      2 | 2026-12-23 10:20:12 | Platserna ändrades |        1 |   150 |      50 |
++--------+---------------------+--------------------+----------+-------+---------+
 ```
 
-Utskriften från loggtabellen kan se ut så här.
-
-```sql
-MariaDB [mydb]> SELECT * FROM account_log;
-+----+---------------------+-----------------+---------+---------+--------+
-| id | when                | what            | account | balance | amount |
-+----+---------------------+-----------------+---------+---------+--------+
-|  1 | 2026-02-20 13:54:31 | trigger         | 1111    |    5.50 |  -1.50 |
-|  2 | 2026-02-20 13:54:31 | trigger         | 2222    |   11.50 |   1.50 |
-|  3 | 2026-02-20 13:54:31 | move_money from | 1111    |    NULL |  -1.50 |
-|  4 | 2026-02-20 13:54:31 | move_money to   | 2222    |    NULL |   1.50 |
-+----+---------------------+-----------------+---------+---------+--------+
-4 rows in set (0,000 sec)
-```
-
-Vi har nu dubbel loggning, dels av INSERT i den lagrade proceduren och dels av triggern. Vi kan se de två raderna som är införda av triggern och där finns även balansen införd.
-
-Du bör nu uppdatera din procedur och kommentera bort raden för `INSERT INTO account_log` så att du undviker dubbla rader i loggtabellen. Det räcker att triggern sköter loggningen.
+Båda ändringarna loggas, oavsett om de kom från proceduren eller inte. Det är det som är poängen med en trigger.
 
 
 
 ## Om triggers
 
-Låt oss studera koden för den trigger vi nyss skapat.
+Titta på triggern igen.
 
 ```sql
-CREATE TRIGGER `log_balance_update`
-AFTER UPDATE
-ON `account` FOR EACH ROW
-    INSERT INTO `account_log` (`what`, `account`, `balance`, `amount`)
-        VALUES ('trigger', NEW.id, NEW.balance, NEW.balance - OLD.balance);
+CREATE TRIGGER event_update
+AFTER UPDATE ON event
+FOR EACH ROW
+    INSERT INTO log (what, event_id, seats, tickets)
+    VALUES ('Platserna ändrades', NEW.event_id, NEW.seats, NEW.seats - OLD.seats)
+;;
 ```
 
-Vad vi ser är en trigger som kommer utföras varje gång någon gör UPDATE på tabellen account, se konstruktionen `UPDATE ON account`. Triggern "ligger i bakgrunden" och databashanterraren sköter själv om kopplingen mellan triggern `log_balance_update` och tabellen `account`.
+`AFTER UPDATE ON event` betyder att triggern körs efter varje UPDATE på tabellen `event`. Databasen sköter själv kopplingen mellan triggern och tabellen, den ligger i bakgrunden. En trigger kan också köras `BEFORE`, före ändringen, vilket är bra om man vill kontrollera värdena innan de sparas.
 
-När det sker en UPDATE på tabellen `account` så kommer triggern att anropas, i bakgrunden, internt av databashanteraren. I vårt fall anropas triggern `AFTER UPDATE`. Man kan också konstruera en trigger som anropas `BEFORE UPDATE` vilket kan vara bra om man vill kontrollera värden innan själva uppdateringen sker.
+Förutom `UPDATE` finns triggers för `INSERT` och `DELETE`. I alla fall väljer du `BEFORE` eller `AFTER`.
 
-Förutom `UPDATE` så kan man även skapa triggers som är kopplade till `INSERT` och `DELETE` mot en tabell. I samtliga fall väljer du om du vill göra `BEFORE` eller `AFTER`.
+En UPDATE kan ändra en eller flera rader. `FOR EACH ROW` betyder att triggern körs en gång för varje rad, som en loop.
 
-Triggern får indata som är samtliga rader som är på gång att uppdateras, det kan vara en eller flera rader som uppdateras på en gång. Triggern hanterar samliga rader, det är innebörden av `FOR EACH ROW`. Du kan se det som en loop som loopar genom varje rad som håller på att uppdateras.
-
-När man är inne i triggern, inuti loopen, så har man tillgång till den nya raden `NEW` som är den som skall bli, man har också tillgång till den gamla raden `OLD`, den befintliga raden som är på väg att uppdateras.
-
-Du kan se `OLD` som raden innan UPDATE utförs och `NEW` som raden efter att UPDATE är utförd.
-
-I en INSERT trigger har man enbart tillgång till `NEW` och i en DELETE trigger når man endast `OLD`. Men det kanske säger sig självt, om man funderar lite på det. Vad skulle `OLD` innehålla i en INSERT trigger liksom vad skulle `NEW` innehålla i en DELETE trigger. 
+Inuti triggern finns raden före ändringen som `OLD` och raden efter ändringen som `NEW`. I en INSERT-trigger finns bara `NEW` och i en DELETE-trigger bara `OLD`. Det säger sig nästan självt: vad skulle `OLD` vara för en rad som inte fanns innan?
 
 
 
 ## Trigger med compound statement
 
-I vår trigger ovan utförde vi enbart en INSERT sats. Vi kan också använda compound statements för att bygga kod likt vi gjorde i den lagrade proceduren. Det kan vara bra om vi behöver en mer avancerad konstruktion för triggern.
+Triggern ovan är en enda INSERT. Med `BEGIN` och `END` kan en trigger ha compound statements, som en procedur. Lägg till en trigger som loggar varje bokning med en text som beskriver den.
 
-Det kan se ut så här.
-
-```sql
---
--- Trigger with compound statement
---
-DROP TRIGGER IF EXISTS trigger_test1;
-
-DELIMITER ;;
-
-CREATE TRIGGER trigger_test1
-AFTER UPDATE
-ON account FOR EACH ROW
+```sql title="sql/booking/proc.sql"
+CREATE TRIGGER booking_insert
+AFTER INSERT ON booking
+FOR EACH ROW
 BEGIN
-    -- Some compound statements
+    DECLARE v_event VARCHAR(40);
 
-    INSERT INTO `account_log` (`what`, `account`, `balance`, `amount`)
-        VALUES ('trigger', NEW.id, NEW.balance, NEW.balance - OLD.balance);
+    SELECT name INTO v_event FROM event WHERE event_id = NEW.event_id;
+
+    INSERT INTO log (what, event_id, tickets)
+    VALUES (CONCAT(NEW.name, ' bokade ', NEW.tickets, ' biljetter till ', v_event), NEW.event_id, NEW.tickets);
 END
 ;;
-
-DELIMITER ;
 ```
 
-Som du ser så behöver vi använda DELIMITER när vi konstruerar dessa compound statements.
+Kör `db reset booking` och boka igen.
 
-Du kan provköra ovan trigger och du kommer då se att det blir dubbla lagringar i logg-tabellen.
-
-```sql
-MariaDB [mydb]> CALL move_money('1111', '2222', 1.5);
-Query OK, 3 rows affected (0,002 sec)
-
-MariaDB [mydb]> SELECT * FROM account_log;
-+----+---------------------+---------+---------+---------+--------+
-| id | when                | what    | account | balance | amount |
-+----+---------------------+---------+---------+---------+--------+
-|  1 | 2026-02-20 14:06:07 | trigger | 1111    |    4.00 |  -1.50 |
-|  2 | 2026-02-20 14:06:07 | trigger | 1111    |    4.00 |  -1.50 |
-|  3 | 2026-02-20 14:06:07 | trigger | 2222    |   13.00 |   1.50 |
-|  4 | 2026-02-20 14:06:07 | trigger | 2222    |   13.00 |   1.50 |
-+----+---------------------+---------+---------+---------+--------+
-4 rows in set (0,000 sec)
+```text
+MariaDB [booking]> CALL book(2, 'Eva', 4);
+MariaDB [booking]> SELECT log_id, what, tickets FROM log;
++--------+-------------------------------------+---------+
+| log_id | what                                | tickets |
++--------+-------------------------------------+---------+
+|      1 | Platserna ändrades                  |      -4 |
+|      2 | Eva bokade 4 biljetter till Pubquiz |       4 |
++--------+-------------------------------------+---------+
 ```
 
-Innan du går vidare så kan du droppa denna trigger så att den inte ligger i bakgrunden och skapar udda resultat i logg-tabellen.
+En bokning ger nu två rader i loggen, en från varje trigger.
 
 
 
-## Felhantering med trigger
+## En trigger kan inte visa något
 
-En trigger kan inte skriva ut saker med SELECT, eller returnera ett resultset. Ett relaterat felmeddelande är då följande.
+En trigger kan inte skriva ut något med SELECT eller returnera ett resultat. Försöker du får du ett fel.
 
 ```text
 ERROR 1415 (0A000): Not allowed to return a result set from a trigger
 ```
 
-Behöver man debugga en trigger på det sättet så kan man skapa en extra tabell som man skriver till med INSERT och jobba med compound statements.
+Behöver du se vad som händer i en trigger kan du skriva till en tabell med INSERT, som loggtabellen.
 
 
 
-## En trigger som misslyckas
+## En trigger som stoppar en ändring
 
-Du kan ha en BEFORE trigger och låta den misslyckas genom att signalera ett felmeddelande. Den motsvarande operationen INSERT, UPDATE, DELETE kommer då inte att utföras.
+En BEFORE-trigger kan stoppa ändringen genom att ge ett fel med `SIGNAL`. Då görs inte INSERT, UPDATE eller DELETE.
 
-Här är ett exempel, vi skapar en trigger som utförs BEFORE UPDATE, men vi låter den signalera ett fel via [SIGNAL](https://mariadb.com/docs/server/reference/sql-statements/programmatic-compound-statements/signal).
+Det går i dag att boka 0 biljetter. Lägg till en trigger som stoppar det.
 
-```sql
---
--- Trigger with compound statement and user defined errors
---
-DROP TRIGGER IF EXISTS trigger_test2;
-
-DELIMITER ;;
-
-CREATE TRIGGER trigger_test2
-BEFORE UPDATE
-ON account FOR EACH ROW
+```sql title="sql/booking/proc.sql"
+CREATE TRIGGER booking_check
+BEFORE INSERT ON booking
+FOR EACH ROW
 BEGIN
-    SIGNAL SQLSTATE '45000' SET message_text = 'My Error Message';
+    IF NEW.tickets < 1 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'En bokning ska ha minst en biljett.';
+    END IF;
 END
 ;;
-
-DELIMITER ;
 ```
-
-Om vi nu prövar att uppdatera tabellen `account` så kommer vi att få ett felmeddelande.
-
-Det kan se ut så här.
 
 ```text
-MariaDB [mydb]> CALL move_money('1111', '2222', 1.5);
-ERROR 1644 (45000): My Error Message
+MariaDB [booking]> CALL book(1, 'Adam', 0);
+ERROR 1644 (45000): En bokning ska ha minst en biljett.
+MariaDB [booking]> SELECT * FROM log;
+Empty set
 ```
 
-En trigger kan alltså utföra kontroller innan (BEFORE) själva satsen utförs.
+Felet från triggern blir ett fel i proceduren. Handlern i `book` gör ROLLBACK, och då försvinner också raden som `event_update` hann logga. Triggern är en del av samma transaktion som satsen som startade den.
+
+Kontrollen hade kunnat ligga i proceduren. I triggern gäller den också för den som gör en egen INSERT i `booking`.
 
 
 
 ## SHOW TRIGGERS
 
-När man vill se vilka triggers som finns i databasen, och hur de är definierade, så kan man visa dem med [SHOW TRIGGERS](https://mariadb.com/docs/server/reference/sql-statements/administrative-sql-statements/show/show-triggers).
+Triggers syns inte när du jobbar med tabellerna, de gör sitt jobb i bakgrunden. Därför är det lätt att glömma att de finns. Med [SHOW TRIGGERS](https://mariadb.com/docs/server/reference/sql-statements/administrative-sql-statements/show/show-triggers) ser du vilka som finns.
 
 ```sql
-SHOW TRIGGERS \G;
-SHOW TRIGGERS LIKE 'account' \G;
-SHOW TRIGGERS FROM mydb \G;
+SHOW TRIGGERS \G
+SHOW TRIGGERS LIKE 'booking' \G
+SHOW CREATE TRIGGER booking_check \G
 ```
 
-Det kan vara tydligare att visa de triggers som är kopplade till en viss tabell via `LIKE 'account'` eller visa alla triggers som är kopplade till en viss databas via `FROM mydb`.
+`LIKE 'booking'` visar triggrarna på tabellen `booking`. `SHOW CREATE TRIGGER` visar koden, så att du kan kontrollera att det är rätt version.
 
-Svaret blir en lista med triggers och definitionerna för dem.
-
-Eftersom triggers inte "syns" utan de bara verkställer i bakgrunden, så kan det ibland vara lätt att glömma bort att de finns där, i bakgrunden, och utför ett jobb.
-
-Glöm inte bort `SHOW TRIGGERS` för att se vilken eventuell magi som kan dölja sig bakom den vanliga SQL-koden. Om något är skumt, dubbelkolla att du inte glömt kvar en trigger.
-
-Innan du går vidare så bör du ta bort dina två triggers, som du eventuellt skapade för att testa.
-
-```sql
-DROP TRIGGER IF EXISTS trigger_test1;
-DROP TRIGGER IF EXISTS trigger_test2;
-```
-
-Du bör nu enbart ha kvar en trigger.
-
-Det finns möjligheten att se vilken kod som användes för att skapa en trigger.
-
-```sql
-SHOW CREATE TRIGGER <trigger-name>;
-SHOW CREATE TRIGGER log_balance_update \G;
-```
-
-Det visar SQL-koden som skapade triggern, så kan du inspektera om det är "rätt" kod. Ibland är det bra teknik att använda vid felsökning.
+Är något skumt, kontrollera om en trigger gör något du inte tänkt på.
 
 
 
 ## Bra att veta
 
-När du gör DROP på en tabell, så försvinner de trigger som är kopplade till tabellen. Det kan vara bra att veta om det.
+När du gör DROP på en tabell försvinner de triggers som är kopplade till den.
 
-I en INSERT trigger är värdet på NEW, för en AUTO_INCREMENT satt till 0 och inte det värdet som nyckeln får när raden är inlagd i tabellen.
+I en BEFORE INSERT-trigger har en AUTO_INCREMENT-kolumn i `NEW` värdet 0. Det riktiga värdet finns först i en AFTER INSERT-trigger.
 
-Om en BEFORE trigger misslyckas så utförs inte den tänkta operationen.
+Misslyckas en BEFORE-trigger görs inte ändringen, och inte heller AFTER-triggern.
 
-En AFTER trigger utförs enbart efter att samtliga BEFORE triggers har utförts och efter att raderna processats med INSERT, UPDATE eller DELETE.
+Ett av de vanligaste felen är att glömma att en trigger finns. Får du ett konstigt fel eller konstiga rader i en tabell, börja med `SHOW TRIGGERS`.
 
-Ett av de vanligaste felen, när man jobbar med triggers, är att glömma att de finns. Om du får ett udda felmeddelande så börja med att lista vilka triggers som finns och gör drop på dem om du är osäker.
+
+
+## Backup av databasen
+
+Databasen innehåller nu tabeller, procedurer och triggers. En backup ska ha med allt, och kunna läsas in i en annan databas. Det gör kommandona `db backup` och `db restore` i terminalprogrammet, med `mariadb-dump` i bakgrunden.
+
+```text title="Spara en backup och läs in den i en annan databas."
+databas> use booking
+Databasen booking har inga egna kommandon.
+booking> db backup
+Backup av booking sparad i sql/booking/backup.sql.
+booking> db restore booking_copy
+sql/booking/backup.sql är inläst i databasen booking_copy.
+```
+
+Öppna `sql/booking/backup.sql` och titta på den. Där finns `CREATE TABLE`, `INSERT` med raderna som fanns när du tog backupen, och procedurerna och triggrarna. Kontrollera i `mariadb booking_copy` att bokningarna, loggen och triggrarna kom med.
+
+```sql
+SELECT * FROM booking;
+SELECT * FROM log;
+SHOW TRIGGERS;
+```
+
+Skillnaden mot `db reset` är att backupen har med det som har hänt i databasen, inte bara det du skrev i `insert.sql`. Ta bort kopian när du är klar.
+
+```sql
+DROP DATABASE booking_copy;
+```
 
 
 
 ## Avslutningsvis
 
-Detta var grunderna i hur triggers fungerar och hur du skapar dem. Kanske kan triggers vara ett sätt att hålla konsistens i din databas och ett sätt att få saker att hända utan att exekvera SQL-kod från klientprogrammen.
+Du har loggat ändringar med triggers, stoppat en felaktig bokning med en BEFORE-trigger och tagit en backup av databasen. I uppgiften gör du samma sak i banken.
 
-Liksom lagrade procedurer erbjuder även triggers ett sätt att tänka i form av API mot en databas. Triggern kan ju utföra flera uppdateringar som användaren inte behöver fundera på.
+Triggers kan hålla databasen konsistent och få saker att hända utan att klientprogrammen behöver göra något. Nackdelen är att databasen blir mer magisk. Saker händer utan att man ser det, och felsökningen blir svårare när man måste ha koll på alla triggers i bakgrunden.
 
-Det kan vara en nackdel när en databas blir alltför magisk och automatisk. Saker händer utan att man har koll på vad som sker. Felsökningen blir mer utmanande när man behöver ha koll på alla triggers som ligger i bakgrunden.
+Committa filerna i `sql/booking/`.

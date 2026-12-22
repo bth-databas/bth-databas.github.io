@@ -1,209 +1,124 @@
 ---
 title: "Uppgift: CSharp bank med lagrade procedurer"
-description: "Uppgift att skapa ett bank-liknande program i CSharp som använder sig av transaktioner och lagrade procedurer."
+description: "Uppgift att flytta bankens SQL till lagrade procedurer och lägga till produkter och saker som kunderna äger."
 revision:
+    "2026-12-23": "(B) Omskriven för kursens terminalprogram i app/ med tester. Procedurerna i sql/bank/proc.sql, kommandona anropar dem med Db.Call. Tabellen inventory heter item och marketplace är borttagen, köp och försäljning kommer i kmom06. Borttaget: setup.sql, egen meny, kontotyp, bank.puml och uppdateringarna från VT26."
     "2026-02-13": "(A) Första utgåvan."
 sidebar:
     order: 0050
 ---
 
-Denna uppgift görs som en del av kmom05 och den bygger vidare på den uppgiften du gjort i kmom04.
+I uppgiften flyttar du bankens SQL från C# in i databasen, som lagrade procedurer. Kommandona i `app/` gör sedan bara ett anrop till en procedur. Du lägger också till en produktkatalog och de saker som kunderna äger.
 
-<!--
-TODO
-* 
--->
+Transaktionen som flyttar pengar skrev du i C# i kmom04. Nu skriver du den igen, som en procedur. Det är medvetet: samma transaktion, en gång i programmet och en gång i databasen, så att du kan jämföra de två sätten.
 
 
 
 ## Förutsättning
 
-Du behöver ha jobbat igenom övningen "Övning: Lagrade procedurer i databas" och du behöver veta hur man använder lagrade procedurer i ett CSharp program.
-
-Du behöver också ha färdigställt uppgiften från kmom04.
+Du har gjort övningen [Lagrade procedurer i databas](/kmom05/ovning-lagrade-procedurer/) och uppgiften i kmom04.
 
 
 
-## Krav - CSharp
+## Krav: procedurer för kommandona
 
-Utför följande krav.
+Procedurerna skriver du i `sql/bank/proc.sql`. `db reset bank` läser in den efter `ddl.sql`, och testerna gör samma sak i `bank_test`.
 
-1. Skapa ett CSharp projekt i katalogen `kmom/05/Bank` genom att kopiera ditt projekt från `kmom/04/Bank`.
+1. Varje kommando i banken anropar en lagrad procedur med `Db.Call`. Det finns ingen SQL kvar i `app/Commands/Bank/`.
+1. `customer list`, `account list`, `account secret`, `account move` och `account swish` fungerar som i kmom04, med samma kolumner.
+1. Procedurerna för `account move` och `account swish` gör ändringarna i en transaktion. Går något fel görs ROLLBACK och inget saldo ändras.
+1. Finns inte ett konto, eller är beloppet inte större än avgiften 0.01, ger proceduren ett fel med SIGNAL och ett meddelande som säger vad som är fel.
 
-1. Bygg vidare på det projektet. Dela upp koden i klasser. Organisera din kod så att den är DRY.
+```text
+bank> account move 1 1111 9999
+Databasfel 1644: Kontot finns inte.
+```
 
-1. Koden skall passera `roslynator analyze` enligt Roslyn.
+
+
+## Krav: produkter
+
+1. Tabellen `product` är en katalog över de saker som finns i bankvalvet, med kolumnerna `product_id`, `name`, `description` och `base_price`.
+1. Tabellen har tidsstämplarna `created` och `updated`, som får sina värden automatiskt när en rad läggs till respektive ändras.
+1. Det finns minst 5 produkter.
+1. `product list [search]` visar produkterna med kolumnerna `product_id`, `name`, `description` och `base_price`. Med ett sökord visas de produkter där sökordet finns i id, namn eller beskrivning.
+
+```text
+bank> product list
+╭────────────┬─────────────┬─────────────────────────────────────┬────────────╮
+│ product_id │ name        │ description                         │ base_price │
+├────────────┼─────────────┼─────────────────────────────────────┼────────────┤
+│ 1          │ Svärdet     │ Ett svärd med rubiner i fästet      │ 5.00       │
+│ 2          │ Bägaren     │ En liten guldbägare med två handtag │ 3.00       │
+│ 3          │ Diademet    │ Ett diadem med en blå sten          │ 4.00       │
+│ 4          │ Medaljongen │ En tung medaljong med ett S         │ 2.00       │
+│ 5          │ Ringen      │ En guldring med en svart sten       │ 1.50       │
+╰────────────┴─────────────┴─────────────────────────────────────┴────────────╯
+                                    5 rader
+```
 
 
 
-## Krav - Lagrade procedurer "flytta pengar"
+## Krav: saker som kunderna äger
 
-Utför följande krav.
+En sak är ett exemplar av en produkt som en kund äger. Flera kunder kan äga samma produkt, och en kund kan äga flera saker, även flera av samma produkt. Tabellen `item` kopplar alltså ihop kunder och produkter, ett många-till-många-samband.
 
-1. I filen `kmom/05/Bank/sql/setup.sql`, placerar du all SQL-kod som krävs för att skapa databas, tabeller, innehåll och procedurer. Du skall alltså jobba vidare med databasen "bank".
+1. Tabellen `item` har kolumnerna `item_id`, `customer_id` och `product_id`, med FOREIGN KEY till `customer` och `product`.
+1. Tabellen har tidsstämplarna `created` och `updated`, som i `product`.
+1. Adam och Eva äger minst 2 saker var.
+1. `item list [search]` visar sakerna med kolumnerna `item_id`, `customer_id`, `customer` (kundens namn), `product_id` och `product` (produktens namn). Med ett sökord visas de saker där sökordet finns i id, kundens namn eller produktens namn.
 
-1. Skapa lagrade procedurer för att flytta pengar mellan konton samt för att swisha till ett konto.
+```text
+bank> item list Adam
+╭─────────┬─────────────┬──────────┬────────────┬─────────╮
+│ item_id │ customer_id │ customer │ product_id │ product │
+├─────────┼─────────────┼──────────┼────────────┼─────────┤
+│ 1       │ 1           │ Adam     │ 1          │ Svärdet │
+│ 2       │ 1           │ Adam     │ 2          │ Bägaren │
+│ 3       │ 1           │ Adam     │ 5          │ Ringen  │
+╰─────────┴─────────────┴──────────┴────────────┴─────────╯
+                         3 rader
+```
 
-1. Glöm inte transaktionsavgiften till det hemliga kontot och använd transaktioner där det behövs.
+I kmom06 kan kunderna sälja och köpa sakerna.
 
-1. Uppdatera din CSharp-kod så att den använder sig av lagrade procedurer för att implementera (minst) följande kommandon.
+
+
+## Anropa en procedur från C#
+
+`Db.Call` anropar en lagrad procedur med argumenten i tur och ordning. Varje SELECT i proceduren blir en tabell som kommandot visar.
+
+```csharp
+[Command("Flytta <amount> från kontot <from> till <to>, 0.01 går till det hemliga kontot")]
+public Result Move(decimal amount, string from, string to) => Db.Call("account_move", amount, from, to);
+```
+
+`Db.Call("account_move", amount, from, to)` blir `CALL account_move(?, ?, ?)`, med argumenten på frågetecknens plats. Ett fel från SIGNAL i proceduren blir ett undantag i C#, som terminalprogrammet visar som `Databasfel 1644` med ditt meddelande.
+
+Jämför med din kod från kmom04. Transaktionen, kontrollerna och felen finns nu i databasen, och C#-koden är en rad per kommando.
+
+
+
+## Testerna
+
+Testerna för kmom05 skapar databasen `bank_test` från dina filer i `sql/bank/` och kör kommandona mot den. Testerna för kmom04 ska fortfarande gå igenom, nu med procedurerna. Kör testerna från repots rot.
 
 ```bash
-$ dotnet run
-move                      - Move 1.5 bitcoin from Adam to Eva
-move <amount> <from> <to> - Move a flexible amount of bitcoin from one account to another account
-swish <amount> <to>       - Add <amount> to the account <to>
+dotnet test tests --filter "Kmom=04|Kmom=05"
 ```
-
-<details>
-<summary>UPPDATERING. Vilka filer vi sparar SQL i.</summary>
-
-I en tidigare version av uppgiften förekom att vi skulle spara SQL-kod i flera olika filer. Det är ok om du gjort det.
-
-Du kan alltid göra `source` för att länka samma flera filer, så att de kan köras som en enhet.
-
-Däremot kan det bli enklare att hantera om all SQL-kod sparas i en fil, därför är kravet uppdaterat till att vi sparar all kod i filen `setup.sql`.
-
-</details>
-
-
-
-## Krav - En menydriven applikation
-
-Ditt terminalprogram skall stödja samma menyval som fanns som krav i terminalprogrammet i kmom04.
-
-Följande är de nya menyvalen som skall stödjas.
-
-```bash
-$ dotnet run
-marketplace <search>   - Show all products on the marketplace or filter by <search>
-product <search>       - Show all products in the product catalogue or filter by <search>
-inventory <search>     - Show all inventory or filter by <search>
-
-sell <customer_id> <inventory_id> <price> - Move a product from the customers inventory to the 
-                                        - marketplace, offer for a price.
-buy <customer_id> <marketplace_id>        - Buy a product from the marketplace to the customer
-                                        - inventory, pay for it.
-```
-
-Bygg stöd för samtliga menyval ovan. 
-
-<details>
-<summary>UPPDATERING. Menyvalet `market` är borttaget.</summary>
-
-Menyvalet `market <product_id> <price>` är borttaget för att förenkla uppgiften. Det fanns med i första utgåvan av uppgiften.
-
-```text
-market <product_id> <price>            - Add a new product (from the product table) to the 
-                                      - marketplace for the specified price.
-```
-
-</details>
-
-<details>
-<summary>UPPDATERING. Menyvalet `sell` är uppdaterat.</summary>
-
-Menyvalet `sell <customer_id> <inventory_id> <price>` hade tidigare `product_id` istället för `inventory_id`. Men det är troligen enklare att hantera en flytt som direkt pekar ut en rad i tabellen inventory, istället för att peka ut en viss produkt.
-
-Ändringen är gjord för att förenkla uppgiften.
-
-Så här såg det ut i första utgåvan av uppgiften. Har man gjort på det viset så är det också godkänt.
-
-```text
-sell <customer_id> <product_id> <price> - Move a product from the customers inventory to the 
-                                      - marketplace, offer for a price.
-```
-
-</details>
-
-<details>
-<summary>UPPDATERING. Menyvalet `buy` är uppdaterat.</summary>
-
-Menyvalet `buy <customer_id> <marketplace_id>` hade tidigare `product_id` istället för `marketplace_id`. Men det är troligen enklare att hantera ett köp som direkt pekar ut en rad i tabellen marketplace, istället för att peka ut en viss produkt.
-
-Ändringen är gjord för att förenkla uppgiften.
-
-Så här såg det ut i första utgåvan av uppgiften. Har man gjort på det viset så är det också godkänt.
-
-```text
-buy <customer_id> <product_id>          - Buy a product from the marketplace to the customer
-                                      - inventory, pay for it.
-```
-
-</details>
-
-Fortsätt att läsa för att förstå hur din databas skall byggas upp för att stödja menyvalen ovan.
-
-
-
-## Krav - Nya tabeller
-
-Utför följande krav.
-
-1. Din databas skall ha en tabell som heter `product` som är en produktkatalog över "produkter" eller "items" eller "saker" som finns i din bank. Tänk "Gringotts bank", där fanns det en massa konstiga saker i bankvalven. I tabellen skall det finnas kolumner för product_id, name, description, base_price samt created_at, updated_at (TIMESTAMPS).
-
-1. Lägg till INSERT för att lägga till minst 5 olika produkter i tabellen.
-
-1. Din databas skall ha en tabell som heter `inventory` som är en fysisk representation av en produkt som ägs av en customer. Kolumner i tabellen skall vara inventory_id, created_at, updated_at (TIMESTAMPS) samt FK customer_id och product_id. När en produkt finns i ett inventory så ägs den av en customer.
-
-1. Lägg till INSERT för att lägga till minst 2 olika produkter till varje customer. Det skall finnas minst 2 customers.
-
-1. Det skall finnas en tabell som heter `marketplace` som erbjuder de produkter som är till salu. Tabellen skall innehålla kolumner för price, created_at, updated_at (TIMESTAMPS) samt relationen till vilken produkt det är och vilken kund som äger den.
-
-1. Lägg till INSERT så att det finns minst 2 produkter till salu på marketplace.
-
-1. När en customer vill sälja en product så flyttas den från inventory till marketplace och ett price läggs till. Kunden äger fortfarande produkten. Inga pengar byter ägare. Tänk att produkten "annonseras ut" på marketplace.
-
-1. När en customer köper en produkt från marketplace så placeras produkten i kundens inventory. Samtidigt sker en transaktion av pengar från account så att köparen betalar produktens pris till säljaren varav 0.01 pengar flyttas till det hemliga kontot.
-
-1. Uppdatera din tabell `account` så att den innehåller en type, som anger vilken typ av konto det är. Varje kund har alltid ett (och endast ett) transaktionskonto. Om en kund har fler konton så är dessa sparkonton (savings) eller någon annan typ. När en transaktion sker på marketplace så sker den alltid via kundernas transaktionskonton.
-
-1. Det får inte bli noll på ett account. 
-
-1. Skissa på ett ER-diagram i puml som visar hur dina tabeller är kopplade. Spara i filen `bank.puml`. 
-
-1. I övrigt skall databasen fungera enligt kraven i kmom04 för uppgiften.
-
-1. Använd PRIMARY KEY och FOREIGN KEY i dina tabeller.
-
-1. All SQL-kod som anropas från CSharp skall hanteras av lagrade procedurer.
-
-1. Använd transaktioner där det behövs.
-
-<!--
-1. OPTIONAL Lägg till en ASCII art på  varje produkt för at göra det lite roligare och ge möjligheten att visa upp vilken produkt man har i sitt inventory. Tänk att det är en ny form av NTF.
--->
-
-<details>
-<summary>UPPDATERING. Begreppet `quantity` är borttaget.</summary>
-
-I tidigare utgåvor av uppgiften hanterades kolumnen `quantity` i tabellerna för inventory och marketplace. Men det gör uppgiften lite mer komplex. 
-
-I denna uppdateringen så är quantity borttaget för att förenkla uppgiften.
-
-Du kan välja att lägga till quantity om du vill, men uppgiften är nog redan omfattande så håll det enkelt.
-
-</details>
-
-<details>
-<summary>UPPDATERING. Marketplace köper inte produkten.</summary>
-
-I tidigare utgåvor av uppgiften så skedde transaktioner mellan account när en kund "sålde" en produkt till marketplace.
-
-1. ~När en customer köper en produkt så flyttas pengar från kunden till ett konto som ägs av marketplace. Av dessa pengar flyttas 0.01 pengar till det hemliga kontot.~
-
-1. ~När en customer säljer en produkt till marketplace så får kunden pengar från marketplace (pengar flyttas i respektive account). Av dessa pengar flyttas direkt 0.01 peng till det hemliga kontot.~
-
-Så kan man naturligtvis så på transaktionen. Om du löst det på det viset så är det ok.
-
-I uppdateringen så sker inget utbyte av pengar förrän varan köps av en kund.
-
-</details>
 
 
 
 ## Avslutningsvis
 
-Glöm inte kontrollera att lintern passerar.
+Prova kommandona i terminalprogrammet och kör `db reset` när du vill börja om. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
 
-Fundera på om din kod är DRY eller om det finns delar som du kan förbättra.
+```bash
+dotnet test tests --filter "Kmom=04|Kmom=05"
+bash scripts/check-submission.sh kmom05
+git add app/Commands/Bank sql/bank
+git commit -m "Uppgiften CSharp bank med lagrade procedurer"
+git push
+```
+
+Taggen gör du när hela kursmomentet är klart, med redovisningstexten, se [Inlämning på kmom05-sidan](/kmom05/#inlämning).

@@ -177,7 +177,6 @@ export default defineConfig({
 								'kmom05/forelasning-tidsstamplar',
 								'kmom05/forelasning-lagrade-procedurer',
 								'kmom05/ovning-lagrade-procedurer',
-								'kmom05/ovning-csharp-stored-procedure',
 								'kmom05/uppgift-csharp',
 							],
 						},

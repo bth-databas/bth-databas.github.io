@@ -2,10 +2,13 @@
 title: "Kmom05: ER logisk + Procedurer"
 description: Fortsätt mer ER-modellering och börja använda lagrade procedurer.
 revision:
+  2026-12-23: (B, mos) Banken i kursens terminalprogram med procedurer, övningen med ett eget bokningsexempel, övningen CSharp med lagrade procedurer borttagen, bild på terminalprogrammet.
   2026-01-01: (A, mos) Första versionen.
 ---
 
+import Figure from '@components/CustomFigure.astro';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
+import tui from '@assets/kmom05/kmom05-tui.png';
 
 
 
@@ -13,11 +16,21 @@ Veckan handlar om att programmera i databasen med lagrade procedurer. En procedu
 
 ```mermaid
 flowchart LR
-    app["Programmet i C#"] -- "CALL move_money(...)" --> proc
+    app["Terminalprogrammet i C#"] -- "CALL account_move(...)" --> proc
     subgraph db [Databasen]
-        proc["Procedur move_money"] -- "UPDATE" --> account[("Tabell account")]
+        proc["Procedur account_move"] -- "UPDATE" --> account[("Tabell account")]
     end
 ```
+
+I banken flyttar du transaktionen från C# till en procedur, och alla kommandon anropar procedurer med `Db.Call`. Banken får också produkter och saker som kunderna äger.
+
+<Figure
+    src={tui}
+    width={564}
+    height={243}
+    alt="Kursens terminalprogram som kör kommandot item list Adam och visar Adams tre saker, och sedan ett databasfel från proceduren när kontot 9999 inte finns"
+    caption="Kommandona item list och account move, där felet kommer från proceduren."
+/>
 
 Du översätter också din konceptuella ER-modell till en logisk modell, anpassad för relationsdatabaser.
 
@@ -58,7 +71,6 @@ Delar av kapitlen finns på [bokens webbplats](https://www.databasteknik.se/webb
 ## Övningar & Uppgifter
 
 1. Övning: [Lagrade procedurer i databas](/kmom05/ovning-lagrade-procedurer/) visar vad lagrade procedurer är och vad du kan göra med dem.
-1. Övning: [CSharp med lagrade procedurer](/kmom05/ovning-csharp-stored-procedure/) visar hur du anropar lagrade procedurer från ett program i C#.
 1. Uppgift, som redovisas: [CSharp bank med lagrade procedurer](/kmom05/uppgift-csharp/).
 1. Uppgift, som redovisas: [ER-modellering, logisk](/kmom05/uppgift-er-logisk/).
 
@@ -72,6 +84,7 @@ Se till att följande frågor besvaras.
 
 * Hur gick det att komma igång med lagrade procedurer?
 * Hur är din syn på att "programmera" på detta viset i databasen, jämför med traditionell SQL som exponeras i klienten?
+* I kmom04 skrev du transaktionen i C# med `Db.Transaction`, nu ligger den i en procedur. Vilket sätt föredrar du och varför?
 * Skriv ett kort stycke (2-5 meningar) om lagrade procedurer där du förklarar begreppen (fördel, nackdel, användningsområde) för en som inte är insatt.
 * Hur går det med logisk modellering, kan du se att databasen växer fram? Vad är svårt att förstå och greppa med själva modelleringen, berätta om utmaningarna med modelleringen.
 * Vilken är din TIL för detta kmom?

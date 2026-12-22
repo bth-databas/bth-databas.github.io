@@ -2,10 +2,13 @@
 title: "Kmom06: ER fysisk + Triggers"
 description: Avsluta ER-modelleringen och lär dig om begreppet triggers.
 revision:
+  2026-12-23: (B, mos) Banken i kursens terminalprogram med triggrar och backup, övningen med ett eget bokningsexempel, bild på terminalprogrammet.
   2026-02-20: (A, mos) Första versionen.
 ---
 
+import Figure from '@components/CustomFigure.astro';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
+import tui from '@assets/kmom06/kmom06-tui.png';
 
 
 
@@ -13,10 +16,20 @@ Veckan handlar om triggers, kod i databasen som körs automatiskt när en rad l�
 
 ```mermaid
 flowchart LR
-    call["CALL move_money(...)"] -- "UPDATE" --> account[("account")]
-    account -. "AFTER UPDATE" .-> trigger["Trigger log_balance_update"]
-    trigger -- "INSERT" --> log[("account_log")]
+    call["CALL account_move(...)"] -- "UPDATE" --> account[("account")]
+    account -. "AFTER UPDATE" .-> trigger["Trigger account_update"]
+    trigger -- "INSERT" --> log[("log")]
 ```
+
+I banken kan kunderna sälja och köpa saker av varandra, triggrar loggar ändringarna och du tar en backup av databasen med `db backup`.
+
+<Figure
+    src={tui}
+    width={760}
+    height={290}
+    alt="Kursens terminalprogram där Eva köper sak 1 med item buy 2 1, och sedan log list 4 som visar att saldona på tre konton ändrades och att saken såldes"
+    caption="Eva köper en sak och triggrarna har loggat vad som hände."
+/>
 
 Du avslutar ER-modelleringen med den fysiska modellen och skriver SQL-koden som skapar databasens schema.
 
@@ -62,6 +75,7 @@ Skriv din redovisningstext i `report/kmom06.md` i ditt kursrepo. Reflektera öve
 Se till att följande frågor besvaras.
 
 * Hur gick det att komma igång med triggers?
+* Hur gick det att ta en backup av databasen och läsa tillbaka den? Varför är det viktigt att prova att backupen går att återställa?
 * Hur är din syn på att "programmera" med triggers i databasen, jämför med att skriva motsvarande kod i klienten eller i en lagrad procedur?
 * Skriv ett kort stycke (2-5 meningar) om triggers där du förklarar begreppen (fördel, nackdel, användningsområde) för en som inte är insatt.
 * Hur vill du sammanfatta ditt arbete med ER-uppgiften, nu när du är klar med den efter tre veckors arbete? Blev det en bra databas?
