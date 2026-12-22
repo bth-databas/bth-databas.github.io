@@ -1,0 +1,96 @@
+---
+title: "Övning: Databasen World i DBeaver"
+description: "Kort övning där du kör SQL mot databasen world i DBeaver och ritar ett ER-diagram av databasen."
+author: mos
+revision:
+    "2026-12-22": "(A, mos) Första versionen."
+sidebar:
+    order: 0015
+---
+
+import Figure from '@components/CustomFigure.astro';
+
+En kort övning där du använder desktopklienten DBeaver mot databasen world. Du kör SQL, tittar på innehållet i en tabell och låter DBeaver rita ett ER-diagram av databasen.
+
+
+
+## Förutsättningar
+
+Du har installerat [DBeaver](/labbmiljo/dbeaver) och skapat en uppkoppling mot MariaDB.
+
+Du har läst in databasen world i [övningen med SELECT](/kmom01/ovning-world-database-with-select/).
+
+
+
+## Kör SQL mot world
+
+Öppna uppkopplingen i panelen "Connections" och fäll ut "Databases". Där ser du databasen world. Markera den och välj "SQL Editor → New SQL script" (`ctrl-]`). I verktygsfältet ser du att editorn är kopplad mot world.
+
+Skriv in en fråga och kör den med `ctrl-enter`.
+
+```sql
+SELECT Code, Name, Region, Population
+FROM country
+WHERE Region = 'Nordic Countries'
+ORDER BY Population DESC;
+```
+
+import sqlEditor from '@assets/databas/dbeaver/dbeaver-sql-editor.png';
+
+<Figure
+    src={sqlEditor}
+    caption="Frågan i editorn och resultatet som en tabell under."
+/>
+
+Resultatet visas som en tabell under editorn. Klicka på en kolumnrubrik för att sortera resultatet. Det sorterar bara det som visas, det är inte samma sak som ORDER BY i frågan.
+
+**Prova själv:** öppna din fil `sql/world/select.sql` med "File → Open File..." och kör hela filen med `alt-x`. Välj world i verktygsfältet om editorn inte är kopplad mot någon databas. Varje fråga får en egen flik med resultat.
+
+
+
+## Titta på en tabell
+
+Fäll ut world och "Tables" i panelen till vänster och dubbelklicka på tabellen city. Fliken "Properties" visar kolumnerna och deras datatyper, samma information som `DESCRIBE city` ger dig i terminalen. Fliken "Data" visar raderna i tabellen.
+
+
+
+## Rita ett ER-diagram
+
+Att ta fram en bild av en befintlig databas kallas *reverse engineering*. Dubbelklicka på databasen world i panelen till vänster och välj fliken "Diagram". DBeaver läser tabellerna och deras nycklar och ritar ett ER-diagram.
+
+import erDiagram from '@assets/databas/dbeaver/dbeaver-er-diagram.png';
+
+<Figure
+    src={erDiagram}
+    caption="ER-diagrammet för databasen world i DBeaver."
+/>
+
+Kolumner i fetstil ingår i primärnyckeln och linjerna är främmande nycklar. `city.CountryCode` och `countrylanguage.CountryCode` pekar båda på `country.Code`.
+
+Jämför med ER-diagrammet på [kmom01-sidan](/kmom01/). Där finns också en relation mellan `country.Capital` och `city.ID`, men den ritar inte DBeaver. Kolumnen `Capital` används som en främmande nyckel i dina frågor, men databasen har ingen sådan nyckel definierad. DBeaver kan bara rita det som finns i databasen.
+
+Spara diagrammet som en bild genom att högerklicka i diagrammet och välja "Save diagram as ...". Välj formatet PNG.
+
+import erSave from '@assets/databas/dbeaver/dbeaver-er-save-menu.png';
+
+<Figure
+    src={erSave}
+    caption="Spara diagrammet som en bild via högerklick."
+/>
+
+Så här blir bilden.
+
+import worldEr from '@assets/databas/dbeaver/dbeaver-world-er.png';
+
+<Figure
+    src={worldEr}
+    caption="ER-diagrammet för world, sparat som en bild."
+/>
+
+Vill du spara den i ditt kursrepo så lägger du den i `er/world.png`. Det är frivilligt i kmom01, men i kmom03 gör du samma sak med databasen classicmodels och lämnar in bilden.
+
+
+
+## Avslutningsvis
+
+Nu har du både terminalklienten och DBeaver mot databasen world. Använd den som passar bäst för stunden: terminalen för att köra dina SQL-filer, DBeaver för att bläddra i tabellerna och se strukturen.

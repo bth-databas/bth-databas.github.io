@@ -102,7 +102,7 @@ Gör samma sak för `country` och `countrylanguage`. Titta sedan på några rade
 SELECT * FROM city LIMIT 5;
 ```
 
-Vill du se tabellerna som en bild så kan desktopklienten rita dem åt dig. I MySQL Workbench väljer du "Database → Reverse Engineer..." och följer instruktionerna. Jämför med ER-diagrammet på [kmom01-sidan](/kmom01/).
+Vill du se tabellerna som en bild så kan desktopklienten rita dem åt dig. Det gör du i [övningen med DBeaver](/kmom01/ovning-dbeaver/) när du är klar med den här. Jämför gärna med ER-diagrammet på [kmom01-sidan](/kmom01/).
 
 
 
@@ -319,7 +319,61 @@ WHERE
 
 Det fungerar. Frågan har två viktiga delar: `FROM` väljer från två tabeller, och villkoret `co.Capital = ci.ID` behåller bara de rader där landet och staden hör ihop. Det är en äldre stil som du kommer att stöta på, men villkoren för att koppla ihop tabellerna blandas med villkoren som filtrerar.
 
-Ta bort hela `WHERE` och kör igen. Då paras varje land ihop med varje stad, en så kallad *cross join*, och du får 974 881 rader (239 länder gånger 4 079 städer). Får du oväntat många rader i en join, kontrollera villkoret som kopplar ihop tabellerna.
+
+
+### Cross join, bra att känna till
+
+Vad händer om villkoret som kopplar ihop tabellerna saknas? Ta bort `AND co.Capital = ci.ID` och visa de fem första raderna.
+
+```sql
+SELECT
+    co.Code,
+    co.Name AS Land,
+    ci.Name AS Stad
+FROM country AS co, city AS ci
+WHERE co.Code = 'SWE'
+LIMIT 5;
+```
+
+```text
++------+--------+----------------+
+| Code | Land   | Stad           |
++------+--------+----------------+
+| SWE  | Sweden | Kabul          |
+| SWE  | Sweden | Qandahar       |
+| SWE  | Sweden | Herat          |
+| SWE  | Sweden | Mazar-e-Sharif |
+| SWE  | Sweden | Amsterdam      |
++------+--------+----------------+
+```
+
+Sverige paras ihop med varje stad i tabellen city, oavsett om de hör ihop eller inte. Det kallas en *cross join*: varje rad i den ena tabellen kombineras med varje rad i den andra.
+
+Tar du bort hela `WHERE` paras alla 239 länder ihop med alla 4 079 städer. `COUNT(*)` räknar raderna i resultatet, mer om det i kmom02.
+
+```sql
+SELECT COUNT(*)
+FROM country AS co, city AS ci;
+```
+
+```text
++----------+
+| COUNT(*) |
++----------+
+|   974881 |
++----------+
+```
+
+En cross join är sällan det du vill ha. Får du oväntat många rader i en join, kontrollera villkoret som kopplar ihop tabellerna.
+
+**Prova själv:** hur många rader ger frågan ovan med Sverige, utan `LIMIT`?
+
+<details>
+<summary>Lösning</summary>
+
+4 079 rader, en för varje stad i tabellen city. Du ser antalet i raden `4079 rows in set` under resultatet, eller med `SELECT COUNT(*)` i stället för kolumnerna.
+
+</details>
 
 
 

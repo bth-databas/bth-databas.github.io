@@ -53,7 +53,39 @@ export default defineConfig({
 				{
 					label: 'Labbmiljö',
 					collapsed: true,
-					items: [{ autogenerate: { directory: 'labbmiljo' } }],
+					items: [
+						'labbmiljo',
+						{
+							label: 'Grunden',
+							collapsed: true,
+							items: [
+								'labbmiljo/operativsystem',
+								'labbmiljo/dator',
+								'labbmiljo/webblasare',
+								'labbmiljo/texteditor',
+								'labbmiljo/terminal',
+								'labbmiljo/terminal-windows',
+								'labbmiljo/terminal-mac',
+								'labbmiljo/terminal-linux',
+								'labbmiljo/git',
+								'labbmiljo/github',
+							],
+						},
+						{
+							label: 'MariaDB',
+							items: [
+								'labbmiljo/mariadb',
+								'labbmiljo/mariadb-windows-linux',
+								'labbmiljo/mariadb-mac',
+								'labbmiljo/mariadb-skapa-anvandare',
+								'labbmiljo/mariadb-terminalklienten',
+								'labbmiljo/mariadb-terminalklienten-mycnf',
+								'labbmiljo/desktopklient',
+								'labbmiljo/dbeaver',
+								'labbmiljo/mysql-workbench',
+							],
+						},
+					],
 				},
 				{
 					label: 'Kursrepo',
@@ -71,6 +103,7 @@ export default defineConfig({
 							items: [
 								'kmom01/forelasning-introduktion-till-databaser-och-relations-databaser',
 								'kmom01/ovning-world-database-with-select',
+								'kmom01/ovning-dbeaver',
 								'kmom01/uppgift-databasen-world',
 							],
 						},

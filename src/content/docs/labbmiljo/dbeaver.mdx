@@ -1,0 +1,113 @@
+---
+title: DBeaver
+description: Installera desktopklienten DBeaver Community och koppla upp den mot MariaDB.
+sidebar:
+    order: 557
+---
+
+import Figure from '@components/CustomFigure.astro';
+
+Vi installerar desktopklienten DBeaver Community och kopplar upp den mot din lokala databasserver MariaDB.
+
+
+
+## Förutsättning
+
+Du har installerat databasservern MariaDB och du kan koppla upp dig mot den via terminalklienten.
+
+Du har skapat en lokal användare `dbadm` i databasservern.
+
+
+
+## Installera DBeaver
+
+Ladda ner DBeaver Community från [dbeaver.io/download](https://dbeaver.io/download/) och välj den version som passar ditt system. Det finns installationsprogram för Windows och macOS och paket för Linux.
+
+Du kan också installera via pakethanteraren.
+
+```bash
+# macOS med Homebrew
+brew install --cask dbeaver-community
+
+# Linux med snap
+sudo snap install dbeaver-ce
+```
+
+Kör du MariaDB i WSL så installerar du Windows-versionen av DBeaver. Den når databasservern i WSL via `localhost`.
+
+Första gången du startar DBeaver får du en guide, "Configure DBeaver", där du väljer språk, utseende och om du vill dela anonym statistik. Standardvalen fungerar bra, klicka dig igenom den.
+
+
+
+## Skapa en uppkoppling
+
+Välj "Database → New Database Connection" (`ctrl-shift-n`). Välj MariaDB i listan och klicka "Next".
+
+import selectDatabase from '@assets/databas/dbeaver/dbeaver-select-database.png';
+
+<Figure
+    src={selectDatabase}
+    caption="Välj MariaDB som typ av databas."
+/>
+
+Fyll i uppgifterna för uppkopplingen. Server Host `localhost` och Port `3306` är redan ifyllda. Skriv in användaren `dbadm` och dess lösenord.
+
+import connection from '@assets/databas/dbeaver/dbeaver-connection.png';
+
+<Figure
+    src={connection}
+    caption="Användaren dbadm mot databasservern på localhost."
+/>
+
+Klicka "Test Connection". Första gången frågar DBeaver om den får ladda ner drivrutinen för MariaDB, klicka "Download".
+
+import driver from '@assets/databas/dbeaver/dbeaver-driver.png';
+
+<Figure
+    src={driver}
+    caption="DBeaver laddar ner drivrutinen för MariaDB första gången."
+/>
+
+När uppkopplingen fungerar ser du vilken version av MariaDB du kopplat upp dig mot.
+
+import connected from '@assets/databas/dbeaver/dbeaver-connected.png';
+
+<Figure
+    src={connected}
+    caption="Uppkopplingen fungerar."
+/>
+
+Klicka "OK" och sedan "Finish". Uppkopplingen syns nu i panelen "Connections" till vänster.
+
+
+
+## Problem att logga in?
+
+Kontrollera att du kan logga in med samma användare och lösenord i terminalklienten.
+
+```bash
+mariadb -udbadm -p
+```
+
+När det fungerar i terminalen så vet du vilket lösenord du ska använda i DBeaver.
+
+
+
+## Testa DBeaver
+
+Klicka på uppkopplingen i panelen "Connections" och välj "SQL Editor → New SQL script" (`ctrl-]`). Du får en editor där du skriver SQL. Testa några kommandon.
+
+```sql
+SELECT USER();
+SELECT VERSION();
+SELECT NOW() AS 'Klockan är';
+SHOW DATABASES;
+```
+
+Ställ markören på en rad och tryck `ctrl-enter` för att köra det kommandot. Vill du köra alla kommandon i editorn trycker du `alt-x`. På macOS använder du `cmd` i stället för `ctrl`.
+
+
+
+## Avslutningsvis
+
+Nu har du en fungerande desktopklient. I kmom01 finns en kort övning där du använder den mot databasen world och ritar ett ER-diagram.
