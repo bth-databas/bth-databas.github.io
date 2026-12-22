@@ -34,7 +34,7 @@ Testerna behöver en MariaDB som är igång, samma som du använder för din app
 ## Kontrollera inlämningen
 
 Ett skript i ditt kursrepo kontrollerar det som inte är tester: att redovisningstexten i `kmom/NN/README.md` är
-skriven och tillräckligt lång (minst 1200 tecken, 3000 för kmom10), att inga kommandon i kursmomentet har `Todo` kvar och att taggen finns. Det fungerar för alla kmom, också
+skriven och inte för kort, att inga kommandon i kursmomentet har `Todo` kvar och att taggen finns. Det fungerar för alla kmom, också
 kmom01 och kmom02.
 
 ```bash
