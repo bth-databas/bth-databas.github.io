@@ -1,97 +1,65 @@
 ---
-title: "Övning: Databasen Classic Models" 
-description: "Övning för att komma igång med databasen Classic Models och analysera dess innehåll."
+title: "Övning: Databasen Classic Models"
+description: "Övning där du läser in databasen Classic Models, ritar dess ER-diagram, gör rapporter med JOIN, tar med rader som saknar matchning med LEFT JOIN och söker i flera kolumner."
 author: mos
 revision:
+    "2026-12-22": "(B, mos) Omskriven för VT27: ddl.sql, ER-diagram som png, lösningar, yttre join och sökning i flera kolumner."
     "2026-01-31": "(A, mos) Första versionen."
 sidebar:
     order: 0300
 ---
 
 import Figure from '@components/CustomFigure.astro';
-import YouTube from '@components/YouTube.astro';
-
-{/*
-TODO
-* 
-* 
-*/}
-
-I denna övningen skall vi använda en befintlig databas som heter Classic Models. Databasen innehåller information om ett företag som säljer modellbilar. Vi skall läsa in databasen i vår MariaDB-server och sedan använda både terminalklienten och desktopklienten för att analysera databasens schema och dess innehåll.
-
 import cm1 from '@assets/databas/classicmodels/cm1.png';
+import leftJoinImg from '@assets/kmom03/left-join-venn.svg';
 
-<Figure 
-    src={cm1}
-    caption="Översikt av databasen classicmodels."
-/>
+I denna övningen använder du en ny databas, Classic Models, med ett företag som säljer modellbilar. Du läser in den, ritar dess ER-diagram och gör rapporter med JOIN. Sedan lär du dig yttre join, som tar med rader som saknar matchning, och hur du söker i flera kolumner på en gång. Det är den SQL du behöver i uppgiften, där du flyttar in den i ett program i C#.
+
+Som tidigare står det **Prova själv** på några ställen. Försök först på egen hand, lösningen ligger hopfälld under.
 
 
 
 ## Förutsättningar
 
-Du har installerat labbmiljön för kursen och du har tillgång till terminalklienten och desktopklienten.
-
-Du är van att navigera i terminalen.
-
-Du kan grunderna i SQL.
+Du har gjort kmom02 och kan JOIN och aggregerande funktioner. Du har DBeaver installerat och har gjort övningen [Databasen World i DBeaver](/kmom01/ovning-dbeaver/).
 
 
 
 ## Spara ditt arbete i ditt kursrepo
 
-I ditt kursrepo, skapa följande katalog där du kan spara ditt arbete med denna övning:
+Spara all SQL-kod du skriver i filen `sql/classicmodels/explore.sql` i ditt kursrepo. Börja filen med en header.
 
-```bash title="Skapa katalog för övningen"
-# Gå till ditt kursrepo
-mkdir -p kmom/03/classic
-cd kmom/03/classic
-
-# Öppna katalogen i VS Code
-code .
-```
-
-Skapa filen `select.sql` och spara all SQL-kod du skriver på egen hand under övningen i den filen.
-
-Börja med att lägga till följande header i filen `select.sql`.
-
-```sql title="select.sql"
--- SQL-kod för övningen Databasen World
--- Kurs: Databasteknik
+```sql title="explore.sql"
+-- SQL-kod för övningen Databasen Classic Models
+-- Kurs: databas
 -- Författare: Ditt Namn
 -- Datum: ÅÅÅÅ-MM-DD
 ```
 
-Uppdatera med rätt datum och namn. Du kan skriva kommentarerna på engelska om du vill.
-
-
-
-## Ladda in databasen world från backupfilen
-
-I ditt kursrepo ligger en backupfil för databasen "classicmodels" som du kan använda för att läsa in databasen i din MariaDB-server. Du hittar backupfilen i `example/db/classicmodels.sql`.
-
-Du kan läsa in den så här i terminalklienten.
-
-```bash title="Läs in databasen classicmodels i terminalklienten"
-# Om du står i roten av ditt kursrepo
-mariadb < example/db/classicmodels.sql
-
-# Om du står i katalogen kmom/03/classic
-mariadb < ../../../example/db/classicmodels.sql
+```bash title="Kör filen mot databasen classicmodels, från roten av kursrepot"
+mariadb --table classicmodels < sql/classicmodels/explore.sql
 ```
 
-Om du inte ser nån utskrift så har det (troligen) gått bra.
 
-Du kan du verifiera att databasen finns genom att lista databaserna i terminalklienten.
 
-```sql title="Verifiera att databasen classicmodels finns"
+## Läs in databasen
+
+Databasen finns i ditt kursrepo i `sql/classicmodels/ddl.sql`. Filen skapar tabellerna och fyller dem med innehåll, men den skapar inte själva databasen. Det gör du först, från roten av kursrepot.
+
+```bash title="Skapa databasen och läs in filen"
+mariadb -e "DROP DATABASE IF EXISTS classicmodels; CREATE DATABASE classicmodels CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+mariadb classicmodels < sql/classicmodels/ddl.sql
+```
+
+Samma två steg kan du senare göra med kommandot `db reset classicmodels` i kursens program i C#.
+
+Kontrollera att tabellerna finns.
+
+```bash
 mariadb classicmodels -e "SHOW TABLES"
 ```
 
-Utskriften kan se ut så här.
-
-```text title="Exempelutskrift från SHOW TABLES"
-$ mariadb classicmodels -e "SHOW TABLES"
+```text
 +-------------------------+
 | Tables_in_classicmodels |
 +-------------------------+
@@ -101,84 +69,367 @@ $ mariadb classicmodels -e "SHOW TABLES"
 | orderdetails            |
 | orders                  |
 | payments                |
-| phonelist               |
 | productlines            |
 | products                |
 +-------------------------+
 ```
 
-Nu kan du öppna terminalklienten.
+Titta på kolumnerna i några av tabellerna med `DESCRIBE`, till exempel `DESCRIBE customers;`. Kolumnen `salesRepEmployeeNumber` pekar på den anställda som är kundens säljare.
 
-```bash title="Öppna terminalklienten"
-mariadb
+
+
+## Rita ER-diagrammet
+
+Öppna databasen classicmodels i DBeaver och låt den rita ett ER-diagram, på samma sätt som du gjorde med world i kmom01. Du kan behöva uppdatera listan med databaser (F5) innan classicmodels syns.
+
+<Figure
+    src={cm1}
+    caption="ER-diagrammet för classicmodels i DBeaver. Ditt diagram har ingen phonelist, det är en vy som inte finns i din databas."
+/>
+
+Följ strecken mellan tabellerna och se hur de hänger ihop: en kund har order, en order har orderrader och varje orderrad gäller en produkt. Kunden har en säljare bland de anställda, och den anställda hör till ett kontor.
+
+Spara diagrammet som en bild, högerklicka och välj "Save diagram as ..." med formatet PNG. Spara bilden som `er/classicmodels.png` i ditt kursrepo. Den lämnas in med kursmomentet.
+
+
+
+## Rapporter med JOIN
+
+Börja med att bekanta dig med innehållet. Varje fråga löser du med det du kan från kmom02.
+
+**Prova själv:** hur många kontor har företaget och var ligger de?
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT officeCode, city, country
+FROM offices
+ORDER BY officeCode;
 ```
 
-När du kommit in i klienten kan du byta till databasen classicmodels och dubbelkolla vilka tabeller som finns i databasen igen.
-
-```sql title="Byt till databasen classicmodels"
-USE classicmodels;
-
-SHOW TABLES;
+```text
++------------+---------------+-----------+
+| officeCode | city          | country   |
++------------+---------------+-----------+
+| 1          | San Francisco | USA       |
+| 2          | Boston        | USA       |
+| 3          | NYC           | USA       |
+| 4          | Paris         | France    |
+| 5          | Tokyo         | Japan     |
+| 6          | Sydney        | Australia |
+| 7          | London        | UK        |
++------------+---------------+-----------+
 ```
 
-Det kan se ut så här när du kör kommandona.
+</details>
 
-```text title="Exempelutskrift från USE och SHOW TABLES"
-$ mariadb
+**Prova själv:** hur många kunder finns det, och hur mycket har kunderna betalat in totalt? Inbetalningarna finns i tabellen `payments`.
 
-MariaDB [(none)]> USE classicmodels;
-Database changed
+<details>
+<summary>Lösning</summary>
 
-MariaDB [classicmodels]> SHOW TABLES;
-+-------------------------+
-| Tables_in_classicmodels |
-+-------------------------+
-| customers               |
-| employees               |
-| offices                 |
-| orderdetails            |
-| orders                  |
-| payments                |
-| phonelist               |
-| productlines            |
-| products                |
-+-------------------------+
+```sql
+SELECT COUNT(*) AS Kunder FROM customers;
+
+SELECT FORMAT(SUM(amount), 2, 'sv_SE') AS Inbetalt FROM payments;
 ```
 
-Nu är du redo att börja jobba med övningen.
+```text
++--------+
+| Kunder |
++--------+
+|    122 |
++--------+
+
++--------------+
+| Inbetalt     |
++--------------+
+| 8 853 839,23 |
++--------------+
+```
+
+</details>
+
+**Prova själv:** vilka är de fem mest sålda produkterna? Visa produktens namn och hur många som har sålts. Antalet finns i `orderdetails` och namnet i `products`.
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT
+    p.productCode,
+    p.productName,
+    SUM(od.quantityOrdered) AS Antal
+FROM products AS p
+    JOIN orderdetails AS od
+        ON od.productCode = p.productCode
+GROUP BY p.productCode, p.productName
+ORDER BY Antal DESC
+LIMIT 5;
+```
+
+```text
++-------------+-----------------------------------------+-------+
+| productCode | productName                             | Antal |
++-------------+-----------------------------------------+-------+
+| S18_3232    | 1992 Ferrari 360 Spider red             |  1808 |
+| S18_1342    | 1937 Lincoln Berline                    |  1111 |
+| S700_4002   | American Airlines: MD-11S               |  1085 |
+| S18_3856    | 1941 Chevrolet Special Deluxe Cabriolet |  1076 |
+| S50_1341    | 1930 Buick Marquette Phaeton            |  1074 |
++-------------+-----------------------------------------+-------+
+```
+
+</details>
 
 
 
-## Övningen
+## Kunder och deras säljare
 
-Tanken är att du skall utforska databasen classicmodels och dess innehåll. Använd både terminalklienten och desktopklienten för att analysera databasens schema och dess innehåll.
+Visa varje kund tillsammans med namnet på sin säljare. Säljaren är en rad i `employees` och namnet sätts ihop av för- och efternamn.
 
-Spara all SQL-kod du skriver i filen `select.sql`.
+```sql
+SELECT
+    c.customerNumber,
+    c.customerName,
+    CONCAT(e.firstName, ' ', e.lastName) AS salesRep
+FROM customers AS c
+    JOIN employees AS e
+        ON e.employeeNumber = c.salesRepEmployeeNumber
+ORDER BY c.customerNumber;
+```
+
+```text
++----------------+------------------------------+------------------+
+| customerNumber | customerName                 | salesRep         |
++----------------+------------------------------+------------------+
+|            103 | Atelier graphique            | Gerard Hernandez |
+|            112 | Signal Gift Stores           | Leslie Thompson  |
+|            114 | Australian Collectors, Co.   | Andy Fixter      |
+|            119 | La Rochelle Gifts            | Gerard Hernandez |
+|            121 | Baane Mini Imports           | Barry Jones      |
+|            124 | Mini Gifts Distributors Ltd. | Leslie Jennings  |
+|            128 | Blauer See Auto, Co.         | Barry Jones      |
+...
+```
+
+Räkna raderna. Det finns 122 kunder, men frågan ger 100 rader. Kund 125 saknas till exempel mellan 124 och 128. Det är samma sak som du såg med länderna utan officiellt språk i kmom02: 22 kunder har ingen säljare, `salesRepEmployeeNumber` är NULL, och en JOIN tar bara med rader som har en matchning i båda tabellerna.
 
 
 
-### 1. Utforska databasen classicmodels
+## Yttre join
 
-Börja med att lista alla tabeller i databasen classicmodels. Gör DECRIBE på varje tabell för att se dess kolumner och datatyper.
+En yttre join, outer join, tar med raderna även när de saknar matchning. Skriv `LEFT JOIN` i stället för `JOIN`, så tas alla rader i den vänstra tabellen med, den som står före `LEFT JOIN`. Saknas en matchning blir kolumnerna från den högra tabellen NULL.
+
+```sql
+SELECT
+    c.customerNumber,
+    c.customerName,
+    CONCAT(e.firstName, ' ', e.lastName) AS salesRep
+FROM customers AS c
+    LEFT JOIN employees AS e
+        ON e.employeeNumber = c.salesRepEmployeeNumber
+ORDER BY c.customerNumber;
+```
+
+```text
++----------------+------------------------------+------------------+
+| customerNumber | customerName                 | salesRep         |
++----------------+------------------------------+------------------+
+|            103 | Atelier graphique            | Gerard Hernandez |
+|            112 | Signal Gift Stores           | Leslie Thompson  |
+|            114 | Australian Collectors, Co.   | Andy Fixter      |
+|            119 | La Rochelle Gifts            | Gerard Hernandez |
+|            121 | Baane Mini Imports           | Barry Jones      |
+|            124 | Mini Gifts Distributors Ltd. | Leslie Jennings  |
+|            125 | Havel & Zbyszek Co           | NULL             |
+|            128 | Blauer See Auto, Co.         | Barry Jones      |
+...
+```
+
+Nu blir det 122 rader och kund 125 är med, utan säljare.
+
+<Figure src={leftJoinImg} width={720} height={400} alt="Två cirklar, customers och employees. Hela vänstra cirkeln är markerad: 100 kunder med säljare och 22 kunder utan säljare. 8 anställda utan kunder ligger utanför." caption="LEFT JOIN tar med alla kunder. De anställda som inte är säljare för någon kund kommer inte med."/>
+
+Ordningen spelar roll. `customers LEFT JOIN employees` behåller alla kunder. Det finns också `RIGHT JOIN`, som behåller alla rader i den högra tabellen. Den gör samma sak som `LEFT JOIN` med tabellerna i omvänd ordning, så de flesta skriver alltid `LEFT JOIN` och ställer tabellen de vill behålla först.
+
+Den JOIN du använt hittills kallas inner join, och du kan skriva `INNER JOIN` om du vill vara tydlig. Yttre join skrivs ibland `LEFT OUTER JOIN`, men `OUTER` kan utelämnas.
 
 
 
-### 2. Skapa ER-diagram via reverse engineering
+### Hitta raderna som saknar matchning
 
-Använd din desktopklient DBeaver (eller Workbench) för att skapa ett ER-diagram via reverse engineering av databasen classicmodels. Spara ER-diagrammet som en bildfil och döp den till `er.pdf` och spara den i katalogen `kmom/03/classic` i ditt kursrepo.
+Med `LEFT JOIN` och `IS NULL` hittar du de rader som saknar en matchning, till exempel kunderna utan säljare.
+
+```sql
+SELECT
+    c.customerNumber,
+    c.customerName,
+    c.country
+FROM customers AS c
+    LEFT JOIN employees AS e
+        ON e.employeeNumber = c.salesRepEmployeeNumber
+WHERE e.employeeNumber IS NULL
+ORDER BY c.customerNumber;
+```
+
+```text
++----------------+----------------------------+-----------+
+| customerNumber | customerName               | country   |
++----------------+----------------------------+-----------+
+|            125 | Havel & Zbyszek Co         | Poland    |
+|            169 | Porto Imports Co.          | Portugal  |
+|            206 | Asian Shopping Network, Co | Singapore |
+|            223 | Natürlich Autos            | Germany   |
+|            237 | ANG Resellers              | Spain     |
+...
+```
+
+Det blir 22 rader.
+
+**Prova själv:** finns det någon produkt som aldrig har sålts, alltså som inte finns på någon orderrad?
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT
+    p.productCode,
+    p.productName
+FROM products AS p
+    LEFT JOIN orderdetails AS od
+        ON od.productCode = p.productCode
+WHERE od.orderNumber IS NULL;
+```
+
+```text
++-------------+-------------------+
+| productCode | productName       |
++-------------+-------------------+
+| S18_3233    | 1985 Toyota Supra |
++-------------+-------------------+
+```
+
+</details>
+
+**Prova själv:** hur många kunder har aldrig lagt en order?
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT COUNT(*) AS Kunder
+FROM customers AS c
+    LEFT JOIN orders AS o
+        ON o.customerNumber = c.customerNumber
+WHERE o.orderNumber IS NULL;
+```
+
+```text
++--------+
+| Kunder |
++--------+
+|     24 |
++--------+
+```
+
+</details>
 
 
 
-### 3. Analysera databasens innehåll
+## Sök i flera kolumner
 
-Skriv SQL-kod för att analysera databasens innehåll. Svara på följande frågor med SQL-kod. 
+Du söker efter en del av en text med `LIKE` och `%`, som matchar vilka tecken som helst.
 
-1. Hur många kontor har företaget och var finns kontoren?
+```sql
+SELECT productCode, productName, productLine, productVendor
+FROM products
+WHERE productName LIKE '%Harley%';
+```
 
-1. Hur många kunder finns det i tabellen customers?
+```text
++-------------+---------------------------------------+-------------+---------------------------+
+| productCode | productName                           | productLine | productVendor             |
++-------------+---------------------------------------+-------------+---------------------------+
+| S10_1678    | 1969 Harley Davidson Ultimate Chopper | Motorcycles | Min Lin Diecast           |
+| S10_4698    | 2003 Harley-Davidson Eagle Drag Bike  | Motorcycles | Red Start Diecast         |
+| S18_2625    | 1936 Harley Davidson El Knucklehead   | Motorcycles | Welly Diecast Productions |
++-------------+---------------------------------------+-------------+---------------------------+
+```
 
-1. Kan du räkna ut hur mycket inbetalningar som företaget har fått? Det finns i tabellen payments.
+Söker du på `Motorcycles` på samma sätt får du inga rader, ordet finns inte i något produktnamn. Det finns i `productLine`. Vill du att en sökning ska träffa i flera kolumner kan du skriva ett villkor per kolumn med `OR`, eller sätta ihop kolumnerna till en text och söka i den. Det gör `CONCAT_WS()`, där det första argumentet är det som ska stå mellan värdena.
 
-1. Vilka är de fem mest sålda produkterna? Titta i tabellen orderdetails
+```sql
+SELECT CONCAT_WS(' ', productCode, productName, productLine, productVendor) AS Text
+FROM products
+ORDER BY productCode
+LIMIT 2;
+```
 
-1. Gör en lista med de fem mest sålda produkterna och deras antal sålda. Använd JOIN för att koppla ihop tabellerna products och orderdetails.
+```text
++----------------------------------------------------------------------------+
+| Text                                                                       |
++----------------------------------------------------------------------------+
+| S10_1678 1969 Harley Davidson Ultimate Chopper Motorcycles Min Lin Diecast |
+| S10_1949 1952 Alpine Renault 1300 Classic Cars Classic Metal Creations     |
++----------------------------------------------------------------------------+
+```
+
+Sök sedan i den texten.
+
+```sql
+SELECT productCode, productName, productLine, productVendor
+FROM products
+WHERE CONCAT_WS(' ', productCode, productName, productLine, productVendor) LIKE '%Motorcycles%'
+ORDER BY productCode;
+```
+
+Det ger 13 motorcyklar. Samma fråga hittar en produkt på dess kod, `S10_1678`, eller alla produkter från en tillverkare.
+
+Varför `CONCAT_WS()` och inte `CONCAT()`? De skiljer sig när ett värde är NULL. `CONCAT()` blir NULL om något av värdena är NULL, och NULL matchar aldrig `LIKE`. `CONCAT_WS()` hoppar över värdena som är NULL.
+
+```sql
+SELECT CONCAT('a', NULL, 'b'), CONCAT_WS(' ', 'a', NULL, 'b');
+```
+
+```text
++------------------------+--------------------------------+
+| CONCAT('a', NULL, 'b') | CONCAT_WS(' ', 'a', NULL, 'b') |
++------------------------+--------------------------------+
+| NULL                   | a b                            |
++------------------------+--------------------------------+
+```
+
+Tänk på det när du söker i en LEFT JOIN, där kolumnerna från den högra tabellen kan vara NULL. Med `CONCAT()` skulle sökningen tappa kunderna utan säljare igen, även om du sökte efter deras eget namn.
+
+**Prova själv:** sök bland kunderna efter en text i kundnumret, namnet, staden eller landet. Vilka kunder får du när du söker på `Sweden`?
+
+<details>
+<summary>Lösning</summary>
+
+```sql
+SELECT customerNumber, customerName, city, country
+FROM customers
+WHERE CONCAT_WS(' ', customerNumber, customerName, city, country) LIKE '%Sweden%'
+ORDER BY customerNumber;
+```
+
+```text
++----------------+--------------------------+---------+---------+
+| customerNumber | customerName             | city    | country |
++----------------+--------------------------+---------+---------+
+|            144 | Volvo Model Replicas, Co | Luleå   | Sweden  |
+|            448 | Scandinavian Gift Ideas  | Bräcke  | Sweden  |
++----------------+--------------------------+---------+---------+
+```
+
+</details>
+
+
+
+## Avslutningsvis
+
+Du har läst in databasen classicmodels, ritat dess ER-diagram och gjort rapporter med JOIN. Du har sett att en JOIN tappar rader som saknar matchning, och att `LEFT JOIN` tar med dem. Du kan också söka i flera kolumner med `CONCAT_WS()` och `LIKE`. Kör hela `explore.sql` en gång till och se att den går igenom utan fel.
+
+I uppgiften sätter du ihop det: en lista med kunderna och deras säljare som går att söka i, i kursens program i C#.
