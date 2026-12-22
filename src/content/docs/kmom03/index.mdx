@@ -2,6 +2,7 @@
 title: "Kmom03: ER intro + CSharp"
 description: Använd databasen Classic Models från ett program i C# och kom igång med ER-modellering.
 revision:
+  2026-12-22: (B, mos) Kursens terminalprogram med tester, yttre join, ER-diagrammet som PNG.
   2026-01-31: (A, mos) Första versionen.
 ---
 
@@ -9,7 +10,7 @@ import { Tabs, TabItem } from '@astrojs/starlight/components';
 
 
 
-Veckan handlar om en ny databas, Classic Models, med ett företag som säljer modellbilar. Du läser in den i MariaDB, undersöker schemat och innehållet i terminalklienten och i DBeaver och skriver sedan ett terminalprogram i C# som ställer frågor mot databasen.
+Veckan handlar om en ny databas, Classic Models, med ett företag som säljer modellbilar. Du läser in den i MariaDB, ritar ER-diagrammet i DBeaver och lär dig yttre join, som tar med de rader som en vanlig JOIN tappar. Sedan skriver du dina första kommandon i kursens terminalprogram i C#, med SQL som frågar databasen och tester som visar när kommandona är klara.
 
 Så hänger tabellerna i Classic Models ihop.
 
@@ -42,6 +43,7 @@ Du börjar också med databasmodellering, ER-modellering, som delas in i koncept
 Läs i kursboken Databasteknik:
 
 * Kap 21: SQL inuti ett program
+* Kap 8: Mer om SQL: Aggregatfunktioner, null-värden, yttre join (delen om yttre join)
 * Kap 2: ER-modellering
 * Kap 4: Designprocessen
 
@@ -59,8 +61,8 @@ Delar av kapitlen finns på [bokens webbplats](https://www.databasteknik.se/webb
 
 ## Övningar & Uppgifter
 
-1. Övning: [Databasen Classic Models](/kmom03/ovning-classicmodels/) visar hur du läser in en ny databas och undersöker dess schema och innehåll.
-1. Övning: [CSharp med databasen Classic Models](/kmom03/ovning-csharp/) visar hur du ställer databasfrågor från ett program i C# och tar hand om resultatet.
+1. Övning: [Databasen Classic Models](/kmom03/ovning-classicmodels/) visar hur du läser in en ny databas, ritar dess ER-diagram och använder yttre join och sökning i flera kolumner.
+1. Övning: [CSharp med databasen Classic Models](/kmom03/ovning-csharp/) visar hur du skriver ett kommando i kursens terminalprogram, med SQL, parametrar och tester.
 1. Uppgift, som redovisas: [CSharp mot Classic Models](/kmom03/uppgift-csharp/).
 
 
@@ -72,7 +74,8 @@ Skriv din redovisningstext i `report/kmom03.md` i ditt kursrepo. Reflektera öve
 Se till att följande frågor besvaras.
 
 * Hur gick det att jobba med CSharp mot databasen Classic Models, några reflektioner?
-* Berätta om din kodstruktur i ditt terminalprogram mot databasen, är du nöjd eller ser du förbättringspotential?
+* Hur många kunder saknar säljare, och hur fick du med dem i `customer list`?
+* Vad gör `?` i dina SQL-frågor, och vad hade kunnat hända utan det?
 * Hur gick det att jobba med ER-modelleringen, några reflektioner?
 * Ser du likheter eller skillnader mellan databasmodellering och modellering av objekt i objektorienterad programmering?
 * Fanns det några extra svårigheter/utmaningar du kämpade med i kursmomentet?
@@ -90,7 +93,7 @@ Lämna in kursmomentet när du är klar med uppgifterna och redovisningstexten.
 dotnet test tests --filter Kmom=03
 ```
 
-2. Kör kontrollen av inlämningen. Den kontrollerar att redovisningstexten är skriven, att inga kommandon i kursmomentet har `Todo` kvar och påminner dig om taggen.
+2. Kör kontrollen av inlämningen. Den kontrollerar att redovisningstexten är skriven, att inga kommandon i kursmomentet har `Todo` kvar, att ER-diagrammet `er/classicmodels.png` finns och påminner dig om taggen.
 
 ```bash
 bash scripts/check-submission.sh kmom03

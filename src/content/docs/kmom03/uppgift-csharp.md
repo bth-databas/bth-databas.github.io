@@ -1,93 +1,55 @@
 ---
 title: "Uppgift: CSharp mot Classic Models"
-description: "Uppgift att skapa ett program i CSharp som visar upp rapporter från en databas."
+description: "Uppgift att skriva kommandon i kursens terminalprogram som visar rapporter från databasen classicmodels."
 revision:
+    "2026-12-22": "(B) Omskriven för kursens terminalprogram i app/ med tester, kunder utan säljare ska med, ER-diagrammet som PNG."
     "2026-01-30": "(A) Första utgåvan."
 sidebar:
     order: 0030
 ---
 
-Denna uppgift görs som en del av kmom03.
+I uppgiften skriver du två kommandon i kursens terminalprogram, `product list` och `customer list`, mot databasen classicmodels. Du lämnar också in ER-diagrammet över databasen.
 
 
 
 ## Förutsättning
 
-Du behöver ha jobbat igenom övningarna "Övning: Databasen Classic Models" och "Övning: CSharp med databasen Classic Models".
+Du har gjort övningarna [Databasen Classic Models](/kmom03/ovning-classicmodels/) och [CSharp med databasen Classic Models](/kmom03/ovning-csharp/).
 
 
 
-## Krav - Allmänt
+## Krav
 
-Utför följande krav.
+1. Kommandot `product list [search]` i `app/Commands/Classic/ProductCommands.cs` visar alla produkter, sorterade på produktkoden, med kolumnerna `productCode`, `productName`, `productLine` och `productVendor`. Med ett sökord visas bara de produkter där sökordet finns i någon av de fyra kolumnerna. Det här kommandot skrev du i övningen.
 
-1. Skapa ett CSharp projekt i katalogen `kmom/03/ClassicModels`.
+1. Kommandot `customer list [search]` i `app/Commands/Classic/CustomerCommands.cs` visar alla kunder, sorterade på kundnumret, med kolumnerna `customerNumber`, `customerName`, `city`, `country` och `salesRep`. Kolumnen `salesRep` är säljarens för- och efternamn, till exempel `Gerard Hernandez`.
 
-1. Kod för att koppla mot databasen skall finnas i klassen `Database`.
+1. Alla 122 kunder ska komma med i `customer list`, även de som inte har någon säljare. För dem är `salesRep` NULL.
 
-1. Kod för att skriva SQL-frågor skall finnas i klassen `Queries`.
+1. Med ett sökord visar `customer list` bara de kunder där sökordet finns i kundnumret, namnet, staden, landet eller säljarens namn. `customer list "Leslie Jennings"` visar alltså de kunder som Leslie Jennings är säljare för.
 
-1. Kod för din klass `Menu` skall finnas i `Menu.cs`. Du får skapa fler klasser om du vill.
+1. Sökordet skickas till databasen med `?`, inte som en del av SQL-satsen.
 
-1. Du bör organisera din kod så att den är DRY (Do not repeat yourself).
+1. ER-diagrammet över classicmodels finns som `er/classicmodels.png`, se övningen.
 
-1. Koden skall passera `roslynator analyze` enligt Roslyn.
+Testerna för kmom03 går igenom när kommandona fungerar som kraven säger.
 
-
-
-## Krav - En menydriven applikation
-
-Skapa en menydriven applikation C# som ser ut så här för användaren.
-
-När programmet startas så skrivs meny ut. Du kan formattera utskriften av menyn efter dina egna tankar.
-
-```text
-$ dotnet run
-menu, help, h      - Print out the menu.
-products <search>  - Show all products or filter by <search>
-customers <search> - Show all customers or filter by <search>
-quit, q            - Quit the application
-
-> 
+```bash
+dotnet test tests --filter Kmom=03
 ```
-
-Programmet väntar därefter på användarens inmatning. Om användaren skriver menu visas menytexten. Om användaren skriver quit eller q avslutas applikationen.
-
-Kommandot products <search> ska implementeras på följande sätt: Om användaren endast skriver products visas alla produkter. Om användaren skriver products harley görs en sökning efter strängen harley, och de rader som matchar söksträngen visas.
-
-Kommandot customers <search> fungerar på samma sätt.
-
-
-
-
-## Krav - Skapa kommandon
-
-Ditt menydrivna program skall implementera följande kommandon och de skall vara synliga i menyn.
-
-1. products           - Show all products
-
-    Visa en lista av produkter, begränsa utskriften till 10 rader. Visa produktens namn tillsammans med namnet för produktlinjen och vendorn. Välj fler kolumner om du vill.
-
-1. products <search>  - Show all products or filter by <search>
-
-    Gör en sökning i produkttabellen och visa enbart de rader som matchar. I övrigt samma krav som ovan.
-
-1. customers          - Show all customers
-
-    Visa en lista av kunder, begränsa utskriften till 10 rader. Visa (minst) kundens namn, city/country och namnet på företagets salesrep.
-
-1. customers <search> - Show all customers or filter by <search>
-
-    Gör en sökning i kundtabellen och visa enbart de rader som matchar. I övrigt samma krav som ovan.
-
-
-
-## Inlämning
-
-När du är helt klar med detta kursmomentet så lämnar du in genom att göra en pull request (PR) mot din branch `bth/submit/kmom03`. [Läs instruktionen om hur du gör en PR](/studieguide/gor-en-pr/).
 
 
 
 ## Avslutningsvis
 
-Glöm inte kontrollera att lintern passerar.
+Prova kommandona i terminalprogrammet en sista gång, till exempel `customer list Sweden` och `customer list Havel`. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
+
+```bash
+dotnet test tests --filter Kmom=03
+bash scripts/check-submission.sh kmom03
+git add app/Commands/Classic er/classicmodels.png
+git commit -m "Uppgiften CSharp mot Classic Models"
+git push
+```
+
+Kontrollen påminner om redovisningstexten och taggen tills de är klara. Taggen och pull requesten gör du först när hela kursmomentet är klart, med redovisningstexten, se [Inlämning på kmom03-sidan](/kmom03/#inlämning).

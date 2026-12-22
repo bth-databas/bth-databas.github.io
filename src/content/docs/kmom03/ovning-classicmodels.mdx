@@ -403,6 +403,8 @@ SELECT CONCAT('a', NULL, 'b'), CONCAT_WS(' ', 'a', NULL, 'b');
 
 Tänk på det när du söker i en LEFT JOIN, där kolumnerna från den högra tabellen kan vara NULL. Med `CONCAT()` skulle sökningen tappa kunderna utan säljare igen, även om du sökte efter deras eget namn.
 
+När du visar säljarens namn är det tvärtom bra att `CONCAT()` ger NULL. En kund utan säljare får då NULL i kolumnen `salesRep`, medan `CONCAT_WS(' ', e.firstName, e.lastName)` skulle ge en tom sträng.
+
 **Prova själv:** sök bland kunderna efter en text i kundnumret, namnet, staden eller landet. Vilka kunder får du när du söker på `Sweden`?
 
 <details>
