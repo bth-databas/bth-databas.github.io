@@ -9,6 +9,17 @@ Detta dokument beskriver hur bedömning och betygsättning sker vid en inlämnin
 
 
 
+## När sker bedömning
+
+Du taggar och lämnar in varje kursmoment, men läraren bedömer bara när du gör en PR.
+
+* Kmom01, kmom02, kmom04, kmom05, kmom07 och kmom08 bedöms inte för sig.
+* **Kmom03** bedömer kraven i kmom01-03 och ger G eller Ux.
+* **Kmom06** bedömer kraven i kmom04-06 och ger G eller Ux.
+* **Kmom10** bedöms tillsammans med att kmom03 och kmom06 är godkända och att kmom07-08 är gjorda. Du får A-E, Fx för komplettering eller F. Betyget blir också ditt slutbetyg på kursen.
+
+
+
 ## Om deadline
 
 Det finns ett eget dokument som berättar [hur deadlines fungerar](/studieguide/deadline/) i denna kursen.
@@ -43,7 +54,7 @@ När läraren bedömer att din uppgift uppfyller kraven så sätts betyget G (km
 
 Om läraren bedömer att något mindre saknas i din inlämning så kan läraren bestämma att ge dig möjlighet att komplettera din inlämning till betyget G (kmom03, kmom06) eller betyget E (kmom10). 
 
-I de fallen sätter läraren betyget G (kmom03, kmom06) eller Fx (kmom10).
+I de fallen sätter läraren betyget Ux (kmom03, kmom06) eller Fx (kmom10).
 
 För att betyget Ux/Fx skall användas så gäller att det är mindre saker som skall kompletteras och att komplettering sker inom en viss tidsrymd.
 
