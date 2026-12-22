@@ -87,11 +87,17 @@ public class ProductCommands
 }
 ```
 
-Klassen är en grupp av kommandon. `[Group("product", "classicmodels")]` säger att gruppen heter `product` och hör till databasen classicmodels. Varje metod med `[Command(...)]` blir ett kommando, och metodens namn med små bokstäver blir kommandots namn: `List` blir `list`. Texten i `[Command]` är den som `help` visar.
+Rad för rad:
 
-Metodens parametrar blir kommandots argument. Parametern `search` har ett förvalt värde och är därför frivillig, det är därför `help` visar den som `[search]`.
+* `namespace Databas.Commands.Classic;` samlar kommandona för classicmodels. Det motsvarar katalogen filen ligger i.
+* Klassen är en grupp av kommandon. `[Group("product", "classicmodels")]` säger att gruppen heter `product` och hör till databasen classicmodels. Kommandona i gruppen finns bara när classicmodels är vald.
+* Varje metod med `[Command(...)]` blir ett kommando, och metodens namn med små bokstäver blir kommandots namn: `List` blir `list`. Texten i `[Command]` är den som `help` visar.
+* Metodens parametrar blir kommandots argument. Parametern `search` har ett förvalt värde och är därför frivillig, det är därför `help` visar den som `[search]`. Ett argument som `int orderId` blir obligatoriskt och görs om till ett heltal innan metoden anropas.
+* Metoden lämnar tillbaka ett `Result`, en eller flera tabeller och ett meddelande. Terminalprogrammet skriver ut tabellerna och webbsidan visar dem.
+* `=>` är ett kortare sätt att skriva en metod som bara lämnar tillbaka ett värde. `public Result List() => X;` betyder samma sak som `public Result List() { return X; }`. Behöver du fler rader i metoden skriver du den med klamrar och `return`.
+* Raden `throw new Todo("kmom03")` står kvar tills du skrivit kommandot. Det är den som ger meddelandet "Inte gjort än".
 
-Raden `throw new Todo("kmom03")` står kvar tills du skrivit kommandot. Det är den som ger meddelandet "Inte gjort än".
+Du behöver inte registrera kommandot någonstans. Programmet letar själv upp alla klasser med `[Group]` och metoder med `[Command]` när det startar. Den som vill veta hur det går till, och hur ett kommando tar sig från terminalen till databasen och tillbaka, kan läsa `app/ARCHITECTURE.md` i kursrepot.
 
 
 
@@ -184,7 +190,7 @@ public Result List(string search = "") => Db.Query("""
     """, $"%{search}%");
 ```
 
-Nu skickas SQL-satsen och värdet var för sig till databasen, och värdet kan aldrig bli SQL-kod. Det kallas prepared statements. Procenttecknen hör till värdet, inte till SQL-satsen. Har frågan flera `?` skickar du lika många värden, i samma ordning.
+Nu skickas SQL-satsen och värdet var för sig till databasen, och värdet kan aldrig bli SQL-kod. Det kallas prepared statements. Procenttecknen hör till värdet, inte till SQL-satsen: `$"%{search}%"` är en sträng där `{search}` byts ut mot sökordet, så `Harley` blir `%Harley%`. Här är det bara värdet som byggs ihop, inte SQL-satsen, och därför är det ofarligt. Har frågan flera `?` skickar du lika många värden, i samma ordning.
 
 ```text
 classicmodels> product list "Harley's"
