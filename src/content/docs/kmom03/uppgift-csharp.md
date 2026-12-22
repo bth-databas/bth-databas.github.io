@@ -46,7 +46,7 @@ Kommandot `customer list [search]` finns i `app/Commands/Classic/CustomerCommand
 1. Utan sökord visas alla 122 kunder, sorterade på `customerNumber`. Även kunderna som inte har någon säljare ska med.
 1. Kolumnerna är `customerNumber`, `customerName`, `city`, `country` och `salesRep`.
 1. `salesRep` är säljarens för- och efternamn, till exempel `Gerard Hernandez`. En kund utan säljare har NULL i `salesRep`.
-1. Med ett sökord visas de kunder där sökordet finns i kundnumret, namnet, staden, landet eller säljarens namn.
+1. Med ett sökord visas de kunder där sökordet finns i kundnumret, namnet, staden, landet eller säljarens namn (förnamn och efternamn).
 
 En kund utan säljare:
 
