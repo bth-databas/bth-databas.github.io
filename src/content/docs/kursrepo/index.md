@@ -26,4 +26,6 @@ I denna guiden får du hjälp med:
 
 1. Autentisering mot GitHub med ssh-nycklar.
 
+1. Jobba med Git: de kommandon du använder varje dag och hur du taggar en inlämning.
+
 I kursen kommer vi att referera till ditt git repo som ditt "kursrepo".

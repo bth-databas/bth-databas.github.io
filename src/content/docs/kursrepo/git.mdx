@@ -1,0 +1,316 @@
+---
+title: "Jobba med Git"
+description: De kommandon i Git du använder varje dag, hur du ser vad som ändrats, taggar en version och löser en konflikt.
+author: mos
+revision:
+    "2026-12-22": "(A, mos) Översatt från den generella artikeln git.md."
+sidebar:
+    order: 0040
+---
+
+{/* article: git.md (~/g/doc/article), translated to Swedish. Course part: the kursrepo in the opening, the links to
+labbmiljo and sshkey, core.editor set here (labbmiljo/git does not), the tags per kmom and the PR in "Tagga en version". */}
+
+Git håller reda på ett projekts historik: varje version av varje fil, vem som ändrade den, när och varför. Du jobbar i
+en kopia av repot på din egen dator och skickar dina ändringar till en gemensam kopia på GitHub. I kursen är det ditt
+kursrepo. Artikeln går igenom de kommandon du använder varje dag (`status`, `add`, `commit`, `push`, `pull`), hur du
+ser vad som ändrats och historiken, hur du markerar en version med en tagg och vad du gör när Git stannar och frågar
+dig något.
+
+Hur du installerar Git och berättar vem du är står i [Labbmiljö: Git](/labbmiljo/git/), och hur GitHub får din
+SSH-nyckel står i [SSH-nyckel](/kursrepo/sshkey/). Exemplen här använder ett litet repo, `films`, med en `README.md`,
+en `.editorconfig` och en lista med filmer; använd ditt kursrepo. Utskrifterna kommer från Git 2.43.
+
+## Linus Torvalds och "the stupid content tracker"
+
+Git skrevs av **Linus Torvalds**, som skapade Linux. Linuxkärnan hade sedan 2002 använt ett kommersiellt verktyg,
+BitKeeper, gratis. 2005 drogs den fria licensen in, och Torvalds började på ett eget verktyg den 3 april. Fyra dagar
+senare höll Git sin egen historik, och i juni hanterade det en release av kärnan. I juli 2005 lämnade han över det
+till **Junio Hamano**, som har underhållit Git sedan dess.
+
+"Git" är brittisk slang för en otrevlig person. Torvalds sa att han döper alla sina projekt efter sig själv, och
+manualen kallar fortfarande Git "the stupid content tracker". GitHub (2008) och GitLab (2011) är webbtjänster byggda
+runt det; Git i sig är ett program på din dator och fungerar utan dem.
+
+## Orden
+
+| Ord | Vad det är |
+|---|---|
+| Repo (repository) | Projektet med hela sin historik, i den dolda katalogen `.git` |
+| Arbetskatalog (working tree) | Filerna som du ser och redigerar dem |
+| Staging area | Det som kommer med i nästa commit, valt med `git add` |
+| Commit | En sparad version av projektet, med ett meddelande, en författare och ett id som `9806826` |
+| Remote | En annan kopia av repot, oftast på GitHub, som heter `origin` |
+| Branch (gren) | En rad av commits; den första heter `main` |
+| Tagg | Ett fast namn på en commit, som `v1.0.0` |
+
+## Var är du? git status
+
+`git status` är det kommando du kör oftast. Det säger vad som ändrats sedan senaste commit och vad Git föreslår att du
+gör härnäst. Kör det före och efter varje annat kommando tills du kan dem utantill.
+
+```bash
+git status
+```
+
+```text
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	.editorconfig
+
+nothing added to commit but untracked files present (use "git add" to track)
+```
+
+*Untracked* betyder att filen finns i katalogen men inte i repot än.
+
+## Välj vad som kommer med: git add
+
+```bash
+git add .editorconfig
+git status
+```
+
+```text
+On branch main
+Your branch is up to date with 'origin/main'.
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+	new file:   .editorconfig
+```
+
+Filen är nu stagad: den kommer med i nästa commit. `git add .` stagar alla ändringar i aktuell katalog och under.
+Det går fort, men titta på `git status` först, så att inget kommer med av misstag: ett lösenord i `.env`, en stor
+byggkatalog. Avsnittet om `.gitignore` nedan håller sådana filer utanför för gott.
+
+## Spara en version: git commit
+
+```bash
+git commit -m "Add .editorconfig with the settings for the editor"
+```
+
+```text
+[main 9806826] Add .editorconfig with the settings for the editor
+ 1 file changed, 5 insertions(+)
+ create mode 100644 .editorconfig
+```
+
+Meddelandet berättar för historiken vad ändringen gör. Några regler som de flesta projekt följer:
+
+- Börja med stor bokstav och skriv det som en order: "Add", "Fix", "Remove", inte "Added" eller "fixes".
+- Ingen punkt på slutet, och håll det kort: runt 50 tecken.
+- En ändring per commit. Blir meddelandet svårt att skriva så innehåller nog commiten för mycket.
+
+Utan `-m` öppnar Git en editor för meddelandet. Är det Vim och du inte kan det: skriv meddelandet, tryck `Esc`, skriv
+`:wq` och Enter. Vill du ha en enklare editor så sätter du den med `git config --global core.editor nano`.
+
+`git commit -a` stagar alla filer som Git redan känner till innan den gör commit, så du kan hoppa över `git add` för
+ändrade filer. Nya filer behöver fortfarande `git add`.
+
+## Skicka iväg: git push
+
+Commiten finns bara på din dator; `git status` säger nu *Your branch is ahead of 'origin/main' by 1 commit*.
+`git push` skickar dina commits till remote.
+
+```bash
+git push
+```
+
+```text
+...
+   5dc0bf3..9806826  main -> main
+```
+
+Gör det till en vana att pusha innan du lämnar datorn. Det som är pushat är säkert om datorn försvinner, och du kan
+fortsätta från en annan.
+
+## Hämta det som är nytt: git pull
+
+När remote har commits som du inte har (du pushade från en annan dator, eller redigerade en fil på webben) så hämtar
+du dem med `git pull`. När det inte finns något nytt säger det `Already up to date.`
+
+```bash
+git pull
+```
+
+När båda sidor har nya commits måste Git slå ihop dem, och frågar hur första gången:
+
+```text
+hint: You have divergent branches and need to specify how to reconcile them.
+...
+fatal: Need to specify how to reconcile divergent branches.
+```
+
+Säg till Git en gång att slå ihop dem med en merge, och gör pull igen:
+
+```bash
+git config --global pull.rebase false
+git pull
+```
+
+```text
+Merge made by the 'ort' strategy.
+ films.txt | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 films.txt
+```
+
+Mergen är en egen commit. I en terminal öppnar Git editorn för dess meddelande; det föreslagna meddelandet duger, så
+spara och stäng bara.
+
+## Vad har du ändrat? git diff
+
+`git diff` visar ändringarna som inte är stagade än, rad för rad: `-` för en borttagen rad, `+` för en ny.
+
+```bash
+git diff
+```
+
+```text
+diff --git a/README.md b/README.md
+index bc5d043..9582919 100644
+--- a/README.md
++++ b/README.md
+@@ -1 +1,2 @@
+ # Films
++A list of films, one per line.
+```
+
+`git diff --staged` visar det som är stagat, alltså det som nästa commit kommer att innehålla.
+
+## Filer som stannar utanför: .gitignore
+
+Vissa filer skall aldrig ligga i repot: lösenord och nycklar (`.env`), det som ett verktyg bygger eller laddar ner
+(`node_modules/`, `bin/`, `obj/`), editorns egna filer. Lista dem i en fil `.gitignore` i roten av repot, ett namn
+eller mönster per rad, och gör commit på den.
+
+```text
+.env
+node_modules/
+```
+
+`git status` visar inte längre filerna i listan, och `git add .` hoppar över dem. En fil som var commitad innan den
+listades stannar i repot; ta bort den från repot, men inte från disken, med `git rm --cached <fil>`. Ett lösenord som
+har pushats är inte längre hemligt: byt det.
+
+## Historiken: git log
+
+`git log` listar alla commits, nyaste först, var och en med sitt fullständiga id, författare, datum och meddelande.
+Tryck `q` för att lämna listan. En rad per commit, med grenar och taggar, är lättare att läsa:
+
+```bash
+git log --oneline --graph --decorate
+```
+
+```text
+* 94ef314 (HEAD -> main, origin/main) Describe the repo, ignore .env
+* 9806826 Add .editorconfig with the settings for the editor
+* 5dc0bf3 Add README
+```
+
+`HEAD` är där du är, `origin/main` är där remote var vid din senaste push eller pull. Spara det långa kommandot som
+ett alias, då räcker `git lg`:
+
+```bash
+git config --global alias.lg "log --oneline --graph --decorate"
+git lg
+```
+
+## Tagga en version: git tag
+
+En tagg är ett namn på en commit som inte flyttar sig, till exempel den version du lämnar in eller släpper. Många
+projekt namnger versioner enligt [semantisk versionering](https://semver.org/): `v1.0.0`, sedan `v1.0.1` för en
+rättning och `v1.1.0` för något nytt.
+
+I kursen lämnar du in varje kursmoment med en tagg, `v1.0.0` för kmom01 och så vidare upp till `v10.0.0` för kmom10.
+Tabellen över versionerna står i [Resultat och redovisning](/studieguide/resultat-och-redovisning/).
+
+```bash
+git tag -a v1.0.0 -m "Ready with kmom01"
+```
+
+`git tag` listar taggarna. `-a` gör en annoterad tagg, med ett meddelande, en författare och ett datum;
+`git show v1.0.0` visar dem. `git push` skickar inte taggar, pusha dem för sig:
+
+```bash
+git push --tags
+```
+
+```text
+...
+ * [new tag]         v1.0.0 -> v1.0.0
+```
+
+En tagg som finns kan inte skapas igen (`fatal: tag 'v1.0.0' already exists`). När du behöver ändra något efter en
+tagg så gör du commit på ändringen och en ny tagg med högre version, `v1.0.1`.
+
+I kmom03, kmom06 och kmom10 gör du dessutom en pull request på GitHub, det står också i Resultat och redovisning.
+
+## Ångra innan du pushar
+
+| Du vill | Kommando |
+|---|---|
+| Kasta dina ändringar i en fil sedan senaste commit | `git restore README.md` |
+| Ta ut en fil ur staging area, och behålla ändringarna | `git restore --staged notes.txt` |
+| Lägga till en glömd fil i senaste commit, eller rätta dess meddelande | `git add <fil>`, sedan `git commit --amend --no-edit` (eller `-m "New message"`) |
+
+`git restore` på en fil går inte att ångra: ändringarna är borta. `--amend` byter ut senaste commit mot en ny, så
+använd det bara på en commit som du inte har pushat; en pushad commit rättas med en ny commit.
+
+## När git pull stannar på en konflikt
+
+När du och remote har ändrat samma rad kan Git inte välja, och stannar mitt i mergen.
+
+```text
+Auto-merging films.txt
+CONFLICT (content): Merge conflict in films.txt
+Automatic merge failed; fix conflicts and then commit the result.
+```
+
+Filen innehåller nu båda versionerna mellan markeringar: din ovanför `=======`, den från remote nedanför.
+
+```text
+Spirited Away
+<<<<<<< HEAD
+The Matrix, 1999
+=======
+The Matrix (1999)
+>>>>>>> 17d5ad6daccd8c83ef988f2123eaf35d81eeaeac
+```
+
+Redigera filen till det den skall vara och ta bort de tre raderna med markeringar. Stagea den sedan, gör commit och
+pusha:
+
+```bash
+git add films.txt
+git commit --no-edit
+git push
+```
+
+`git status` listar filerna som är kvar under *Unmerged paths*. Vill du ge upp och gå tillbaka till hur det var före
+pull så kör du `git merge --abort`.
+
+## Felsökning
+
+| Meddelande | Vad det betyder och vad du gör |
+|---|---|
+| `Author identity unknown` | Git vet inte vem du är. Sätt `user.name` och `user.email` med `git config --global`, som meddelandet säger |
+| `! [rejected] main -> main (fetch first)` | Remote har commits som du inte har. `git pull`, sedan `git push` |
+| `Need to specify how to reconcile divergent branches` | Båda sidor har nya commits. `git config --global pull.rebase false`, sedan `git pull` |
+| `fatal: tag 'v1.0.0' already exists` | Ta nästa version, `v1.0.1` |
+| `Permission denied (publickey)` | GitHub känner inte din SSH-nyckel. Se [SSH-nyckel](/kursrepo/sshkey/), och testa med `ssh -T git@github.com` |
+| `fatal: not a git repository` | Du står i en katalog utanför repot. `cd` in i det; `pwd` visar var du är |
+| En editor du inte kommer ur | Vim: `Esc`, sedan `:wq` och Enter. Välj en annan med `core.editor` |
+
+## Läs mer
+
+- Gits egen dokumentation och den fria boken *Pro Git*: https://git-scm.com/doc
+- *Pro Git*, Gits korta historia: https://git-scm.com/book/en/v2/Getting-Started-A-Short-History-of-Git
+- Manualen för varje kommando, också som `git help <kommando>`: https://git-scm.com/docs
+- GitHubs dokumentation om Git: https://docs.github.com/en/get-started/using-git
+- Hur du skriver ett commit-meddelande, Chris Beams: https://cbea.ms/git-commit/
+- Semantisk versionering: https://semver.org/
+- En samling `.gitignore`-filer per språk: https://github.com/github/gitignore
