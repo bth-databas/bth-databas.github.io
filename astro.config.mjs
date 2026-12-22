@@ -158,7 +158,6 @@ export default defineConfig({
 								'kmom04/uppgift-er-konceptuell',
 								'kmom04/forelasning-transaktioner',
 								'kmom04/ovning-transaktioner',
-								'kmom04/ovning-csharp-transaction',
 								'kmom04/uppgift-csharp',
 							],
 						},

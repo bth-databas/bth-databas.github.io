@@ -1,112 +1,142 @@
 ---
 title: "Uppgift: CSharp bank med transaktioner"
-description: "Uppgift att skapa ett bank-liknande program i CSharp som använder sig av transaktioner."
+description: "Uppgift att bygga en bank i kursens terminalprogram, där pengar flyttas mellan konton i en transaktion."
 revision:
+    "2026-12-22": "(B) Omskriven för kursens terminalprogram i app/ med tester. Databasen i sql/bank/, transaktionen med Db.Transaction. Borttaget: egen meny, kommandot move utan argument, bank.puml och tipsen i forumet."
     "2026-02-08": "(A) Första utgåvan."
 sidebar:
     order: 0040
 ---
 
-Denna uppgift görs som en del av kmom04.
+I uppgiften bygger du en bank med kunder och konton i databasen `bank`, och skriver kommandona `customer list` och `account list/move/swish/secret` i kursens terminalprogram. Pengar som flyttas mellan konton flyttas i en transaktion.
+
+Banken fortsätter i kmom05 och kmom06, där du flyttar transaktionen in i databasen och bygger vidare med saker som kunderna köper och säljer.
 
 
 
 ## Förutsättning
 
-Du behöver ha jobbat igenom övningen "Transaktioner i databas" och du behöver veta hur man använder transaktioner i ett CSharp program.
+Du har gjort övningen [Transaktioner i databas](/kmom04/ovning-transaktioner/) och uppgiften i kmom03, så att du vet hur ett kommando skrivs i `app/`.
 
 
 
-## Tips
+## Krav: databasen bank
 
-I forumet finns det förslag till hur det kan se ut när uppgiften löses, att kika på de kan ge viss förståelse till hur uppgiften är tänkt att fungera.
+Tabellerna skriver du i `sql/bank/ddl.sql` och innehållet i `sql/bank/insert.sql`. Filerna finns i kursrepot, med en kommentar överst. Databasen skapar du med `db reset bank` i terminalprogrammet, och testerna skapar en egen kopia, `bank_test`, från samma filer.
 
-1. [Flytta pengar mellan konton och det hemliga kontot](https://github.com/bth-databas/forum/discussions/6)
-1. [Swisha till ett konto, exempel på flödet](https://github.com/bth-databas/forum/discussions/7)
-
-
-
-## Krav - CSharp
-
-Utför följande krav.
-
-1. Skapa ett CSharp projekt i katalogen `kmom/04/Bank`.
-
-1. Dela upp koden i klasser.
-
-1. Bygg en liknande meny-hantering som du jobbade med i förra uppgiften.
-
-1. Du bör organisera din kod så att den är DRY (Do not repeat yourself).
-
-1. Koden skall passera `roslynator analyze` enligt Roslyn.
+1. Tabellen `customer` har kunderna, med (minst) ett id, namn, e-post och ort.
+1. Tabellen `account` har bankkontona. Ett konto har ett id på fyra tecken, till exempel `1111`, och ett saldo med två decimaler. Ett konto tillhör en kund och en kund kan ha flera konton.
+1. Tabellerna har PRIMARY KEY och FOREIGN KEY.
+1. Kunderna Adam, Eva och Doe finns. Adam har kontot `1111` med 10 bitcoin. Eva har kontot `2222` med 7 bitcoin och kontot `3333` med 0 bitcoin.
+1. Doe äger det hemliga kontot `0000`, med 0 bitcoin. Varje gång pengar flyttas eller swishas går 0.01 bitcoin till det hemliga kontot. Flyttar Adam 1.5 bitcoin till Eva får Eva bara 1.49.
+1. Det är okej om saldot på ett konto blir mindre än 0.
 
 
 
-## Krav - Databas
+## Krav: customer list
 
-Utför följande krav.
+Kommandot `customer list [search]` finns i `app/Commands/Bank/CustomerCommands.cs`.
 
-1. Skapa katalogen `kmom/04/Bank/sql`.
+1. Kolumnerna är `customer_id`, `name`, `email` och `city`.
+1. Med ett sökord visas de kunder där sökordet finns i någon av kolumnerna.
 
-1. Skapa filen `setup.sql` där du skapar en databas som du döper till "bank" på samma sätt som du skapade en databas i övningen för transaktioner. Glöm inte att lägga till collations.
-
-1. I filen `setup.sql` lägger du till SQL DDL för att skapa de tabeller som behövs.
-
-1. I filen `setup.sql` fyller du tabellerna med innehåll.
-
-1. Försäkra dig om att SQL-koden i `setup.sql` kan köras minst två gånger efter varandra och producera exakt likadant schema i databasen och samma innehåll.
-
-1. Din databas skall ha en tabell som heter `account` som representerar bankkonton. Varje konto har (minst) ett id och en balans.
-
-1. Din databas skall ha en tabell som heter `customer` där kunden har (minst) ett namn, epost och bor på en ort.
-
-1. Ett konto tillhör en kund. En kund kan ha flera konton.
-
-1. Skissa på ett ER-diagram i puml som visar hur dina tabeller är kopplade. Spara i filen `bank.puml`.
-
-1. Din databas skall (minst) innehålla kunderna Adam och Eva. Adam skall ha ett konto 1111 med 10 bitcoin. Eva skall ha ett konto 2222 med 7 bitcoin och ett konto 3333 som innehåller 0 bitcoin.
-
-1. Det skall finnas ett "hemligt konto" 0000 som ägs av den hemliga kunden som heter Doe. Detta hemliga kontot fylls på med 0.01 bitcoin varje gång som pengar flyttas mellan konton. Till exempel, om Adam flyttar 1.5 bitcoin till Eva så får Eva bara 1.49 bitcoin och 0.01 bitcoin hamnar på det hemliga kontot. Detta gäller även när pengar swishas.
-
-1. Använd PRIMARY KEY och FOREIGN KEY i dina tabeller.
-
-1. Det är okej om det blir mindre än 0 i balans på ett konto.
-
-
-
-## Krav - En menydriven applikation
-
-Skapa en menydriven applikation C# som ser ut så här för användaren.
-
-När programmet startas så skrivs meny ut. Du kan formatera utskriften av menyn efter dina egna tankar.
-
-
-```bash
-$ dotnet run
-m, menu, help, h          - Print out the menu.
-customer <search>         - Show all customers or filter by <search>
-account <search>          - Show all accounts with the customers name, filter by <search>
-move                      - Move 1.5 bitcoin from Adam to Eva
-move <amount> <from> <to> - Move a flexible amount of bitcoin from one account to another account
-swish <amount> <to>       - Add <amount> to the account <to> 
-secret                    - Show the balance of the secret account with the name of the owner
-quit, q                   - Quit the application
-
-> 
+```text
+bank> customer list Eva
+╭─────────────┬──────┬─────────────────┬─────────╮
+│ customer_id │ name │ email           │ city    │
+├─────────────┼──────┼─────────────────┼─────────┤
+│ 2           │ Eva  │ eva@example.com │ Ronneby │
+╰─────────────┴──────┴─────────────────┴─────────╯
+                     1 rader
 ```
 
-Programmet börjar med att menyn skrivs ut och därefter väntar på användarens inmatning. Det som visas som "> " är prompten och därefter kan användaren skriva in det kommando som avses.
 
-Om användaren skriver menu eller m visas menytexten. Om användaren skriver quit eller q avslutas applikationen.
 
-När man söker/filtrerar så skall det stödjas att man söker på delsträngar i samtliga kolumner (som är relevanta).
+## Krav: account list och account secret
 
-Bygg stöd för samtliga menyval ovan.
+Kommandona finns i `app/Commands/Bank/AccountCommands.cs`.
+
+1. `account list [search]` visar kontona med kolumnerna `account_id`, `customer_id`, `name` och `balance`, där `name` är kundens namn.
+1. Med ett sökord visas de konton där sökordet finns i kontonumret, kundens namn eller saldot. `account list Eva` visar Evas två konton.
+1. `account secret` visar bara det hemliga kontot, med samma kolumner.
+
+```text
+bank> account list
+╭────────────┬─────────────┬──────┬─────────╮
+│ account_id │ customer_id │ name │ balance │
+├────────────┼─────────────┼──────┼─────────┤
+│ 0000       │ 3           │ Doe  │ 0.00    │
+│ 1111       │ 1           │ Adam │ 10.00   │
+│ 2222       │ 2           │ Eva  │ 7.00    │
+│ 3333       │ 2           │ Eva  │ 0.00    │
+╰────────────┴─────────────┴──────┴─────────╯
+                   4 rader
+```
+
+
+
+## Krav: account move och account swish
+
+1. `account move <amount> <from> <to>` flyttar `amount` från kontot `from` till kontot `to`. Mottagaren får `amount` minus 0.01, och 0.01 går till det hemliga kontot.
+1. `account swish <amount> <to>` sätter in `amount` på kontot `to`, på samma sätt: mottagaren får `amount` minus 0.01 och 0.01 går till det hemliga kontot.
+1. Ändringarna av saldona görs i en transaktion, så att alla eller ingen av dem sparas.
+1. Finns inte något av kontona ger kommandot ett fel och inget saldo ändras.
+1. Är beloppet inte större än avgiften 0.01 ger kommandot ett fel och inget saldo ändras.
+1. Efter flytten visas de konton som berördes, med samma kolumner som i `account list`.
+
+```text
+bank> account move 1.5 1111 2222
+╭────────────┬─────────────┬──────┬─────────╮
+│ account_id │ customer_id │ name │ balance │
+├────────────┼─────────────┼──────┼─────────┤
+│ 0000       │ 3           │ Doe  │ 0.01    │
+│ 1111       │ 1           │ Adam │ 8.50    │
+│ 2222       │ 2           │ Eva  │ 8.49    │
+╰────────────┴─────────────┴──────┴─────────╯
+                   3 rader
+```
+
+
+
+## En transaktion i C#
+
+I kmom03 använde du `Db.Query`, som öppnar en koppling, kör en SQL-sats och stänger kopplingen. En transaktion behöver flera SQL-satser i samma koppling, och det ger `Db.Transaction`. Den kör satserna du skriver i en transaktion och gör `COMMIT` när alla är klara. Kastas ett undantag på vägen, från databasen eller från din egen kod, görs `ROLLBACK` i stället.
+
+```csharp
+public Result Move(decimal amount, string from, string to) => Db.Transaction(tx =>
+{
+    tx.Exec("UPDATE account SET balance = balance - ? WHERE account_id = ?", amount, from);
+    // fler satser i samma transaktion
+    tx.Query("SELECT ... WHERE account_id IN (?, ?, ?)", from, to, "0000");
+});
+```
+
+`tx.Exec` kör en `UPDATE`, `INSERT` eller `DELETE` och returnerar antalet rader som ändrades. `tx.Query` kör en `SELECT`, och dess tabell blir det som kommandot visar. Ett fel som du själv vill ge kastar du med `throw new TuiException("meddelande")`; terminalprogrammet visar meddelandet och transaktionen rullas tillbaka.
+
+I kmom05 flyttar du transaktionen från C# till en lagrad procedur i databasen. Det är samma flytt, men skriven där datan finns.
+
+
+
+## Testerna
+
+Testerna för kmom04 skapar databasen `bank_test` från dina filer i `sql/bank/` och kör kommandona mot den. När ett test misslyckas säger meddelandet vilket krav som inte är uppfyllt. Kör testerna från repots rot.
+
+```bash
+dotnet test tests --filter Kmom=04
+```
 
 
 
 ## Avslutningsvis
 
-Glöm inte kontrollera att lintern passerar.
+Prova kommandona i terminalprogrammet, till exempel `account move 1.5 1111 2222` och `account move 1 1111 9999`, och kontrollera med `account list` att saldona stämmer. Kör `db reset` för att börja om med de ursprungliga saldona. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
 
-Fundera på om din kod är DRY eller om det finns delar som du kan förbättra.
+```bash
+dotnet test tests --filter Kmom=04
+bash scripts/check-submission.sh kmom04
+git add app/Commands/Bank sql/bank
+git commit -m "Uppgiften CSharp bank med transaktioner"
+git push
+```
+
+Taggen gör du när hela kursmomentet är klart, med redovisningstexten, se [Inlämning på kmom04-sidan](/kmom04/#inlämning).

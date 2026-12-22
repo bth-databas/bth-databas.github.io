@@ -3,285 +3,200 @@ title: "Övning: Transaktioner i databas"
 description: "Övning för att använda transaktioner i en databas."
 author: mos
 revision:
+    "2026-12-22": "(B, mos) Nytt exempel med biljettbokning i sql/booking/ i stället för banken, som är uppgiften. Två klienter samtidigt visar isoleringen."
     "2026-02-06": "(A, mos) Första versionen utifrån en befintlig artikel https://dbwebb.se/kunskap/transaktioner-i-databas."
 sidebar:
     order: 0400
 ---
 
-import Figure from '@components/CustomFigure.astro';
-import YouTube from '@components/YouTube.astro';
+En transaktion i en databas omsluter flera SQL-satser och gör dem atomära: antingen utförs alla, eller ingen.
 
-{/*
-TODO
-* 
-* 
-*/}
-
-En transaktion i en databas omsluter flera händelser och gör dem atomära -- antingen utförs samtliga händelser, eller ingen.
-
-För att ta ett exempel där man vill flytta pengar från en ägare till en annan och informationen om detta finns i en databas. Först plockar man bort pengen från den ena och sedan lägger man till pengen till den andre. Flytten som består av två SQL-satser måste utföras i sin helhet, eller inte alls. Här kommer en transaktion till hjälp. Transaktionen kan garantera att båda SQL-satserna utförs i sin helhet, eller ingen alls.
-
-{/*
-import cs1 from '@assets/databas/csharp/cs1.png';
-
-<Figure 
-    src={cs1}
-    caption="Ett C# program som presenterar data från databasen classicmodels."
-/>
-*/}
+Exemplet är en bokning av biljetter. Antalet lediga platser minskar och bokningen sparas, två SQL-satser som måste utföras tillsammans. Blir bara den ena gjord stämmer inte databasen längre. Samma sak gäller banken i uppgiften, där pengar lämnar ett konto och kommer fram till ett annat.
 
 
 
 ## Förutsättningar
 
-Exemplet visar hur du jobbar med transaktioner i MariaDB. 
+Du har MariaDB och kursens terminalprogram igång, se kmom03. Du kan läsa om [transaktioner i manualen för MariaDB](https://mariadb.com/kb/en/transactions/).
 
-Du kan läsa om [transaktioner i manualen för MariaDB](https://mariadb.com/kb/en/transactions/).
-
-
-
-## Inspelad föreläsning
-
-Det finns en inspelad föreläsning "[Transaktioner i databaser - ACID](/kmom04/forelasning-transaktioner/)" som berör samma ämne som denna artikel hanterar. Du kan välja att titta på den för att komplettera den bilden du får från artikeln, eller som en introduktion till ämnet, innan du börjar jobba med artikeln.
+Det finns en inspelad föreläsning, [Transaktioner i databaser - ACID](/kmom04/forelasning-transaktioner/), som tar upp samma ämne. Titta gärna på den före eller efter övningen.
 
 
 
 ## ACID
 
-ACID är en samling properties för databastransaktioner. De beskriver hur en transaktion måste bete sig.
+ACID är en samling egenskaper som en transaktion i databasen ska ha.
 
-| Property        | Beskrivning |
+| Egenskap        | Beskrivning |
 |-----------------|-------------|
 | A - Atomicity   | En transaktion utförs som en enhet, eller inte alls, allt eller inget. Den är odelbar. |
-| C - Consistency | Transaktionen flyttar databasen från ett giltigt läge till ett annat och alla regler såsom *constraints*, *cascades* och triggers skall vara giltiga. |
-| I - Isolation   | Även om flera transaktioner exekveras samtidigt så skall resultatet från transaktionerna betraktas som om de exekverades sekventiellt. En transaktion kan inte se effekter av en delvis exekverad transaktion. |
-| D - Durability  | När en transaktion är *committad* så skall den vara beständig, även om strömmen går och databasmotorn krashar. |
+| C - Consistency | Transaktionen flyttar databasen från ett giltigt läge till ett annat och alla regler såsom *constraints*, *cascades* och triggers ska vara giltiga. |
+| I - Isolation   | Även om flera transaktioner körs samtidigt ska resultatet bli som om de kördes efter varandra. En transaktion kan inte se effekterna av en annan transaktion som inte är klar. |
+| D - Durability  | När en transaktion är *committad* ska den vara beständig, även om strömmen går och databasmotorn kraschar. |
 
-En transaktion skall alltså vara atomär (A), bevara konsistensen (C) i databasen, vara isolerad (I) från övriga transaktioner och vara beständig (D) när den är committad. Därav ACID.
-
-En transaktion innebär att en eller flera SQL-satser utförs i sin helhet, eller inte alls.
+En transaktion ska alltså vara atomär (A), bevara konsistensen (C) i databasen, vara isolerad (I) från övriga transaktioner och vara beständig (D) när den är committad. Därav ACID.
 
 
 
-## Spara ditt arbete i ditt kursrepo
+## Databasen booking
 
-I ditt kursrepo, skapa följande katalog där du kan spara ditt arbete med denna övning:
+Du sparar övningen i en egen katalog `sql/booking/` i kursrepot, med samma uppdelning i filer som banken i uppgiften: tabellerna i `ddl.sql` och innehållet i `insert.sql`.
 
-```bash title="Skapa katalog för övningen"
-# Gå till ditt kursrepo
-cd kmom/04
-
-# Skapa en katalog
-mkdir transaction
-cd transaction
-
-# Öppna katalogen i VS Code
-code .
-```
-
-Skapa filen `create.sql` och lägg in följande kommentar, överst i filen.
-
-```sql title="create.sql"
--- Example code on how to work with transactions.
--- Course: databas
--- Author: Your Name
--- Date: ÅÅÅÅ-MM-DD
-```
-
-Uppdatera med rätt datum och namn. 
-
-
-
-## En testdatabas
-
-I artikeln behöver du en databas och tabeller. Du behöver skriva SQL-kod för att skapa dessa. Börja med att skapa en databas, spara koden du skriver i `create.sql` och försäkra dig alltid om att du kan köra all kod i `create.sql` som ett SQL-script.
-
-Börja med att skapa en databas som du döper till "mydb".
-
-```sql title="Create the mydb database"
-DROP DATABASE IF EXISTS `mydb`;
-CREATE DATABASE `mydb`
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci
-;
-
-USE `mydb`;
-```
-
-Verifiera att du kan köra ditt skript en gång och därefter en gång till. Sedan vet du att skriptet fungerar.
-
-
-
-## En tabell
-
-Låt oss bygga en bitcoin bank där Adam och Eva skall flytta en mängd bitcoins mellan varandra.
-
-Vi behöver först skapa en tabell där de lagrar sina bitcoins.
-
-Först skapar vi en tabell med innehåll.
-
-Skapa tabellen i din fil `create.sql` och verifiera att det fungerar.
-
-```sql title="En tabell för konton."
+```sql title="sql/booking/ddl.sql"
 --
--- Table account
+-- Bokning av biljetter: tabeller.
 --
-DROP TABLE IF EXISTS `account`;
-CREATE TABLE `account`
+CREATE TABLE event
 (
-    `id` CHAR(4) PRIMARY KEY,
-    `name` VARCHAR(8),
-    `balance` DECIMAL(4, 2)
+    event_id INT AUTO_INCREMENT,
+    name VARCHAR(40) NOT NULL,
+    seats INT NOT NULL,
+
+    PRIMARY KEY (event_id)
 );
 
-SHOW TABLES;
+CREATE TABLE booking
+(
+    booking_id INT AUTO_INCREMENT,
+    event_id INT NOT NULL,
+    name VARCHAR(40) NOT NULL,
+    tickets INT NOT NULL,
+
+    PRIMARY KEY (booking_id),
+    FOREIGN KEY (event_id) REFERENCES event (event_id)
+);
 ```
 
-Kör skriptet minst två gånger för att dubbelkolla att det fungerar att köra flera gånger efter varandra.
-
-
-
-## Data i tabellen
-
-Skapa nu en ny fil `insert.sql` där vi placerar kod som gör insert i tabellen så att det finns ett par konton som vi kan flytta mellan.
-
-```sql title="INSERT in i tabellen."
-DELETE FROM `account`;
-
-INSERT INTO `account`
-VALUES
-    ('1111', 'Adam', 10.0),
-    ('2222', 'Eva', 7.0)
+```sql title="sql/booking/insert.sql"
+--
+-- Bokning av biljetter: innehåll.
+--
+INSERT INTO event (event_id, name, seats) VALUES
+    (1, 'Konsert i parken', 100),
+    (2, 'Pubquiz', 12)
 ;
-
-SELECT * FROM `account`;
 ```
 
-Kontrollera att du kan köra filen `create.sql` följt av `insert.sql`.
+Skapa databasen med kommandot `db reset` i terminalprogrammet. Det skapar databasen `booking` och läser in filerna i `sql/booking/`.
 
-Ett sätt du kan testa är att starta terminalklienten mariadb och köra följande kommandon.
-
-```sql title="Att köra SQL-skript i terminalklienten."
-$ mariadb mydb
-MariaDB [mydb]> source create.sql
-MariaDB [mydb]> source insert.sql
+```text title="Skapa databasen booking."
+databas> db reset booking
+Databasen booking är skapad från ddl.sql, insert.sql i sql/booking.
 ```
 
-Det kommer en del utskrifter från kommandona. Om du är osäker om det fungerar så kan du göra SELECT-satser efter de kommandon du är osäker på. Du kan också lägga till `SHOW WARNINGS;` efter vissa satser, för att se om det blir några felutskrifter. 
+Resten av övningen gör du i terminalklienten. Spara SQL-satserna i filen `sql/booking/transaction.sql` medan du provar dem.
 
-Bra, då har vi en tabell att utgå ifrån. Adam har 10 bitcoins och Eva har 7.
-
-Det kan se ut så här.
-
-```sql title="En tabell med bitcoin."
-MariaDB [mydb]> SELECT * FROM account;
-+------+------+---------+
-| id   | name | balance |
-+------+------+---------+
-| 1111 | Adam |   10.00 |
-| 2222 | Eva  |    7.00 |
-+------+------+---------+
+```bash title="Öppna databasen booking i terminalklienten."
+mariadb booking
 ```
 
+Behöver du börja om från början kör du `db reset booking` igen.
 
 
-## Flytta pengar 
 
-Låt oss säga att Adam och Eva har slagit vad i Melodifestivalen och Adam förlorade och skall skicka 1.5 bitcoins till Eva.
+## Boka utan transaktion
 
-SQL-koden för den flytten ser ut så här. Spara koden i en ny fil `dml.sql`.
+Adam bokar två biljetter till konserten. Antalet platser ska minska med två och bokningen ska sparas.
 
-```sql title="Flytta 1.5 bitcoin från Adam till Eva."
---
--- Move the money
---
-SET @amount = 1.5;
-SET @from = '1111';
-SET @to   = '2222';
-
-UPDATE `account`
-SET
-    `balance` = `balance` - @amount
-WHERE
-    `id` = @from;
-
-UPDATE `account`
-SET
-    `balance` = `balance` + @amount
-WHERE
-    `id` = @to;
-
-SELECT * FROM `account`;
+```sql title="En bokning i två SQL-satser."
+UPDATE event SET seats = seats - 2 WHERE event_id = 1;
+INSERT INTO booking (event_id, name, tickets) VALUES (1, NULL, 2);
 ```
 
-Du kan köra hela skriptet med `source dml.sql`.
+Den andra satsen innehåller ett fel, namnet saknas, så den misslyckas.
 
-Vi använder variabler för att göra koden tydligare.
+```text
+ERROR 1048 (23000): Column 'name' cannot be null
+```
 
-I den första satsen tar vi bort pengen från Adams konto. i den andra satsen lägger vi till pengen till Evas konto.
+Titta på tabellerna efteråt.
 
-I mellanläget innehåller databasen färre pengar än det egentligen finns. Det är när pengarna lämnat Adams konto men ännu inte fyllts på hos Adams konto. I detta läget är databasen inte konsistent.
+```sql
+SELECT * FROM event;
+SELECT * FROM booking;
+```
 
-Det hjälper inte om vi byter ordning på satserna och skapar ett överskott istället. Databasen är lika mycket ur balans och ej konsistent i båda fallen.
+Konserten har nu 98 platser men det finns ingen bokning. Två platser har försvunnit. Databasen är inte konsistent längre, och det blir inte bättre av att byta ordning på satserna: då finns en bokning utan att platserna har minskat.
 
-Till vår hjälp kommer transaktionen.
+Kör `db reset booking` i terminalprogrammet så att du har 100 platser igen.
 
 
 
-## Flytta med transaktion
+## Boka med transaktion
 
-Vi lägger flytten av pengarna inom ramen för en transaktion, så att flytten av pengar blir atomär och databasen behåller sin konsistens oavsett vad som händer.
+En transaktion inleds med `START TRANSACTION`. Den avslutas med `COMMIT`, som sparar alla ändringar, eller med `ROLLBACK`, som ångrar alla ändringar sedan transaktionen startade.
 
-En transaktion inleds med `START TRANSACTION` och avslutas med `COMMIT`. Om man av någon anledning vill avbryta en transaktion så gör man `ROLLBACK` istället för `COMMIT`.
+Gör om samma bokning, med samma fel, inuti en transaktion.
 
-```sql title="Flytta pengar inuti en transaktion."
---
--- Move the money, within a transaction
---
+```sql title="Bokningen i en transaktion som misslyckas."
 START TRANSACTION;
+UPDATE event SET seats = seats - 2 WHERE event_id = 1;
+INSERT INTO booking (event_id, name, tickets) VALUES (1, NULL, 2);
+```
 
-SET @amount = 1.5;
-SET @from = '1111';
-SET @to   = '2222';
+Den andra satsen ger samma fel. Titta i tabellen `event`: inuti transaktionen har konserten 98 platser. Ångra nu hela transaktionen.
 
-UPDATE `account`
-SET
-    `balance` = `balance` - @amount
-WHERE
-    `id` = @from;
+```sql title="Ångra transaktionen."
+ROLLBACK;
+SELECT * FROM event;
+```
 
-UPDATE `account`
-SET
-    `balance` = `balance` + @amount
-WHERE
-    `id` = @to;
+Konserten har 100 platser igen. Lägg märke till att databasen inte gjorde `ROLLBACK` av sig själv när satsen misslyckades; det var du som bestämde det. I ett program är det programmet som ska göra `ROLLBACK` när något går fel, och det gör du i uppgiften.
 
+Gör nu en bokning som lyckas. Eva bokar fyra platser till pubquizen.
+
+```sql title="En bokning som lyckas."
+START TRANSACTION;
+UPDATE event SET seats = seats - 4 WHERE event_id = 2;
+INSERT INTO booking (event_id, name, tickets) VALUES (2, 'Eva', 4);
 COMMIT;
 
-SELECT * FROM `account`;
+SELECT * FROM event;
+SELECT * FROM booking;
 ```
 
-Det är alltså `START TRANSACTION` som påbörjar transaktionen och det är `COMMIT` som avslutar den. Alla skeenden som utförs inom transaktionen är nu atomära.
-
-Om du gör en `ROLLBACK` istället för en `COMMIT` så görs en undo på hela sekvensen som utfördes inom transaktionen. Det är så att COMMIT utför alla ändringar och ROLLBACK tar bort effekten av allt som utförts i transaktionen.
-
-En transaktion avslutas med en COMMIT, eller avbryts med en ROLLBACK.
+Pubquizen har 8 platser kvar och Evas bokning finns sparad.
 
 
 
-## Hindra att någon får 0 på kontot
+## Två klienter samtidigt
 
-Om vi fortsätter att flytta pengar i en riktning så kommer det att ta slut på ena kontot. Då skall vi inte kunna flytta mer pengar. 
+Isoleringen, I:et i ACID, ser du när två klienter jobbar mot databasen samtidigt. Öppna en terminal till och starta `mariadb booking` i den också. Kör satserna i tur och ordning, i den terminal som anges.
 
-Alltså, om vi vill hindra att det inte kan bli 0 på ett konto så behöver vi en kontroll för detta. En sådan kontroll behöver också vara inom ramen för transaktionen.
+```sql title="Terminal 1: påbörja en bokning."
+START TRANSACTION;
+UPDATE event SET seats = seats - 1 WHERE event_id = 2;
+SELECT seats FROM event WHERE event_id = 2;
+```
 
-Tyvärr har vi ännu inte riktigt möjligheten att utföra en sådan kontroll och få det att fungera i en transaktion. Vi hade velat ha någon form av IF-sats eller liknande, men i ett rent SQL-skript har vi inte den möjligheten.
+```sql title="Terminal 2: titta på samma rad."
+SELECT seats FROM event WHERE event_id = 2;
+```
 
-Vi får helt enkelt avvakta tills vi lärt oss mer konstruktioner för att programmera i databasen.
+Terminal 1 ser 7 platser, terminal 2 ser fortfarande 8. Ändringen syns inte utanför transaktionen förrän den är klar.
+
+```sql title="Terminal 1: avsluta bokningen."
+COMMIT;
+```
+
+```sql title="Terminal 2: titta igen."
+SELECT seats FROM event WHERE event_id = 2;
+```
+
+Nu ser terminal 2 också 7 platser. Prova gärna att göra en `UPDATE` på samma rad i terminal 2 medan en transaktion i terminal 1 pågår. Den väntar tills terminal 1 gör `COMMIT` eller `ROLLBACK`, eftersom raden är låst.
+
+
+
+## Hindra överbokning
+
+Pubquizen har 7 platser kvar. Bokar någon 10 platser blir det -3. Vi skulle vilja kontrollera att det finns platser kvar innan bokningen görs, och göra `ROLLBACK` om det inte gör det.
+
+I ett rent SQL-skript finns ingen IF-sats, så den kontrollen kan vi inte göra här. Den kommer i kmom05, med lagrade procedurer. Till dess kan kontrollen göras i programmet som anropar databasen.
 
 
 
 ## Avslutningsvis
 
-Detta var en introduktion till transaktioner och hur man kan omsluta flera frågor inuti en transaktion och får den att utföra samtliga, eller ingen, uppdatering i databasen.
+Du har sett hur en transaktion gör flera SQL-satser till en enhet med `START TRANSACTION`, `COMMIT` och `ROLLBACK`, och hur två klienter inte ser varandras ändringar förrän transaktionen är klar. I uppgiften gör du samma sak i banken, från C#.
 
+Committa filerna i `sql/booking/`.
