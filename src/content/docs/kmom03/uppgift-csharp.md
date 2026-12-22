@@ -20,7 +20,7 @@ Du har gjort övningarna [Databasen Classic Models](/kmom03/ovning-classicmodels
 
 ## Krav
 
-1. Kommandot `product list [search]` i `app/Commands/Classic/ProductCommands.cs` visar alla produkter, sorterade på produktkoden, med kolumnerna `productCode`, `productName`, `productLine` och `productVendor`. Med ett sökord visas bara de produkter där sökordet finns i någon av de fyra kolumnerna. Det här kommandot skrev du i övningen.
+1. Kommandot `product list [search]` i `app/Commands/Classic/ProductCommands.cs` visar alla produkter, sorterade på produktkoden, med kolumnerna `productCode`, `productName`, `productLine` och `productVendor`. Med ett sökord visas bara de produkter där sökordet finns i någon av de fyra kolumnerna. I övningen sökte du bara i `productName`, nu ska `product list Motorcycles` också hitta motorcyklarna.
 
 1. Kommandot `customer list [search]` i `app/Commands/Classic/CustomerCommands.cs` visar alla kunder, sorterade på kundnumret, med kolumnerna `customerNumber`, `customerName`, `city`, `country` och `salesRep`. Kolumnen `salesRep` är säljarens för- och efternamn, till exempel `Gerard Hernandez`.
 

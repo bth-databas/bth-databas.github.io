@@ -3,7 +3,7 @@ title: "Övning: CSharp med databasen Classic Models"
 description: "Övning där du skriver ditt första kommando i kursens terminalprogram i C# och ställer frågor mot databasen classicmodels."
 author: mos
 revision:
-    "2026-12-22": "(C, mos) Omskriven för kursens terminalprogram i app/, med tester och prepared statements."
+    "2026-12-22": "(C, mos) Omskriven för kursens terminalprogram i app/, med tester och prepared statements. Sökningen i flera kolumner görs i uppgiften."
     "2026-03-06": "(B, mos) Förbättrade detaljer om Roslynator."
     "2026-01-31": "(A, mos) Första versionen."
 sidebar:
@@ -12,7 +12,7 @@ sidebar:
 
 I ditt kursrepo finns ett terminalprogram i C# under `app/`. Programmet är givet: det kopplar upp sig mot databasen, läser dina kommandon och skriver ut resultatet som tabeller. Det du skriver är själva kommandona, en metod per kommando med den SQL som behövs.
 
-I den här övningen skriver du kommandot `product list`, steg för steg, och använder testerna för att se när det är klart. I uppgiften gör du sedan `customer list` på samma sätt.
+I den här övningen skriver du kommandot `product list`, steg för steg, och använder testerna för att se vad som fattas. I uppgiften gör du det klart och skriver `customer list` på samma sätt.
 
 
 
@@ -203,32 +203,15 @@ Båda sökorden behandlas som vanlig text, och ingen produkt heter så. Använd 
 
 
 
-## Sök i flera kolumner
+## Testerna som är kvar
 
-Kör testerna igen. Nu går tre av produkttesterna igenom, men `ProductListSearchInOtherColumns` misslyckas: `product list Motorcycles` ska ge 13 rader och `product list S10_1678` en rad.
-
-**Prova själv:** gör så att sökningen träffar i alla fyra kolumnerna. Du gjorde samma sak i SQL i övningen med classicmodels.
-
-<details>
-<summary>Lösning</summary>
-
-```csharp title="app/Commands/Classic/ProductCommands.cs"
-[Command("Visa produkterna, filtrera på <search>")]
-public Result List(string search = "") => Db.Query("""
-    SELECT productCode, productName, productLine, productVendor
-    FROM products
-    WHERE CONCAT_WS(' ', productCode, productName, productLine, productVendor) LIKE ?
-    ORDER BY productCode
-    """, $"%{search}%");
-```
-
-</details>
-
-Nu går alla fyra testerna för `product list` igenom. De fyra som är kvar gäller `customer list`.
+Kör testerna igen.
 
 ```text
-Failed!  - Failed:     4, Passed:     4, Skipped:     0, Total:     8, Duration: 74 ms - tests.dll (net10.0)
+Failed!  - Failed:     5, Passed:     3, Skipped:     0, Total:     8, Duration: 77 ms - tests.dll (net10.0)
 ```
+
+Tre av produkttesterna går igenom. Det fjärde, `ProductListSearchInOtherColumns`, kräver att sökningen träffar i alla fyra kolumnerna: `product list Motorcycles` ska ge 13 rader och `product list S10_1678` en rad. Det gör du i uppgiften, tillsammans med de fyra testerna för `customer list`.
 
 
 
@@ -247,6 +230,6 @@ dotnet run -- --web
 
 ## Avslutningsvis
 
-Du har skrivit kommandot `product list` i kursens terminalprogram. Det hämtar data med `Db.Query()`, tar emot sökordet som en parameter med `?` och söker i flera kolumner. Testerna har visat vad som fattades och när kommandot var klart.
+Du har skrivit kommandot `product list` i kursens terminalprogram. Det hämtar data med `Db.Query()` och tar emot sökordet som en parameter med `?`. Testerna har visat vad som fattades och vad som fungerar.
 
-I uppgiften skriver du `customer list` på samma sätt. Där behövs också JOIN mot säljarna, och kunderna utan säljare ska komma med, precis som i övningen med classicmodels.
+I uppgiften gör du klart sökningen i `product list` och skriver `customer list` på samma sätt. Där behövs också JOIN mot säljarna, och kunderna utan säljare ska komma med. Hur du gör det i SQL såg du i övningen med classicmodels.
