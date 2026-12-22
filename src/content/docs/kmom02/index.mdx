@@ -2,52 +2,46 @@
 title: "Kmom02: SQL JOIN"
 description: Mer SQL med fokus på JOIN, aggregerande funktioner, vyer, UNION och INSERT … SELECT.
 revision:
-  2026-01-23: (A, mos) Första versionen.
   2026-12-13: (B, mos) Översyn inför VT27, ny övning om UNION och INSERT … SELECT, ER-modellering flyttad till kmom03.
+  2026-01-23: (A, mos) Första versionen.
 ---
 
-import Figure from '@components/CustomFigure.astro';
-import YouTube from '@components/YouTube.astro';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Vi jobbar vidare med SQL och tränar på att göra JOIN av flera tabeller och skriva rapporter som aggregerar värden i tabellen. Vi tittar också på begreppet vyer.
 
-Vi slår ihop resultatet från flera frågor med UNION och sparar resultatet av en fråga i en ny tabell med `INSERT … SELECT`.
+
+Veckan handlar om att ställa frågor mot flera tabeller samtidigt. Du fortsätter med databasen world, slår ihop tabeller med JOIN, räknar med aggregerande funktioner och sparar frågor som vyer. Du slår också ihop resultatet från flera frågor med UNION och sparar resultatet av en fråga i en ny tabell med `INSERT … SELECT`.
+
+En JOIN parar ihop raderna i två tabeller där nyckeln stämmer, så att land och stad hamnar på samma rad i rapporten.
+
+```mermaid
+flowchart LR
+    country["country<br/>Code, Name"] --> join{"JOIN ON<br/>Code = CountryCode"}
+    city["city<br/>Name, CountryCode"] --> join
+    join --> report["Rapport<br/>land och stad på samma rad"]
+```
 
 
 
 ## Läs & Studera
 
-Här kan du på egen hand studera och förbereda dig inför övningar och uppgifter.
+<Tabs>
+<TabItem label="Föreläsning">
 
+* [SQL introduktion och exempel](/kmom02/forelasning-sql-introduktion-och-exempel/) ger dig en introduktion till frågespråket SQL.
 
+</TabItem>
+<TabItem label="Kursbok">
 
-### Föreläsning
+Läs i kursboken Databasteknik:
 
-Titta på följande inspelade föreläsningar. Föreläsningarna kan innehålla tips om läsanvisningar.
+* Kap 8: Mer om SQL: Aggregatfunktioner, null-värden, yttre join (hoppa över delen om yttre join)
+* Kap 11: Relationsalgebra (frivilligt, bakgrunden till SQL)
 
-1. [SQL introduktion och exempel](/kmom02/forelasning-sql-introduktion-och-exempel/) ger dig en introduktion till frågespråket SQL.
+</TabItem>
+<TabItem label="Fråga AI">
 
-
-
-### Kurslitteratur
-
-Läs följande:
-
-1. Kursboken Databasteknik om mer SQL.
-    * Kap 8: Mer om SQL: Aggregatfunktioner, null-värden, yttre join (hoppa över delen om yttre join)
-
-Det finns ytterligare ett kapitel i boken som är relaterat till bakgrunden av SQL, det går utanför kursens ram så läs endast vid intresse.
-
-1. Kursboken Databasteknik om databasteknikens grunder.
-    * Kap 11: Relationsalgebra
-
-
-### Ai som lärare (instuderingsfrågor)
-
-Här finns ett antal instuderingsfrågor som hjälper dig att finna information på egen hand för att träna på de koncept som är relevanta för detta kmom.
-
-<details>
-<summary>Instuderingsfrågor</summary>
+Träna på begreppen med din AI-kompis, och var kritisk till svaren:
 
 1. Berätta kort om konceptet JOIN i relationsdatabaser och SELECT.
 1. Vad innebär en CROSS JOIN?
@@ -58,35 +52,19 @@ Här finns ett antal instuderingsfrågor som hjälper dig att finna information 
 1. Vad gör UNION och vad är skillnaden mot UNION ALL?
 1. Hur fungerar `INSERT … SELECT` och när är det bättre att spara ett resultat i en tabell än att använda en vy?
 
-Här är en [utskrift av när en frågesession genomförts](https://chatgpt.com/share/69738697-53dc-8005-b142-c8aaae2cecc1). Dina svar kan skifta från de som visas. Var alltid kritisk till dina källor.
+Så här kan [en sådan dialog se ut](https://chatgpt.com/share/69738697-53dc-8005-b142-c8aaae2cecc1).
 
-</details>
+</TabItem>
+</Tabs>
 
 
 
 ## Övningar & Uppgifter
 
-Övningar är träning inför uppgifterna. Uppgifter skall utföras och redovisas.
-
-
-
-### Övningar
-
-Jobba igenom övningarna, de förbereder dig inför uppgifterna.
-
-1. Jobba igenom övningen "[Övning databasen World: JOIN och rapporter](/kmom02/ovning-world-database-join/)". Övningen jobbar vidare med databasen world och går igenom hur man slår ihop flera tabeller till en rapport med JOIN.
-
-1. Jobba igenom övningen "[Övning databasen World: Aggregerande funktioner och vyer](/kmom02/ovning-world-database-aggregation/)". Övningen jobbar vidare med databasen world och går igenom nya koncept som aggregerande funktioner och vyer.
-
-1. Jobba igenom övningen "[Övning databasen World: UNION och INSERT … SELECT](/kmom02/ovning-world-database-union/)". Övningen visar hur man slår ihop resultatet från flera frågor och hur man sparar resultatet av en fråga i en tabell.
-
-
-
-### Uppgifter
-
-Följande uppgifter skall utföras och resultatet skall redovisas.
-
-1. Genomför uppgiften "[Databasen World: JOIN](/kmom02/uppgift-join/)".
+1. Övning: [Databasen World med JOIN och rapporter](/kmom02/ovning-world-database-join/) visar hur du slår ihop flera tabeller till en rapport med JOIN.
+1. Övning: [Databasen World med aggregerande funktioner och vyer](/kmom02/ovning-world-database-aggregation/) visar hur du räknar med aggregerande funktioner och sparar en fråga som en vy.
+1. Övning: [Databasen World med UNION och INSERT … SELECT](/kmom02/ovning-world-database-union/) visar hur du slår ihop resultatet från flera frågor och sparar resultatet av en fråga i en tabell.
+1. Uppgift, som redovisas: [Databasen World med JOIN](/kmom02/uppgift-join/).
 
 
 
@@ -99,8 +77,14 @@ Se till att följande frågor besvaras.
 * Jämför SQL med andra sätt att programmera, relatera till några av de programmeringsspråk du kan.
 * Förklara för någon som inte kan databaser, vad JOIN gör och hur det fungerar.
 * Hur gick det att genomföra övningar och uppgifterna, berätta gärna vad som var enkelt och vad som var mer utmanande att hantera?
-
 * Vilken är din TIL för detta kmom?
+
+<details>
+<summary>Vad är TIL?</summary>
+
+TIL, "Today I Learned", är något du lärde dig och hajade till över, för att det var nyttigt, enkelt eller bara nytt.
+
+</details>
 
 
 

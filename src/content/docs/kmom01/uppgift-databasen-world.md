@@ -220,4 +220,4 @@ git commit -m "Uppgiften Databasen World"
 git push
 ```
 
-Kontrollen påminner om redovisningstexten och taggen tills de är klara. Hur du lämnar in står under [Inlämning på kmom01-sidan](/kmom01/#inlämning).
+Kontrollen påminner om redovisningstexten och taggen tills de är klara. Taggen sätter du först när hela kursmomentet är klart, med redovisningstexten, se [Inlämning på kmom01-sidan](/kmom01/#inlämning).

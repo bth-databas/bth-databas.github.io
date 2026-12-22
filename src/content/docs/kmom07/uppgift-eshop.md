@@ -1,5 +1,5 @@
 ---
-title: "Uppgift: EShop hantera order och orderdetaljer (kmom07)" 
+title: "Uppgift: Eshop med order och orderrader"
 description: "Uppgift att implementera delar av databasen eshop."
 revision:
     "2026-03-11": "(B) Uppdatera kravet om order_del."

@@ -2,98 +2,57 @@
 title: "Kmom08: Index och prestanda"
 description: Vi lär oss om optimering av databaser med index samt bygger lagerhantering till vår Eshop.
 revision:
-  2026-01-01: (A, mos) Första versionen. 
+  2026-01-01: (A, mos) Första versionen.
 ---
 
-import Figure from '@components/CustomFigure.astro';
-import YouTube from '@components/YouTube.astro';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-{/* TODO
-* 
-*/}
 
-Vi studerar hur databasen jobbar internt för att optimera SQL-frågor och hur olika index kan användas för att optimera databasen.
 
-Vi jobbar vidare med vår databasapplikation och förbereder oss inför projektet.
+Veckan handlar om prestanda. Du ser hur databasens frågeoptimerare väljer hur en fråga skall utföras och hur ett index gör att den slipper läsa hela tabellen. Med EXPLAIN ser du vilket val den gjorde.
+
+```mermaid
+flowchart LR
+    q["SELECT ... WHERE"] --> opt{"Finns ett index<br/>som passar?"}
+    opt -- "ja" --> idx["Slå upp raderna<br/>via indexet"]
+    opt -- "nej" --> scan["Läs alla rader,<br/>full table scan"]
+```
+
+Du bygger också ett lager till din eshop, som förberedelse inför projektet.
 
 
 
 ## Läs & Studera
 
-Här kan du på egen hand studera och förbereda dig inför övningar och uppgifter.
+<Tabs>
+<TabItem label="Föreläsning">
 
+* [Index och prestanda i databasen](/kmom08/forelasning-index-och-prestanda/) diskuterar först vad som påverkar den upplevda prestandan i en databas och visar sedan hur index ger databasens frågeoptimerare bättre förutsättningar att göra sitt arbete.
 
+</TabItem>
+<TabItem label="Kursbok">
 
-### Föreläsning
+Läs i kursboken Databasteknik:
 
-Titta på följande inspelade föreläsningar. Föreläsningarna kan innehålla tips om läsanvisningar.
+* Kap 22: Index och prestanda
+* Kap 23: Fysiska lagringsstrukturer i databaser (frivilligt, går utanför kursens ram)
 
-1. [Index och prestanda i databasen](/kmom08/forelasning-index-och-prestanda/) ger inledande en allmän diskussion av de delar som påverkar den upplevda prestandan av en databas och därefter fortsätter föreläsningen med index för att se hur de kan användas för att ge databasens frågeoptimerare optimala förutsättningar för att genomföra sitt arbete.
+Delar av kapitlet finns på [bokens webbplats](https://www.databasteknik.se/webbkursen/): [index och prestanda](https://www.databasteknik.se/webbkursen/prestanda/index.html).
 
+</TabItem>
+<TabItem label="Artiklar">
 
+* I manualen för MariaDB kan du läsa om [Optimization and Tuning](https://mariadb.com/kb/en/optimization-and-tuning/) och på vilka nivåer optimering kan göras. Kika snabbt och översiktligt för att få en känsla för möjligheterna.
 
-### Kurslitteratur
-
-Läs följande:
-
-1. Databasteknik
-    * Kap 22: Index och prestanda
-
-1. [Boken har även en webbplats](http://www.databasteknik.se/webbkursen/) och vissa utdrag från boken finns där. Relevant för detta kmom är följande:
-    * [Index och prestanda](http://www.databasteknik.se/webbkursen/prestanda/index.html)
-
-Det finns ytterligare ett kapitel i boken som är relaterat till prestanda, det går utanför kursens ram men läs vid intresse.
-
-1. Databasteknik
-    * Kap 23: Fysiska lagringsstrukturer i databaser
-
-
-
-### Artiklar
-
-Kika igenom följande artiklar.
-
-1. I manualen kan du läsa om optimering och i vilka olika nivåer som optimering kan utföras. Kika snabbt och översiktligt på nedanstående kapitel för att skaffa dig en grov känsla för olika möjligheter för optimering.
-    * [Optimization and Tuning](https://mariadb.com/kb/en/optimization-and-tuning/)
-
-
-
-{/*
-### Ai som lärare (instuderingsfrågor)
-
-Här finns ett antal instuderingsfrågor som hjälper dig att finna information på egen hand för att träna på de koncept som är relevanta för detta kmom.
-
-<details>
-<summary>Instuderingsfrågor</summary>
-
-1. 
-
-Här är en [utskrift av när en frågesession genomförts](https://chatgpt.com/share/68bafa23-4b84-8005-a745-451d43258c9a). Dina svar kan skifta från de som visas. Var alltid kritisk till dina källor.
-
-</details>
-*/}
+</TabItem>
+</Tabs>
 
 
 
 ## Övningar & Uppgifter
 
-Övningar är träning inför uppgifterna. Uppgifter skall utföras och redovisas.
-
-
-
-### Övningar
-
-Jobba igenom övningarna, de förbereder dig inför uppgifterna.
-
-1. Jobba igenom "[Övning: Index och prestanda i databas](/kmom08/ovning-index-och-prestanda/)" som tränar dig i hur du kan optimera dina databasfrågor med olika typer av index.
-
-
-
-### Uppgifter
-
-Följande uppgifter skall utföras och resultatet skall redovisas.
-
-1. Jobba igenom "[Uppgift: EShop hantera lagret (kmom08)](/kmom08/uppgift-eshop/)" för att bygga ett lager till din Eshop.
+1. Övning: [Index och prestanda i databas](/kmom08/ovning-index-och-prestanda/) visar hur du kan optimera dina databasfrågor med olika typer av index.
+1. Uppgift, som redovisas: [Eshop med lager](/kmom08/uppgift-eshop/).
 
 
 
@@ -107,8 +66,14 @@ Se till att följande frågor besvaras.
 * Fanns det något extra upplysande som du tog med dig från övningen med index?
 * Hur skulle du själv sammanfatta de tips om index och prestanda som artikeln framför?
 * När du löste uppgiften, vilka index lade du till och till vilka tabeller?
-
 * Vilken är din TIL för detta kmom?
+
+<details>
+<summary>Vad är TIL?</summary>
+
+TIL, "Today I Learned", är något du lärde dig och hajade till över, för att det var nyttigt, enkelt eller bara nytt.
+
+</details>
 
 
 

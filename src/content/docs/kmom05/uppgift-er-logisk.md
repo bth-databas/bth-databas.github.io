@@ -1,5 +1,5 @@
 ---
-title: "Uppgift: ER-modellering - logisk (kmom05)" 
+title: "Uppgift: ER-modellering, logisk"
 description: "Uppgift att göra en logisk modellering av en databas."
 revision:
     "2026-02-13": "(A) Första utgåvan."

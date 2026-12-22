@@ -2,98 +2,57 @@
 title: "Kmom06: ER fysisk + Triggers"
 description: Avsluta ER-modelleringen och lär dig om begreppet triggers.
 revision:
-  2026-02-20: (A, mos) Första versionen. 
+  2026-02-20: (A, mos) Första versionen.
 ---
 
-import Figure from '@components/CustomFigure.astro';
-import YouTube from '@components/YouTube.astro';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-{/* TODO
-* UNION (borde skapa övning på detta?)
-* INSERT ON DUPLICATE KEY UPDATE? (borde skapa övning på denna?)
-* OUTER JOIN product/order/orderdetails (borde skapa övning på denna?)
-*/}
 
-Vi slutför ER-modellen med fokus på fysisk modellering. Vi skapar SQL-kod som skapar databasens schema.
 
-Vi jobbar vidare med hur man programmerar i databasen med hjälp av triggers.
+Veckan handlar om triggers, kod i databasen som körs automatiskt när en rad läggs till, ändras eller tas bort i en tabell. Du använder en trigger för att logga varje ändring av saldot på ett konto.
+
+```mermaid
+flowchart LR
+    call["CALL move_money(...)"] -- "UPDATE" --> account[("account")]
+    account -. "AFTER UPDATE" .-> trigger["Trigger log_balance_update"]
+    trigger -- "INSERT" --> log[("account_log")]
+```
+
+Du avslutar ER-modelleringen med den fysiska modellen och skriver SQL-koden som skapar databasens schema.
 
 
 
 ## Läs & Studera
 
-Här kan du på egen hand studera och förbereda dig inför övningar och uppgifter.
+<Tabs>
+<TabItem label="Föreläsning">
 
+* [Trigger i databasen](/kmom06/forelasning-trigger) om konceptet "programmera i databasen" och hur triggers passar in i den möjligheten.
 
+</TabItem>
+<TabItem label="Kursbok">
 
-### Föreläsning
+Läs i kursboken Databasteknik:
 
-Titta på följande inspelade föreläsningar. Föreläsningarna kan innehålla tips om läsanvisningar.
+* Kap 16: Aktiva databaser och triggers
+* Kap 8: Mer om SQL: Aggregatfunktioner, null-värden, yttre join (främst delen med yttre join)
 
-1. [Trigger i databasen](/kmom06/forelasning-trigger) om konceptet "programmera i databasen" och hur triggers passar in i den möjligheten.
+</TabItem>
+<TabItem label="Artiklar">
 
+* I manualen för MariaDB kan du läsa om [Triggers](https://mariadb.com/docs/server/server-usage/triggers-events/triggers). Bekanta dig med kapitlet, du tränar på begreppen i övningen.
+* [Kokbok för databasmodellering](https://dbwebb.se/kunskap/kokbok-for-databasmodellering) ger dig processen du skall följa. Fokusera på delen om fysisk modellering.
 
-
-### Kurslitteratur
-
-Läs följande:
-
-1. Databasteknik
-    * Kap 16: Aktiva databaser och triggers
-    * Kap 8: Mer om SQL: Aggregatfunktioner, null-värden, yttre join (främst delen med yttre join)
-
-
-
-### Artiklar
-
-Kika igenom följande artiklar.
-
-1. I manualen för MariaDB kan du läsa om triggers, det är främst följande kapitel som är relevanta, bekanta dig med dem, du kommer att träna på begreppen i kommande övningar.
-    * [Triggers](https://mariadb.com/docs/server/server-usage/triggers-events/triggers)
-
-1. Fortsätt jobba igenom artikeln "[Kokbok för databasmodellering](https://dbwebb.se/kunskap/kokbok-for-databasmodellering)", den ger dig processen du skall följa. I detta kmom handlar det främst om att fokusera på fysisk modellering.
-
-
-
-{/*
-### Ai som lärare (instuderingsfrågor)
-
-Här finns ett antal instuderingsfrågor som hjälper dig att finna information på egen hand för att träna på de koncept som är relevanta för detta kmom.
-
-<details>
-<summary>Instuderingsfrågor</summary>
-
-1. 
-
-Här är en [utskrift av när en frågesession genomförts](https://chatgpt.com/share/68bafa23-4b84-8005-a745-451d43258c9a). Dina svar kan skifta från de som visas. Var alltid kritisk till dina källor.
-
-</details>
-
-*/}
+</TabItem>
+</Tabs>
 
 
 
 ## Övningar & Uppgifter
 
-Övningar är träning inför uppgifterna. Uppgifter skall utföras och redovisas.
-
-
-
-### Övningar
-
-Jobba igenom övningarna, de förbereder dig inför uppgifterna.
-
-1. Jobba igenom "[Övning: Triggers i databas](/kmom06/ovning-triggers/)" för att lära dig om triggers och vad du kan göra med dem.
-
-
-
-### Uppgifter
-
-Följande uppgifter skall utföras och resultatet skall redovisas.
-
-1. Jobba igenom "[Uppgift: CSharp bank (kmom06)](/kmom06/uppgift-csharp/)" för att lära dig om triggers och vad du kan göra med dem.
-
-1. Jobba igenom uppgiften "[Uppgift: ER-modellering - fysisk (kmom06)](/kmom06/uppgift-er-fysisk/)".
+1. Övning: [Triggers i databas](/kmom06/ovning-triggers/) visar vad triggers är och vad du kan göra med dem.
+1. Uppgift, som redovisas: [CSharp bank med triggers](/kmom06/uppgift-csharp/).
+1. Uppgift, som redovisas: [ER-modellering, fysisk](/kmom06/uppgift-er-fysisk/).
 
 
 
@@ -106,10 +65,15 @@ Se till att följande frågor besvaras.
 * Hur gick det att komma igång med triggers?
 * Hur är din syn på att "programmera" med triggers i databasen, jämför med att skriva motsvarande kod i klienten eller i en lagrad procedur?
 * Skriv ett kort stycke (2-5 meningar) om triggers där du förklarar begreppen (fördel, nackdel, användningsområde) för en som inte är insatt.
-
 * Hur vill du sammanfatta ditt arbete med ER-uppgiften, nu när du är klar med den efter tre veckors arbete? Blev det en bra databas?
-
 * Vilken är din TIL för detta kmom?
+
+<details>
+<summary>Vad är TIL?</summary>
+
+TIL, "Today I Learned", är något du lärde dig och hajade till över, för att det var nyttigt, enkelt eller bara nytt.
+
+</details>
 
 
 

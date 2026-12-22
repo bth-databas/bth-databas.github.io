@@ -1,5 +1,5 @@
 ---
-title: "Uppgift: ER-modellering - fysisk (kmom06)" 
+title: "Uppgift: ER-modellering, fysisk"
 description: "Uppgift att göra en fysisk modellering av en databas."
 revision:
     "2026-02-27": "(B) Lägg till krav om att visa schema.pdf, förtydliga några krav."

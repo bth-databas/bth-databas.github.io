@@ -1,5 +1,5 @@
 ---
-title: "Uppgift: ER-modellering - konceptuell (kmom04)" 
+title: "Uppgift: ER-modellering, konceptuell"
 description: "Uppgift att göra en konceptuell modellering av en databas."
 revision:
     "2026-02-13": "(B) Förtydliga att man kan välja vad databasen skall innehålla."

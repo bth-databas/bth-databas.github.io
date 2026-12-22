@@ -1,5 +1,5 @@
 ---
-title: "Uppgift: JOIN (kmom02)" 
+title: "Uppgift: Databasen World med JOIN"
 description: "Uppgift att använda en databas och ställa frågor mot den."
 revision:
     "2026-12-13": "(C) Översyn inför VT27, krav på UNION och INSERT … SELECT, rättade rapporten om officiella språk."
@@ -17,7 +17,7 @@ Denna uppgift görs som en del av kmom02.
 
 Du har tillgång till ditt kursrepo.
 
-Du behöver ha jobbat igenom övningarna "Övning databasen World: JOIN och rapporter", "Övning databasen World: Aggregerande funktioner och vyer" och "Övning databasen World: UNION och INSERT … SELECT".
+Du behöver ha jobbat igenom övningarna "Övning: Databasen World med JOIN och rapporter", "Övning: Databasen World med aggregerande funktioner och vyer" och "Övning: Databasen World med UNION och INSERT … SELECT".
 
 
 

@@ -2,130 +2,65 @@
 title: "Kmom05: ER logisk + Procedurer"
 description: Fortsätt mer ER-modellering och börja använda lagrade procedurer.
 revision:
-  2026-01-01: (A, mos) Första versionen. 
+  2026-01-01: (A, mos) Första versionen.
 ---
 
-import Figure from '@components/CustomFigure.astro';
-import YouTube from '@components/YouTube.astro';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-{/* TODO
-* inbyggda integritetsregler?
-* Kan tid flyttas till ett kmom tidigare?
-* OUTER JOIN
 
-TILL KOMMANDE KMOM:
 
-* Serietabeller med tävling, utöka banken
-* Användare inloggning, koppling avatar till user, utöka banken
-* Skapa användare, tidsstämplar
-* (Order, lagerhantering, fakturering)
+Veckan handlar om att programmera i databasen med lagrade procedurer. En procedur samlar SQL-kod, variabler och villkor under ett namn som klienten anropar med CALL. Procedurerna blir databasens API: programmet i C# behöver inte känna till tabellerna, bara vilka procedurer som finns. Du tittar också på tidsstämplar som får sitt värde automatiskt.
 
-*/}
+```mermaid
+flowchart LR
+    app["Programmet i C#"] -- "CALL move_money(...)" --> proc
+    subgraph db [Databasen]
+        proc["Procedur move_money"] -- "UPDATE" --> account[("Tabell account")]
+    end
+```
 
-Vi fortsätter med ER-modellen och översätter den konceptuella modellen till en logisk modell som är anpassad för relationsdatabaser.
-
-Vi tittar på hur man kan programmera i en databas med lagrade procedurer. Dessa konstruktioner ger oss ökade möjligheter att formulera vår SQL-kod i mer avancerade programmeringskonstruktioner.
-
-Lagrade procedurer ger oss möjligheten till inkapsling av SQL-koden och att vi kan publicera ett API som är tillgängligt till de klienter som vill åt databasen. Detta gör att databaskoden och dess interna representation kan skyddas från klienterna i C# som enbart jobbar mot databasen via ett API bestående av lagrade procedurer.
-
+Du översätter också din konceptuella ER-modell till en logisk modell, anpassad för relationsdatabaser.
 
 
 
 ## Läs & Studera
 
-Här kan du på egen hand studera och förbereda dig inför övningar och uppgifter.
+<Tabs>
+<TabItem label="Föreläsning">
 
+* [Tidstämplar i databastabell](/kmom05/forelasning-tidsstamplar) visar hur tidstämplar kan fungera i en databastabell och hur de kan få sitt värde per automatik.
+* [Lagrade procedurer och programmera i databasen](/kmom05/forelasning-lagrade-procedurer) introducerar hur man jobbar med lagrade procedurer i databasen för att kombinera variabler, SQL och mer sedvanliga programmeringskonstruktioner.
+* [Databasmodellering - Översätt till relationsmodellen](/kmom05/forelasning-er-modellering-logisk-modellering/) visar hur du översätter en ER-modell från den konceptuella fasen till en databasmodell som matchar relationsmodellen i den logiska modelleringsfasen.
 
+</TabItem>
+<TabItem label="Kursbok">
 
-### Föreläsning
+Läs i kursboken Databasteknik:
 
-Titta på följande inspelade föreläsningar. Föreläsningarna kan innehålla tips om läsanvisningar.
+* Kap 13: Integritetsvillkor
+* Kap 15: Lagrade procedurer
+* Kap 20: Tid i databaser
+* Kap 6: Översättning från ER-modellen till relationsmodellen
 
-1. [Tidstämplar i databastabell](/kmom05/forelasning-tidsstamplar) visar hur tidstämplar kan fungera i en databastabell och hur de kan få sitt värde per automatik.
+Delar av kapitlen finns på [bokens webbplats](https://www.databasteknik.se/webbkursen/): [integritetsvillkor](https://www.databasteknik.se/webbkursen/integritet/index.html) och [översättning från ER-modellen till relationsmodellen](https://www.databasteknik.se/webbkursen/er2relationer/index.html).
 
-1. [Lagrade procedurer och programmera i databasen](/kmom05/forelasning-lagrade-procedurer) introducerar framförallt hur man jobbar med lagrade procedurer i databasen för att kombinera variabel, SQL och mer sedvanliga programmeringskonstruktioner.
+</TabItem>
+<TabItem label="Artiklar">
 
-1. [Databasmodellering - Översätt till relationsmodellen](/kmom05/forelasning-er-modellering-logisk-modellering/) ger en översikt till hur du kan översätta en ER-modell från den konceptuella fasen till en databasmodell som matchar relationsmodellen i den logisk modelleringsfasen.
+* I manualen för MariaDB kan du läsa om [Stored Procedures](https://mariadb.com/kb/en/stored-procedures/), [Stored Procedure Overview](https://mariadb.com/kb/en/stored-procedure-overview/) och [TIMESTAMP](https://mariadb.com/kb/en/timestamp/). Bekanta dig med dem, du tränar på begreppen i övningarna.
+* [Kokbok för databasmodellering](https://dbwebb.se/kunskap/kokbok-for-databasmodellering) ger dig processen du skall följa. Fokusera på delen om logisk modellering.
 
-
-
-### Kurslitteratur
-
-Läs följande:
-
-1. Databasteknik
-    * Kap 13. Integritetsvillkor
-    * Kap 15: Lagrade procedurer
-    * Kap 20: Tid i databaser
-
-1. [Boken har även en webbplats](http://www.databasteknik.se/webbkursen/) och vissa utdrag från boken finns där. Relevant för detta kmom är följande:
-    * [Integritetsvillkor](http://www.databasteknik.se/webbkursen/integritet/index.html)
-
-
-__ER-modellering__
-
-1. Databasteknik
-    * Kap 6: Översättning från ER-modellen till relationsmodellen
-
-1. [Boken har även en webbplats](http://www.databasteknik.se/webbkursen/) och vissa utdrag från boken finns där. Relevant för detta kmom är följande:
-    * [Översättning från ER-modellen till relationsmodellen](http://www.databasteknik.se/webbkursen/er2relationer/index.html)
-
-
-
-### Artiklar
-
-Kika igenom följande artiklar.
-
-1. I manualen för MariaDB kan du läsa om lagrade procedurer (stored procedures), det är främst följande kapitel som är relevanta, bekanta dig med dem, du kommer att träna på begreppen i kommande övningar.
-    * [Stored Procedures](https://mariadb.com/kb/en/stored-procedures/)
-    * [Stored Procedure Overview](https://mariadb.com/kb/en/stored-procedure-overview/)
-    * [TIMESTAMP](https://mariadb.com/kb/en/timestamp/)
-
-1. Fortsätt jobba igenom artikeln "[Kokbok för databasmodellering](https://dbwebb.se/kunskap/kokbok-for-databasmodellering)", den ger dig processen du skall följa. I detta kmom handlar det främst om att fokusera på logisk modellering.
-
-
-
-{/*
-### Ai som lärare (instuderingsfrågor)
-
-Här finns ett antal instuderingsfrågor som hjälper dig att finna information på egen hand för att träna på de koncept som är relevanta för detta kmom.
-
-<details>
-<summary>Instuderingsfrågor</summary>
-
-1. 
-
-Här är en [utskrift av när en frågesession genomförts](https://chatgpt.com/share/68bafa23-4b84-8005-a745-451d43258c9a). Dina svar kan skifta från de som visas. Var alltid kritisk till dina källor.
-
-</details>
-
-*/}
+</TabItem>
+</Tabs>
 
 
 
 ## Övningar & Uppgifter
 
-Övningar är träning inför uppgifterna. Uppgifter skall utföras och redovisas.
-
-
-
-### Övningar
-
-Jobba igenom övningarna, de förbereder dig inför uppgifterna.
-
-1. Jobba igenom "[Lagrade procedurer i databas](/kmom05/ovning-lagrade-procedurer/)" för att lära dig om lagrade procedurer och vad du kan göra med dem.
-
-1. Jobba igenom övningen "[Övning: CSharp med lagrade procedurer](/kmom05/ovning-csharp-stored-procedure/)" för att lära dig hur du använder lagrade procedurer mot databasen från ett CSharp program.
-
-
-
-### Uppgifter
-
-Följande uppgifter skall utföras och resultatet skall redovisas.
-
-1. Jobba igenom uppgiften "[Uppgift: CSharp bank (kmom05)](/kmom05/uppgift-csharp/)" där du får jobba med lagrade procedurer.
-
-1. Jobba igenom uppgiften "[Uppgift: ER-modellering - logisk (kmom05)](/kmom05/uppgift-er-logisk/)".
+1. Övning: [Lagrade procedurer i databas](/kmom05/ovning-lagrade-procedurer/) visar vad lagrade procedurer är och vad du kan göra med dem.
+1. Övning: [CSharp med lagrade procedurer](/kmom05/ovning-csharp-stored-procedure/) visar hur du anropar lagrade procedurer från ett program i C#.
+1. Uppgift, som redovisas: [CSharp bank med lagrade procedurer](/kmom05/uppgift-csharp/).
+1. Uppgift, som redovisas: [ER-modellering, logisk](/kmom05/uppgift-er-logisk/).
 
 
 
@@ -138,10 +73,15 @@ Se till att följande frågor besvaras.
 * Hur gick det att komma igång med lagrade procedurer?
 * Hur är din syn på att "programmera" på detta viset i databasen, jämför med traditionell SQL som exponeras i klienten?
 * Skriv ett kort stycke (2-5 meningar) om lagrade procedurer där du förklarar begreppen (fördel, nackdel, användningsområde) för en som inte är insatt.
-
 * Hur går det med logisk modellering, kan du se att databasen växer fram? Vad är svårt att förstå och greppa med själva modelleringen, berätta om utmaningarna med modelleringen.
-
 * Vilken är din TIL för detta kmom?
+
+<details>
+<summary>Vad är TIL?</summary>
+
+TIL, "Today I Learned", är något du lärde dig och hajade till över, för att det var nyttigt, enkelt eller bara nytt.
+
+</details>
 
 
 

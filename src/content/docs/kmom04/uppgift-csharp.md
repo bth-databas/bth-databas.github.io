@@ -1,5 +1,5 @@
 ---
-title: "Uppgift: CSharp bank (kmom04)" 
+title: "Uppgift: CSharp bank med transaktioner"
 description: "Uppgift att skapa ett bank-liknande program i CSharp som använder sig av transaktioner."
 revision:
     "2026-02-08": "(A) Första utgåvan."

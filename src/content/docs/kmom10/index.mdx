@@ -3,9 +3,6 @@ title: "Kmom10: Projekt och examination"
 description: Detta kursmoment examinerar och avslutar kursen.
 ---
 
-import Figure from '@components/CustomFigure.astro';
-import YouTube from '@components/YouTube.astro';
-
 Detta kursmoment avslutar och examinerar kursen.
 
 Du jobbar enskilt och tar inte hjälp av någon. Det du lämnar in är ditt eget arbete och du har inte låtit en Ai-bot göra ditt jobb.
@@ -16,9 +13,6 @@ Upplägget är enligt följande:
 
 Totalt omfattar kursmomentet (09/10) ca 20+20 studietimmar. Du kan själv styra din arbetsinsats genom att välja vilka optionella delar du utför.
 
-{/* TODO
-* Faktura kravet kan innehålla ett dolt krav om att alla orderrader skal kopieras till en ny tabell med INSERT FROM SELECT, men kanske skall man i så fall undervisa om det tidigare i kursen.
-*/}
 
 
 ## Förutsättning
@@ -42,6 +36,17 @@ Du behöver göra de krav som är grundläggande, de är obligatoriska att genom
 Det finns optionella delar som du kan välja att göra för att öka dina chanser till ett högre betyg, (krav 4-6). Normalt kan varje optionellt krav påverka en betygsnivå, det vill säga krav 4 -> C, krav 5 -> B, och krav 6 -> A.
 
 Kraven är byggda för att utföras i den ordning som de är listade.
+
+En order följer samma väg genom eshopen som genom kraven: den beställs (kmom07), plockas och skickas (krav 5), faktureras och betalas (krav 6).
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> ordered: beställ
+    ordered --> shipped: picklist, ship och faktura
+    shipped --> paid: paid
+    paid --> [*]
+```
 
 
 
@@ -82,8 +87,6 @@ Utför följande krav.
         --default-character-set=utf8mb4   \
         eshop > backup.sql
     ```
-
-{/* Skriv att man måste vara användaren dbadm när man gör backupen. Även i kmom08 och i foruminlägget. */}
 
 
 

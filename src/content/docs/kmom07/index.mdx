@@ -2,99 +2,63 @@
 title: "Kmom07: Funktioner"
 description: Vi lär oss om lagrade funktioner och vi börjar implementera databasen eshop med orderhantering.
 revision:
-  2026-02-27: (A, mos) Första versionen. 
+  2026-02-27: (A, mos) Första versionen.
 ---
 
-import Figure from '@components/CustomFigure.astro';
-import YouTube from '@components/YouTube.astro';
+import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-{/* TODO
-* Om man vill lägga in soft delete så kan man göra hantering för att lägga till, uppdatera, ta bort produkt.
-*/}
 
-Vi fortsätter med programmering i databasen, denna gången med "lagrade funktioner" som har en liknande struktur som lagrade procedurer och triggers.
 
-Vi fyller databasen eshop med innehåll och provkör den så att (delar av) den fungerar. Vi börjar med att lista innehållet från tabeller och vi gör CRUD (Create Read Update Delete) för att lägga till och redigera innehåll i tabellerna. Vi gör det via ett terminalprogram i CSharp.
+Veckan handlar om lagrade funktioner. De liknar lagrade procedurer men returnerar ett värde och kan användas direkt i en SELECT-sats. Du läser också om hur man normaliserar en databasmodell.
 
-Vi tittar på begreppet om hur man normaliserar en databasmodell.
+Du börjar bygga din eshop. Du skapar databasen utifrån din ER-modell, fyller tabellerna med innehåll och skriver ett terminalprogram i C# som hanterar ordrar. Orderns status räknas fram med en funktion.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> created: ny order
+    created --> updated: orderrad läggs till
+    updated --> updated: orderrad läggs till eller tas bort
+    updated --> ordered: beställ
+    ordered --> [*]
+```
 
 
 
 ## Läs & Studera
 
-Här kan du på egen hand studera och förbereda dig inför övningar och uppgifter.
+<Tabs>
+<TabItem label="Föreläsning">
 
+* [Funktioner och programmera i databasen](/kmom07/forelasning-funktioner/) visar hur du kan programmera egendefinierade funktioner i databasen och hur du kan använda dem i SELECT-satser. Funktioner kompletterar lagrade procedurer och triggers och har ett lite annat användningsområde.
 
+</TabItem>
+<TabItem label="Kursbok">
 
-### Föreläsning
+Läs i kursboken Databasteknik:
 
-Titta på följande inspelade föreläsningar. Föreläsningarna kan innehålla tips om läsanvisningar.
+* Kap 9: Sammanfattning av SQL-kommandon
+* Kap 20: Programmering i databaser
 
-1. [Funktioner och programmera i databasen](/kmom07/forelasning-funktioner/) visar hur du kan programmera egnedefinierade funktioner i databasen och hur du kan använda dem i SELECT-satser. Funktioner kompletterar lagrade procedurer och triggers och har ett litet annat användningsområde.
+Läs översiktligt dessa kapitel om modellering:
 
+* Kap 3: Mer om datamodellering
+* Kap 12: Normalformer och normalisering
 
+</TabItem>
+<TabItem label="Artiklar">
 
-### Kurslitteratur
+* Du har tidigare läst i manualen om lagrade procedurer och triggers. Läs nu översiktligt om [Stored Functions](https://mariadb.com/kb/en/stored-functions/) som skapas med CREATE FUNCTION.
 
-Läs följande:
-
-1. Databasteknik
-    * Kap 9: Sammanfattning av SQL-kommandon
-    * Kap 20: Programmering i databaser
-
-Det finns ytterligare kapitel i boken som är relaterat till modellering. Läs översiktligt.
-
-1. Databasteknik
-    * Kap 3: Mer om datamodellering
-    * Kap 12: Normalformer och normalisering
-
-
-
-### Artiklar
-
-Kika igenom följande artiklar.
-
-1. Du har tidigare läst i manualen om lagrade procedurer (stored procedures), triggers och compound statements. Komplettera det med att nu läsa (i samma kapitel) om "funktioner" som skapas med CREATE FUNCTION. Läs översiktligt följande i manualen.
-    * [Stored Functions](https://mariadb.com/kb/en/stored-functions/)
-
-
-
-{/*
-### Ai som lärare (instuderingsfrågor)
-
-Här finns ett antal instuderingsfrågor som hjälper dig att finna information på egen hand för att träna på de koncept som är relevanta för detta kmom.
-
-<details>
-<summary>Instuderingsfrågor</summary>
-
-1. 
-
-Här är en [utskrift av när en frågesession genomförts](https://chatgpt.com/share/68bafa23-4b84-8005-a745-451d43258c9a). Dina svar kan skifta från de som visas. Var alltid kritisk till dina källor.
-
-</details>
-*/}
+</TabItem>
+</Tabs>
 
 
 
 ## Övningar & Uppgifter
 
-Övningar är träning inför uppgifterna. Uppgifter skall utföras och redovisas.
-
-
-
-### Övningar
-
-Jobba igenom övningarna, de förbereder dig inför uppgifterna.
-
-1. Jobba igenom "[Övning: Lagrade funktioner i databas](/kmom07/ovning-lagrade-funktioner/)" för att lära dig hur lagrade funktioner kompletterar procedurer och triggers.
-
-
-
-### Uppgifter
-
-Följande uppgifter skall utföras och resultatet skall redovisas.
-
-1. Jobba igenom "[Uppgift: EShop hantera order och orderdetaljer (kmom07)](/kmom07/uppgift-eshop/)" för att bygga innehåll och orderhantering till din Eshop.
+1. Övning: [Lagrade funktioner i databas](/kmom07/ovning-lagrade-funktioner/) visar hur lagrade funktioner kompletterar procedurer och triggers.
+1. Uppgift, som redovisas: [Eshop med order och orderrader](/kmom07/uppgift-eshop/).
 
 
 
@@ -106,14 +70,17 @@ Se till att följande frågor besvaras.
 
 * Hur gick det att komma igång med lagrade funktioner?
 * Skriv ett kort stycke (2-5 meningar med egna ord) om funktioner där du förklarar begreppen (fördel, nackdel, användningsområde) för en som inte är insatt.
-
 * Vilket sätt valde du att fylla databasen, blev det INSERT, LOAD FROM INFILE eller tom excelark? Hur tänkte du kring detta?
-
 * Hur flöt arbetet när du byggde terminalprogrammet i CSharp för din Eshop med lagrade procedurer, funktioner och triggers? Berätta hur det gick och vad du lärde dig.
-
 * Kan du kort förklara vad begreppet normalisering handlar om, (2-5 meningar med egna ord), för någon som ännu inte lärt sig det?
-
 * Vilken är din TIL för detta kmom?
+
+<details>
+<summary>Vad är TIL?</summary>
+
+TIL, "Today I Learned", är något du lärde dig och hajade till över, för att det var nyttigt, enkelt eller bara nytt.
+
+</details>
 
 
 

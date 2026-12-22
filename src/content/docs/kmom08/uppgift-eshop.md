@@ -1,5 +1,5 @@
 ---
-title: "Uppgift: EShop hantera lagret (kmom08)" 
+title: "Uppgift: Eshop med lager"
 description: "Uppgift att fortsätta implementera delar av databasen eshop."
 revision:
     "2026-03-09": "(B) Förtydliga hur backupen tas och att det är den som används vid rättning."

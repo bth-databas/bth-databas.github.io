@@ -1,5 +1,5 @@
 ---
-title: "Uppgift: CSharp (kmom03)" 
+title: "Uppgift: CSharp mot Classic Models"
 description: "Uppgift att skapa ett program i CSharp som visar upp rapporter från en databas."
 revision:
     "2026-01-30": "(A) Första utgåvan."
@@ -13,7 +13,7 @@ Denna uppgift görs som en del av kmom03.
 
 ## Förutsättning
 
-Du behöver ha jobbat igenom övningarna "Övning databasen Classic Models" och "Övning CSharp med databasen Classic Models".
+Du behöver ha jobbat igenom övningarna "Övning: Databasen Classic Models" och "Övning: CSharp med databasen Classic Models".
 
 
 
