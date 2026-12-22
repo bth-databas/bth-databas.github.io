@@ -1,48 +1,62 @@
 ---
 title: Kursen databas
-description: Kursen Databasteknik har lär ut teori och praktik i databasteknik med relationsdatabaser och SQL tillsammans med applikationsprogrammering mot en databas.
+description: Kursen Databasteknik lär ut teori och praktik i databasteknik med relationsdatabaser och SQL, tillsammans med applikationsprogrammering mot en databas.
 sidebar:
     order: 100
 ---
 
-import Figure from '@components/Figure.astro';
-import YouTube from '@components/YouTube.astro';
+Kursen Databasteknik, a.k.a. databas, lär ut teori och praktik i databasteknik med relationsdatabaser och SQL, tillsammans med applikationsprogrammering mot en databas. Vi använder databasservern MariaDB och programmeringsspråket C#.
 
-{/*
-<Figure 
-    src="https://dbwebb.se/image/webtec/logo.png"
-/>
-*/}
-
-Kursen Databasteknik, a.k.a. databas, lär ut teori och praktik i databasteknik med relationsdatabaser och SQL tillsammans med applikationsprogrammering mot en databas.
-
-Vi börjar med att installera en databas och komma igång med grunderna hur man jobbar mot en databas från terminalen och från desktop-verktyg.
-
-Därefter börjar vi modellera olika databaser och vi skapar dem med SQL. Databaserna fylls med data och vi använder frågespråket SQL för att ställa frågor mot datat.
-
-Näst steg blir att koppla en applikation mot databasen och där anvädner vi ett programmeringsspråk för att bygga applikationer som jobbar mot databasen.
-
-Vi fortsätter med att lära oss mer om relationsdatabaser och hur vi kan jobba mot dem.
+Kursen börjar i terminalklienten med en befintlig databas och SQL-frågor mot den. Därefter kopplar du en applikation till databasen, modellerar egna databaser med ER-modellering och flyttar allt mer av logiken in i databasen med transaktioner, lagrade procedurer, funktioner och triggrar. Kursen avslutas med ett projekt där du bygger databasen för en webbshop och dess lager.
 
 
 
-Innehåll
-------------------------
+## Vad du lär dig
 
-Kursen omfattar följande områden:
+Kursen täcker följande områden:
 
-* Databasteknik med fokus på relationsmodellen.
+* **Relationsmodellen**: tabeller, nycklar och relationer, och hur en relationsdatabas skiljer sig från andra sätt att lagra data.
 
-* Modellering av databaser med ER-modellering (Entity-Relationship).
+* **SQL**: skapa, uppdatera, radera och fråga data, JOIN, aggregering, vyer och UNION, och sammanställa rapporter.
 
-* SQL för att skapa, uppdatera, radera och fråga databasen samt sammanställa rapporter.
+* **ER-modellering**: från en konceptuell modell via en logisk till en fysisk modell, ritad som Mermaid-diagram och skapad med SQL.
 
-* SQL med lagrade procedurer, funktioner och triggers.
+* **Logik i databasen**: transaktioner, lagrade procedurer, funktioner och triggrar.
 
-* Transaktioner i databas.
+* **Prestanda**: index och hur du mäter vad en fråga kostar.
 
-* Databasprestanda och index.
+* **Applikationsprogrammering**: en terminalbaserad applikation i C# som pratar med databasen, med parametrar i stället för ihopsatta SQL-strängar.
 
-* Programmering av terminalbaserade applikationer för databaser, med objektorienterade programmeringstekniker.
+* **Verktyg**: terminalklienten, en grafisk klient, backup och återläsning av en databas, och automatiska tester.
 
-* Verktyg och tekniker som används vid utveckling av databaser och applikationer mot databaser.
+
+
+## Hur kursen är upplagd
+
+Kursen använder tre databaser. I kmom01 och kmom02 skriver du SQL i terminalklienten mot databasen **world**. I kmom03 kopplar du en applikation till databasen **classicmodels**. I kmom04–06 bygger du en **bank**, och i kmom07–10 en **eshop** vars databas du själv modellerar.
+
+**En applikation som växer.** I ditt kursrepo finns ett C#-projekt, `app/`, som följer med hela kursen. Du kopierar aldrig kod mellan kursmomenten; applikationen växer med nya kommandon i varje kmom.
+
+**Databasen i fokus.** Terminalgränssnittet är färdigt: kommandon, argument, tabellutskrift och felmeddelanden sköts åt dig. Du skriver SQL-koden och den rad C# som kopplar ett kommando till databasen. Från kmom05 anropar kommandona lagrade procedurer, så nästan all logik ligger i databasen.
+
+**Fasta kommandon och tester.** Varje kommando har bestämda argument och bestämda kolumner i svaret. Det gör att det finns tester som du kan köra själv när som helst, och som körs automatiskt när du lämnar in. Du ser om ditt kommando fungerar innan läraren tittar.
+
+**Projektet bygger på det du redan gjort.** Eshoppens databas modellerar du i kmom04–06 och bygger ut i kmom07–08. I kmom10 lägger du till de sista delarna, som fakturor och plocklistor.
+
+
+
+## Hur du arbetar
+
+Varje kursmoment har föreläsningar, läsanvisningar, övningar och en uppgift. Övningarna förbereder dig för uppgiften, och uppgiften beskriver exakt vilka kommandon och kolumner som ska finnas.
+
+Du sparar allt i ditt kursrepo på GitHub: SQL-filerna i `sql/`, ER-modellen i `er/README.md`, applikationen i `app/` och redovisningstexterna i `kmom/`.
+
+
+
+## Examination och inlämning
+
+Tre kursmoment lämnas in och bedöms av läraren: **kmom03**, **kmom06** och **kmom10**. Du lämnar in genom att göra en pull request (PR) mot inlämningsgrenen för kursmomentet. När du gör PR:en körs testerna för alla kursmoment fram till och med det du lämnar in. Inlämningen i kmom03 omfattar även kmom01 och kmom02, och inlämningen i kmom06 omfattar kmom04 och kmom05.
+
+Till varje kursmoment skriver du en redovisningstext där du besvarar frågorna i kursmomentet.
+
+Betygssättningen baseras på kmom10 (projektet) och de bedömda kursmomenten. Se [Bedömning och betygsättning](/intro/bedomning-och-betygsattning) för poängdetaljer.
