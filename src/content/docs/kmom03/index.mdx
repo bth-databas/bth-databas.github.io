@@ -2,11 +2,13 @@
 title: "Kmom03: ER intro + CSharp"
 description: Använd databasen Classic Models från ett program i C# och kom igång med ER-modellering.
 revision:
-  2026-12-22: (B, mos) Kursens terminalprogram med tester, yttre join, ER-diagrammet som PNG, en fråga färre i redovisningen.
+  2026-12-22: (B, mos) Kursens terminalprogram med tester, yttre join, ER-diagrammet som PNG, en fråga färre i redovisningen, bild på terminalprogrammet.
   2026-01-31: (A, mos) Första versionen.
 ---
 
+import Figure from '@components/CustomFigure.astro';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
+import tui from '@assets/kmom03/kmom03-tui.png';
 
 
 
@@ -27,6 +29,16 @@ erDiagram
 ```
 
 Du börjar också med databasmodellering, ER-modellering, som delas in i konceptuell, logisk och fysisk modellering. Modelleringen fortsätter i kmom04-06.
+
+Ditt första kommando i terminalprogrammet listar kunderna i ett land.
+
+<Figure
+    src={tui}
+    width={800}
+    height={243}
+    alt="Kursens terminalprogram i C# som kör kommandot customer list Sweden och visar två kunder i en tabell"
+    caption="Kommandot customer list Sweden i kursens terminalprogram."
+/>
 
 
 

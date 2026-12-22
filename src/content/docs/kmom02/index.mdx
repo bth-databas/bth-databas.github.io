@@ -2,11 +2,13 @@
 title: "Kmom02: SQL JOIN"
 description: Mer SQL med fokus på JOIN, aggregerande funktioner, vyer, UNION och INSERT … SELECT.
 revision:
-  2026-12-13: (B, mos) Översyn inför VT27, ny övning om UNION och INSERT … SELECT, ER-modellering flyttad till kmom03.
+  2026-12-13: (B, mos) Översyn inför VT27, ny övning om UNION och INSERT … SELECT, ER-modellering flyttad till kmom03, bild på rapporten.
   2026-01-23: (A, mos) Första versionen.
 ---
 
+import Figure from '@components/CustomFigure.astro';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
+import report from '@assets/kmom02/kmom02-report.png';
 
 
 
@@ -20,6 +22,16 @@ flowchart LR
     city["city<br/>Name, CountryCode"] --> join
     join --> report["Rapport<br/>land och stad på samma rad"]
 ```
+
+Uppgiften avslutas med en rapport som hämtar sina värden ur alla tre tabellerna.
+
+<Figure
+    src={report}
+    width={800}
+    height={293}
+    alt="En tabell i terminalen med land, huvudstad och officiella språk för länderna i Norden"
+    caption="Rapporten i uppgiften visar Nordens länder med huvudstad och officiella språk."
+/>
 
 
 
