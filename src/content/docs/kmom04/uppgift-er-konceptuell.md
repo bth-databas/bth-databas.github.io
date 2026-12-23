@@ -2,6 +2,7 @@
 title: "Uppgift: ER-modellering, konceptuell"
 description: "Uppgift att göra en konceptuell modellering av en databas."
 revision:
+    "2026-12-23": "(C) ER-dokumentet är er/README.md med diagram i Mermaid, kraven på databasen följer eshopens kommandon i kmom07-10."
     "2026-02-13": "(B) Förtydliga att man kan välja vad databasen skall innehålla."
     "2026-02-08": "(A) Första utgåvan."
 sidebar:
@@ -10,70 +11,58 @@ sidebar:
 
 Denna uppgift görs som en del av kmom04.
 
-Du skall jobba med databasmodellering och skapa en ER-modell av en databas.
-
-Detta är första delen av uppgiften och du skall utföra den konceptuella modelleringsfasen.
+Du skall jobba med databasmodellering och skapa en ER-modell av databasen till en eshop. Detta är första delen av uppgiften och du utför den konceptuella modelleringsfasen. I kmom05 gör du den logiska och i kmom06 den fysiska.
 
 
 
 ## Förutsättning
 
-Du kan grunderna i ER-modellering och du har tillgång till guiden "Kokbok för databasmodellering".
+Du kan grunderna i ER-modellering och har läst [Kokbok för databasmodellering](/kmom03/kokbok-databasmodellering/).
 
 
 
 ## Introduktion
 
-Du skall jobba igenom de olika faserna enligt den metod som beskrivs i kokboken.
+Du jobbar igenom kokbokens steg och dokumenterar varje steg i ER-dokumentet `er/README.md` i ditt kursrepo. Diagrammen skriver du i Mermaid (`erDiagram`), som GitHub ritar direkt när du tittar på filen. När du är klar med alla tre delarna finns hela modelleringen i dokumentet.
 
-I denna specifika uppgift skall du utföra den konceptuella modelleringsfasen. I kommande uppgifter, skall du utföra den logiska och den fysiska modelleringsfasen.
-
-Varje steg du gör (enligt kokbokens steg) skall du dokumentera i ett ER-dokument som du lämnar in som pdf. När du är klar finns samtliga delsteg dokumenterade i ditt dokument.
-
-Missa inte att dokumentera varje steg i ditt ER-dokument. 
+Den databas du modellerar är den eshop som du bygger i kmom07, kmom08 och kmom10, med kommandon i ditt program.
 
 
 
 ## Välj bas för din modellering
 
-Det finns generella krav på databasen som alla skall uppfylla, men därefter kan du anpassa databasen till ditt eget val. Du kan till exempel fylla databasen med den typ av data som du själv vill ha i databasen. På det viset kan du själv välja fokus för din databas, så länge det baseras på grundtanken om en e-shop och att det är den tabellstruktur som krävs för en eshop.
-
-Den databasmodell du nu skapar skall du senare använda för att koppla till ett terminalprogram.
+Det finns generella krav på databasen som alla skall uppfylla, därefter väljer du själv. Du bestämmer till exempel vilken typ av produkter eshopen säljer och vilka egna attribut du vill ha, så länge tabellstrukturen räcker för en eshop.
 
 
 
-## Generellt krav på databasen
+## Generella krav på databasen
 
-Databasen behöver hantera ett kundregister (kunder med kontaktdetaljer), ett produktregister (produkter med produktkod, namn, kort beskrivning och pris).
+Databasen behöver ett kundregister, kunder med namn och kontaktuppgifter, och ett produktregister, produkter med namn, beskrivning och inköpspris. En produkt kan tillhöra flera kategorier. En produkt som tas bort ur sortimentet skall finnas kvar, så att gamla ordrar och fakturor fortfarande stämmer.
 
-Databasen behöver också innehålla ett lager där man ser hur många av varje produkt som finns i lagret och en notering om var produkten ligger i lagret (vilken hylla). En och samma produkt kan vara utspridd över olika hyllor i lagret.
+Databasen behöver ett lager som visar hur många av varje produkt som finns och på vilken hylla de ligger. Hyllorna har en kod som `A100`. En och samma produkt kan ligga utspridd på flera hyllor.
 
-När kunden beställer en produkt så skapas en order som innehåller kundens detaljer tillsammans med vilka produkter som beställts och dess beställda antal.
+När kunden handlar skapas en order med orderrader: vilka produkter, hur många och priset de säljs för. Det skall gå att se när ordern skapades, uppdaterades, beställdes och skickades, så att man kan visa vilken status ordern har.
 
-Utifrån ordern skapas en plocklista som kan skickas till lagret för leverans. Plocklistan innehåller samma information som ordern, men med tillägget att varje produktrad mappas mot en lagerhylla så att lagerpersonalen kan se vilken hylla de kan hämta produkten på.
+Utifrån ordern skapas en plocklista som visar lagerpersonalen vilken hylla varje produkt kan hämtas från.
 
-När leveransen är packad så bifogas en faktura som har samma innehåll som ordern men nu med priset per produktrad och det summerade priset.
-
-Det skall finnas en logg där man kan se viktiga händelser i systemet, vad hände, när hände det. Det kan till exempel vara när order/faktura skapades eller raderades.
-
-Du kan själv välja vilken typ av produkter som din databas skall hantera.
+När ordern skickas skapas en faktura med samma rader som ordern, priset per rad och det summerade priset. Fakturan har ett förfallodatum och det syns när den betalades. Varje rad har också produktens inköpspris, så att du kan visa vinsten.
 
 
 
-## Krav - Dokumentera alla steg i ditt ER-dokument
+## Krav
 
-1. Skapa en trevlig förstasida till ditt dokument. Skriv titel och namnen på den som utfört modelleringen.
+1. Skriv kokbokens steg 1 till 6 i avsnitten "Beskrivning" och "Konceptuell modell" i `er/README.md`. Ersätt texten som står där från början.
 
-1. Lägg till en representativ bild på förstasidan.
+1. Beskrivningen (steg 1) är en text med egna ord om eshopen, som täcker de generella kraven och dina egna val.
 
-1. Skapa en innehållsförteckning som sida 2.
+1. Entiteterna (steg 2) och relationerna (steg 3) listar du, relationerna i en matris.
 
-1. Skapa en ny sida med rubrik "Konceptuell modell" och utför och dokumentera alla delsteg för den konceptuella modelleringsfasen, enligt kokbokens steg.
+1. ER-diagrammet (steg 4 till 6) skriver du i Mermaid, med kardinaliteten och därefter attributen och kandidatnycklarna. Visa diagrammet efter varje steg, eller efter steg 5 och 6 om de blir för lika.
 
-1. Generera en PDF-fil `er.pdf` av dokumentet och spara i kursrepot under `kmom/04/er.pdf`.
+1. Kontrollera på GitHub att diagrammen ritas.
 
 
 
 ## Avslutningsvis
 
-Försäkra dig om att ditt ER-dokument innehåller dokumentation av varje steg i kokboken.
+Försäkra dig om att `er/README.md` innehåller dokumentation av varje steg i den konceptuella fasen.

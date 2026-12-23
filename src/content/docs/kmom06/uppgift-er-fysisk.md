@@ -2,64 +2,47 @@
 title: "Uppgift: ER-modellering, fysisk"
 description: "Uppgift att göra en fysisk modellering av en databas."
 revision:
+    "2026-12-23": "(C) ER-dokumentet är er/README.md, DDL:en skrivs i sql/eshop/ddl.sql och API:et är eshopens kommandon."
     "2026-02-27": "(B) Lägg till krav om att visa schema.pdf, förtydliga några krav."
     "2026-02-20": "(A) Första utgåvan."
 sidebar:
     order: 0065
 ---
 
-Denna uppgift görs som en del av kmom06. Du jobbar vidare på uppgiften som du jobbat med i kmom05 och kmom04.
+Denna uppgift görs som en del av kmom06. Du jobbar vidare på uppgiften som du jobbat med i kmom04 och kmom05.
 
-Du skall jobba med databasmodellering och skapa en ER-modell av en databas.
-
-Detta är sista delen av uppgiften och du skall utföra den fysiska modelleringsfasen.
+Du skall jobba med databasmodellering och skapa en ER-modell av databasen till en eshop. Detta är sista delen av uppgiften och du utför den fysiska modelleringsfasen.
 
 
 
 ## Förutsättning
 
-Du har utfört andra delen av uppgiften och gjort en logisk ER-modell av databasen och du har sparat alla steg i dokumentet du skriver.
+Du har gjort den logiska modellen i [andra delen av uppgiften](/kmom05/uppgift-er-logisk/) och dokumenterat den i `er/README.md`.
 
 
 
 ## Introduktion
 
-Du skall jobba igenom de olika faserna enligt den metod som beskrivs i kokboken.
+Du avslutar med kokbokens två sista steg: du skriver SQL-koden som skapar databasens tabeller och listar vad databasen skall kunna göra. Tabellerna skriver du i `sql/eshop/ddl.sql`, och dokumentationen i `er/README.md`.
 
-I denna specifika uppgift skall du utföra den fysiska modelleringsfasen. Det är den avslutande delen av modelleringsuppgiften.
-
-Varje steg du gör (enligt kokbokens steg) skall du dokumentera i ett ER-dokument som du lämnar in som pdf. När du är klar finns samtliga delsteg dokumenterade i ditt dokument.
-
-Missa inte att dokumentera varje steg i ditt ER-dokument. 
+Databasen fyller du med innehåll i kmom07, när du börjar använda den på riktigt.
 
 
 
-## Krav - Dokumentera alla steg i ditt ER-dokument
+## Krav
 
-1. Fortsätt jobba i det ER-dokument du skapade i första delen av uppgiften.
+1. Skriv SQL-koden som skapar tabellerna (och eventuella vyer) i `sql/eshop/ddl.sql` (steg 9). Använd primärnycklar och främmande nycklar, och välj datatyper och `NOT NULL` med omsorg.
 
-1. Skapa en ny sida med rubrik "Fysisk modell" och utför och dokumentera alla delsteg för den fysiska modelleringsfasen, enligt kokbokens steg.
+1. Behöver du ändra något när du skriver SQL-koden så ändrar du i `ddl.sql`, du behöver inte gå tillbaka och ändra de tidigare diagrammen.
 
-1. Skapa katalogen `kmom/06/eshop/` och spara allt ditt arbete där.
+1. Kontrollera att `db reset eshop` i programmet skapar databasen, två gånger efter varandra, och att `db check` inte visar några fel.
 
-1. Generera en PDF-fil `er.pdf` av ditt kompletta dokument och spara.
+1. Skriv i avsnittet "Fysisk modell" i `er/README.md` vilka datatyper, index och andra val du gjorde, och rita det slutliga diagrammet i Mermaid så att det stämmer med `ddl.sql`. Ersätt texten som står där från början.
 
-1. Skapa filen `setup.sql` som skapar databasen `eshop` med character set och collate.
-
-1. I filen `setup.sql` lägger du till SQL dör att skapa de tabeller (och vyer) som du modellerat fram. Om du behöver ändra på något så gör du det i SQL-koden som skapar databasens schema, du behöver inte gå tillbaka och modifiera din ER-modell.
-
-1. Använd PK och FK.
-
-1. Du behöver inte lägga till INSERT-satser i `setup.sql` för att fylla databasen, det gör du i nästa kmom när du börjar använda databasen "på riktigt".
-
-1. Verifiera att du kan köra `setup.sql` minst två gånger efter varandra och databasen skapas korrekt.
-
-1. Avslutningsvis så gör du reverse engineering av din färdiga databas för att generera en ER-modell, ta en skärmdump (eller liknande) av resultatet och spara den i `schema.pdf`.
-
-Vi väntar till nästa vecka för att fylla databasen med innehåll och då börja använda den "på riktigt".
+1. Lista databasens API (steg 10) i samma avsnitt. API:et är eshopens kommandon som du gör i kmom07, kmom08 och kmom10, de visas med `help` när du valt databasen med `use eshop`. Skriv kort vilka tabeller varje kommando använder.
 
 
 
 ## Avslutningsvis
 
-Försäkra dig om att ditt ER-dokument innehåller dokumentation av varje steg i kokboken.
+Försäkra dig om att `er/README.md` innehåller dokumentation av varje steg i kokboken och att `db reset eshop` fungerar.

@@ -2,47 +2,44 @@
 title: "Uppgift: ER-modellering, logisk"
 description: "Uppgift att göra en logisk modellering av en databas."
 revision:
+    "2026-12-23": "(B) ER-dokumentet är er/README.md med diagram i Mermaid."
     "2026-02-13": "(A) Första utgåvan."
 sidebar:
     order: 0055
 ---
 
-Denna uppgift görs som en del av kmom05. Du jobbar vidare på den uppgiften som startade i kmom04.
+Denna uppgift görs som en del av kmom05. Du jobbar vidare på uppgiften som startade i kmom04.
 
-Du skall jobba med databasmodellering och skapa en ER-modell av en databas.
-
-Detta är andra delen av uppgiften och du skall utföra den logiska modelleringsfasen.
+Du skall jobba med databasmodellering och skapa en ER-modell av databasen till en eshop. Detta är andra delen av uppgiften och du utför den logiska modelleringsfasen.
 
 
 
 ## Förutsättning
 
-Du har utfört första delen av uppgiften och gjort en konceptuell ER-modell av databasen och du har sparat alla steg i dokumentet du skriver.
+Du har gjort den konceptuella modellen i [första delen av uppgiften](/kmom04/uppgift-er-konceptuell/) och dokumenterat den i `er/README.md`.
 
 
 
 ## Introduktion
 
-Du skall jobba igenom de olika faserna enligt den metod som beskrivs i kokboken.
+Du fortsätter med kokbokens steg och översätter den konceptuella modellen till tabeller i en relationsdatabas. Varje steg dokumenterar du i `er/README.md`, med diagrammen i Mermaid.
 
-I denna specifika uppgift skall du utföra den logiska modelleringsfasen. I kommande uppgift, skall du utföra den fysiska modelleringsfasen.
-
-Varje steg du gör (enligt kokbokens steg) skall du dokumentera i ett ER-dokument som du lämnar in som pdf. När du är klar finns samtliga delsteg dokumenterade i ditt dokument.
-
-Missa inte att dokumentera varje steg i ditt ER-dokument. 
+Läs de generella kraven på databasen i första delen igen. Tabellerna skall räcka till eshopens kommandon i kmom07, kmom08 och kmom10.
 
 
 
-## Krav - Dokumentera alla steg i ditt ER-dokument
+## Krav
 
-1. Fortsätt jobba i det ER-dokument du skapade i första delen av uppgiften.
+1. Skriv kokbokens steg 7 och 8 i avsnittet "Logisk modell" i `er/README.md`. Ersätt texten som står där från början.
 
-1. Skapa en ny sida med rubrik "Logisk modell" och utför och dokumentera alla delsteg för den logiska modelleringsfasen, enligt kokbokens steg.
+1. Visa hur du ändrar diagrammet så att det passar relationsmodellen (steg 7), till exempel hur många-till-många-relationer blir egna tabeller. Skriv kort varför.
 
-1. Generera en PDF-fil `er.pdf` av dokumentet och spara i kursrepot under `kmom/05/er.pdf`.
+1. Rita det logiska diagrammet i Mermaid med alla tabeller, attribut, primärnycklar (`PK`) och främmande nycklar (`FK`) (steg 8).
+
+1. Ändrar du något i den konceptuella modellen när du modellerar vidare, så uppdaterar du den och skriver vad du ändrade.
 
 
 
 ## Avslutningsvis
 
-Försäkra dig om att ditt ER-dokument innehåller dokumentation av varje steg i kokboken.
+Försäkra dig om att `er/README.md` innehåller dokumentation av varje steg i den logiska fasen.
