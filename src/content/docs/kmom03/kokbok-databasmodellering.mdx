@@ -1,0 +1,304 @@
+---
+title: "Kokbok för databasmodellering"
+description: ER-modellering i tio steg, från en beskrivning i text till SQL som skapar tabellerna.
+author: mos
+revision:
+    "2026-12-23": "(A, mos) Översatt från den generella artikeln er-modelling.md, som bygger på dbwebb:s Kokbok för databasmodellering (2008-2022). Diagrammen i Mermaid i stället för bilder."
+sidebar:
+    order: 0310
+---
+
+{/* article: er-modelling.md (~/g/doc/article), translated to Swedish. Course part: the paragraph on the course's
+ER task (er/README.md, kmom04-06) at the end of "Dokumentera modellen". */}
+
+Innan du skriver `CREATE TABLE` för en databas, oavsett storlek, bestämmer du vad den ska lagra och hur delarna hänger ihop. Det arbetet kallas databasmodellering, och ritningen du gör är ett ER-diagram (entitet och relation). Artikeln delar upp modelleringen i tre faser, konceptuell, logisk och fysisk, och ger en kokbok i tio steg som tar dig från en beskrivning i text till den SQL som skapar tabellerna.
+
+Metoden växte fram i en kurs i databasteknik vid BTH, skrevs första gången 2008 och har använts i databaskurserna sedan dess. Den bygger på ER-modellen som Peter Chen publicerade 1976 och på relationsmodellen som Edgar F. Codd beskrev 1970: tabeller, rader och nycklar.
+
+Exemplet är en liten databas med filmer, kategorier, skådespelare, bilder och betyg. Diagrammen skrivs i Mermaid (`erDiagram`), som GitHub och många dokumentationssajter ritar direkt från ett kodblock i Markdown.
+
+
+
+## Tre faser
+
+| Fas | Vem läser den | Resultatet |
+|---|---|---|
+| Konceptuell | alla som kan verksamheten, även de som inte är tekniker | en text, entiteterna, relationerna och ett ER-diagram |
+| Logisk | utvecklare | tabellerna i en relationsdatabas, med nycklar |
+| Fysisk | den databas du använder (MariaDB, PostgreSQL, ...) | SQL som skapar tabellerna, och de funktioner databasen stödjer |
+
+I den **konceptuella** fasen beskriver du databasen utan att tänka på hur den lagras. Diagrammet är ett gemensamt språk för dig och dem som vet vad systemet ska användas till, så att du tidigt får veta om du bygger rätt sak.
+
+I den **logiska** fasen har du valt en relationsdatabas. Den konceptuella modellen översätts till tabeller: många-till-många-relationer blir egna tabeller och varje tabell får en primärnyckel.
+
+I den **fysiska** fasen har du valt databasserver. Du väljer datatyper, index och annat som just den servern erbjuder, skriver SQL-koden och listar vad databasen ska kunna göra.
+
+Gränsen mellan faserna är inte skarp: ju mer du har modellerat, desto tidigare tänker du i tabeller. Stegen hjälper ändå när databasen växer, och de tar inte längre tid när du följer dem.
+
+
+
+## De tio stegen
+
+| Steg | Fas | Vad du gör |
+|---|---|---|
+| 1 | Konceptuell | Beskriv databasen i en text |
+| 2 | Konceptuell | Lista entiteterna |
+| 3 | Konceptuell | Lista relationerna, i en matris |
+| 4 | Konceptuell | Rita ett ER-diagram med entiteter och relationer |
+| 5 | Konceptuell | Lägg till kardinaliteten |
+| 6 | Konceptuell | Lägg till attributen och kandidatnycklarna |
+| 7 | Logisk | Ändra diagrammet så att det passar relationsmodellen |
+| 8 | Logisk | Lägg till primära och främmande nycklar, och attribut som behövs |
+| 9 | Fysisk | Skriv SQL-koden (DDL) som skapar tabellerna |
+| 10 | Fysisk | Lista funktionerna som databasen stödjer (dess API) |
+
+
+
+## Konceptuell modellering
+
+### 1. Beskriv databasen i en text
+
+Skriv med vanlig text vad databasen lagrar och hur den används.
+
+```text
+Vi bygger en webbplats som presenterar filmer. En film visas med information och bilder från innehållet och
+skådespelarna.
+
+Filmerna är indelade i kategorier (komedi, action, drama). För varje film lagras titel, regissör, handling, bilder
+och skådespelare. En film kan ha flera bilder och flera skådespelare.
+
+En skådespelare visas med namn, födelseår, bilder och en biografi, och en lista med filmerna hen har varit med i.
+
+Användarna kan betygsätta varje film och kommentera betyget.
+```
+
+Börja med målet, den första meningen. När du senare är osäker på om något hör hemma i modellen går du tillbaka till målet: det som inte hjälper målet är arbete som ingen har bett om.
+
+### 2. Lista entiteterna
+
+Entiteterna är de substantiv som är värda att lagra. Stryk under kandidaterna i texten och skriv ned dem i en lista. En entitet blir ofta en tabell.
+
+```text
+Film, Kategori, Bild, Skådespelare, Betyg
+```
+
+Oftast hittar du fler kandidater än du behöver. En regissör skulle kunna vara en egen entitet; målet säger inget om regissörer, så här blir den ett attribut till filmen.
+
+### 3. Lista relationerna, i en matris
+
+Relationerna är verben som binder ihop entiteterna. Skriv ned de som spelar roll för målet.
+
+```text
+En film tillhör en kategori.
+En film illustreras av bilder.
+En film har skådespelare.
+En film har betyg.
+En skådespelare visas med bilder.
+```
+
+En matris ger en överblick: en entitet på varje rad och kolumn, verbet där de möts. En relation går åt båda hållen; skriv den en gång, åt det håll som läses bäst.
+
+| | Film | Kategori | Bild | Skådespelare | Betyg |
+|---|---|---|---|---|---|
+| **Film** | | tillhör | illustreras av | har | har |
+| **Skådespelare** | | | visas med | | |
+
+### 4. Rita ett ER-diagram med entiteter och relationer
+
+Rita entiteterna som lådor och relationerna som linjer med verbet. Vilket verktyg som helst fungerar, även papper och penna. I Mermaid har en linje mellan två entiteter alltid en kardinalitet, så diagrammet i steg 4 och 5 blir samma kod.
+
+### 5. Lägg till kardinaliteten
+
+Kardinaliteten säger hur många av den ena entiteten som kan höra ihop med den andra, åt båda hållen. Läs varje relation åt båda hållen och fråga "en eller många?" och "kan det vara ingen?".
+
+```mermaid
+erDiagram
+    KATEGORI ||--|{ FILM : "har"
+    FILM ||--o{ BETYG : "har"
+    FILM ||--o{ BILD : "illustreras av"
+    FILM }|--o{ SKADESPELARE : "har"
+    SKADESPELARE }o--o{ BILD : "visas med"
+```
+
+Tecknen i varje ände är `||` exakt en, `o|` noll eller en, `|{` en eller flera och `o{` noll eller flera.
+
+| Relation | Typ | Läses |
+|---|---|---|
+| Kategori, Film | 1:N | en film har en kategori, en kategori har en eller flera filmer |
+| Film, Betyg | 1:N | en film har noll eller flera betyg, ett betyg gäller en film |
+| Film, Bild | 1:N | en film har noll eller flera bilder, en bild hör till en film |
+| Film, Skådespelare | N:M | en film har en eller flera skådespelare, en skådespelare är med i noll eller flera filmer |
+| Skådespelare, Bild | N:M | en skådespelare har noll eller flera bilder, en bild kan visa flera skådespelare |
+
+### 6. Lägg till attributen och kandidatnycklarna
+
+Lägg till vad varje entitet lagrar, hämtat ur texten i steg 1. Markera det eller de attribut som kan identifiera en rad: en kandidatnyckel. I Mermaid har ett attribut en typ och ett namn, och `PK` markerar nyckeln.
+
+```mermaid
+erDiagram
+    FILM {
+        int id PK
+        string titel
+        string regissor
+        string handling
+    }
+    SKADESPELARE {
+        string namn PK
+        int fodd
+        string biografi
+    }
+```
+
+Samma modell skrivs ofta som text, med nyckeln först:
+
+```text
+Film (id, titel, regissor, handling)
+Kategori (typ)
+Bild (fil, text)
+Skådespelare (namn, fodd, biografi)
+Betyg (id, varde, kommentar)
+```
+
+
+
+## Logisk modellering
+
+Nu vet du att databasen är en relationsdatabas, så diagrammet ändras så att det liknar tabellerna. Den som läser är en annan utvecklare.
+
+### 7. Ändra diagrammet så att det passar relationsmodellen
+
+En tabell har ett värde per cell och en rad per sak. Modellen ska därför ha:
+
+- inga många-till-många-relationer (N:M), var och en blir en egen tabell som kopplar ihop de två;
+- inga attribut med flera värden, som en lista med bilder i filmen;
+- unika rader;
+- inga relationer mellan fler än två entiteter.
+
+Film och Skådespelare får tabellen `FilmSkadespelare`, och Skådespelare och Bild får `SkadespelareBild`. En 1:N-relation blir kvar: tabellen på många-sidan får en kolumn som pekar på en-sidan. De två nya tabellerna, som läggs till listan från steg 6:
+
+```text
+FilmSkadespelare (film_id, skadespelare_namn)
+SkadespelareBild (bild_fil, skadespelare_namn)
+```
+
+### 8. Lägg till primära och främmande nycklar
+
+Varje tabell får en primärnyckel (PK), och varje kolumn som pekar på en annan tabell är en främmande nyckel (FK). Ett namn är en dålig nyckel, det kan ändras och två skådespelare kan heta samma sak, så tabellerna får ett `id` som databasen räknar upp. En tabell som kopplar ihop två andra har de två främmande nycklarna som sin primärnyckel.
+
+```mermaid
+erDiagram
+    category ||--|{ film : ""
+    film ||--o{ rating : ""
+    film ||--o{ image : ""
+    film ||--|{ film_actor : ""
+    actor ||--o{ film_actor : ""
+    actor ||--o{ actor_image : ""
+    image ||--o{ actor_image : ""
+
+    film {
+        int id PK
+        string title
+        string director
+        string plot
+        string category_type FK
+    }
+    category {
+        string type PK
+    }
+    film_actor {
+        int film_id PK, FK
+        int actor_id PK, FK
+    }
+    actor {
+        int id PK
+        string name
+        int born
+        string biography
+    }
+```
+
+Diagrammet visar fyra av tabellerna; `image`, `actor_image` och `rating` byggs på samma sätt. Här byter namnen också till databasens stil, engelska med små bokstäver och `_` (`film_actor`). Varje steg är ett val, och ofta finns det mer än ett bra svar. Gå tillbaka till målet när du är osäker; du kan ändra modellen senare, och du lär dig mer om den ju mer du använder den.
+
+
+
+## Fysisk modellering
+
+### 9. Skriv SQL-koden (DDL) som skapar tabellerna
+
+Välj en datatyp för varje attribut och skriv SQL-koden som skapar tabellerna (Data Definition Language, DDL). Primärnycklar, främmande nycklar och `NOT NULL` hör till DDL:en. En tabell skapas efter de tabeller den pekar på.
+
+```sql
+CREATE TABLE category
+(
+    type VARCHAR(20) NOT NULL,
+
+    PRIMARY KEY (type)
+);
+
+CREATE TABLE film
+(
+    id INT AUTO_INCREMENT,
+    title VARCHAR(100) NOT NULL,
+    director VARCHAR(100),
+    plot VARCHAR(400),
+    category_type VARCHAR(20) NOT NULL,
+
+    PRIMARY KEY (id),
+    FOREIGN KEY (category_type) REFERENCES category (type)
+);
+
+CREATE TABLE actor
+(
+    id INT AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    born INT,
+    biography TEXT,
+
+    PRIMARY KEY (id)
+);
+
+CREATE TABLE film_actor
+(
+    film_id INT NOT NULL,
+    actor_id INT NOT NULL,
+
+    PRIMARY KEY (film_id, actor_id),
+    FOREIGN KEY (film_id) REFERENCES film (id),
+    FOREIGN KEY (actor_id) REFERENCES actor (id)
+);
+```
+
+Det är också här du tänker på servern du använder: teckenkodningen, index för de sökningar du ska göra och standardvärden. Manualen för servern visar allt som `CREATE TABLE` kan göra.
+
+### 10. Lista funktionerna som databasen stödjer (dess API)
+
+En databas finns till för att användas. Lista vad programmen som använder den ska kunna göra: lägga till, ändra, ta bort och söka. Listan är databasens API.
+
+```text
+1. Lägg till en film.
+2. Uppdatera en film.
+3. Radera en film.
+4. Visa alla filmer.
+5. Visa en film med dess betyg.
+6. Sök bland filmerna.
+```
+
+Skriv sedan SQL-koden för varje funktion. Vyer, lagrade procedurer, funktioner och triggrar låter databasen svara i en form som ligger nära det som programmet visar, så att programmet behöver mindre kod och inte behöver känna till tabellerna. När du skriver listan märker du ofta att en tabell eller en kolumn saknas; ändra då DDL:en, det hör till steget.
+
+
+
+## Dokumentera modellen
+
+Spara det som varje steg ger i ett och samma dokument: beskrivningen, det konceptuella diagrammet, det logiska diagrammet, DDL:en och API:et. Ett sådant dokument kallas en data dictionary, och det är det som nästa utvecklare läser innan hen ändrar i databasen. En `README.md` med Mermaid-diagram bredvid SQL-filerna håller dokumentet i repot, där det uppdateras tillsammans med koden.
+
+I kursen är det dokumentet `er/README.md` i ditt kursrepo. Du gör den konceptuella modellen i kmom04, den logiska i kmom05 och den fysiska i kmom06, och modellen växer sedan med eshopen.
+
+
+
+## Läs mer
+
+- Mermaid, Entity Relationship Diagrams: https://mermaid.js.org/syntax/entityRelationshipDiagram.html
+- MariaDB, CREATE TABLE: https://mariadb.com/kb/en/create-table/
+- Wikipedia, Entity-relationship model: https://en.wikipedia.org/wiki/Entity%E2%80%93relationship_model
+- Wikipedia, Data dictionary: https://en.wikipedia.org/wiki/Data_dictionary
+- Kursboken Databasteknik (Padron-McCarthy och Risch), kapitel 2 till 6: ER-modellering, designprocessen, relationsmodellen och översättningen från ER-modellen till tabeller.

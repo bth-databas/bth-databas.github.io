@@ -138,6 +138,7 @@ export default defineConfig({
 							collapsed: true,
 							items: [
 								'kmom03/forelasning-modellera-databas-faser-och-steg',
+								'kmom03/kokbok-databasmodellering',
 								'kmom03/ovning-classicmodels',
 								'kmom03/ovning-csharp',
 								'kmom03/uppgift-csharp',
