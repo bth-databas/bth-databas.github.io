@@ -91,7 +91,10 @@ När ordern skickas skapas en faktura, som är obetald tills `invoice pay` marke
 1. `product del <product_id>` tar bort produkten med _soft delete_: raden finns kvar, men produkten är markerad som borttagen. En borttagen produkt syns inte i `product list`, men finns kvar i de ordrar där den ingår.
 1. `product deleted [search]` visar de borttagna produkterna.
 1. `product restore <product_id>` ångrar borttagningen, så att produkten syns i `product list` igen.
+1. `product edit`, `product del` och `product restore` visar produkten efteråt, som `product add`.
 1. Det blir ett fel om produkten inte finns, om den redan är borttagen vid `product del` och om den inte är borttagen vid `product restore`.
+
+En borttagen produkt som ligger i lagret eller läggs till i en order behöver du inte hantera.
 
 Ett namn med mellanslag skrivs inom citattecken, `product add 'Kopp i lera' 40`.
 
@@ -112,7 +115,7 @@ En produkt kan tillhöra noll, en eller flera kategorier. Varje kategori har ett
 
 1. `category list [search]` visar kategorierna med (minst) kolumnerna `category_id`, `short`, `title` och `products`, antalet produkter i kategorin.
 1. `category add <short> <title>` lägger till en kategori och visar den.
-1. `category link <product_id> <category_id>` kopplar produkten till kategorin. Det blir ett fel om produkten eller kategorin inte finns, eller om de redan är kopplade.
+1. `category link <product_id> <category_id>` kopplar produkten till kategorin och visar produkten med dess kategorier. Det blir ett fel om produkten eller kategorin inte finns, eller om de redan är kopplade.
 1. `product list` får kolumnen `categories` med produktens kategorier. Varje produkt visas på en rad, även när den tillhör flera kategorier, och även när den inte tillhör någon. Sökordet söker också i kategorierna.
 1. Databasen har minst tre kategorier, en produkt utan kategori, en produkt med en kategori och en produkt med två kategorier.
 
@@ -143,8 +146,8 @@ eshop> product list Kaffe
 
 En beställd order ska plockas från lagret och skickas till kunden. Plocklistan är till den som packar beställningen i en låda, den visar på vilken hylla varje produkt finns.
 
-1. `order picklist <order_id>` visar en rad per produkt i ordern med (minst) kolumnerna `product_id`, `name`, `qty` (antal i ordern), `shelf_id` (hyllan att plocka från) och `on_shelf` (antal på den hyllan). Finns produkten inte i lagret är hyllan tom.
-1. `order ship <order_id>` skickar ordern. Ordern får tidsstämpeln `shipped` och statusen `shipped`, och antalet på hyllorna i plocklistan räknas ned.
+1. `order picklist <order_id>` visar en rad per produkt i ordern med (minst) kolumnerna `product_id`, `name`, `qty` (antal i ordern), `shelf_id` (hyllan att plocka från) och `on_shelf` (antal på den hyllan). Ligger produkten på flera hyllor plockas den från hyllan där det finns flest. Finns produkten inte i lagret är hyllan tom.
+1. `order ship <order_id>` skickar ordern och visar den. Ordern får tidsstämpeln `shipped` och statusen `shipped`, och antalet på hyllorna i plocklistan räknas ned. Funktionen för orderns status från kmom07 behöver alltså känna till `shipped`.
 1. Bara en beställd order kan skickas. Det blir ett fel om ordern inte finns, inte är beställd eller redan är skickad.
 1. Databasen har ordrar med alla statusar: `created`, `updated`, `ordered` och minst två `shipped`.
 
@@ -167,13 +170,13 @@ Detta krav förutsätter att du löst krav 5.
 
 När en order skickas skapas en faktura med samma rader som ordern. Fakturan har med inköpspriset per rad, så att den visar hur mycket företaget tjänar. Det är inget kunden ser, fakturan är till för företagets controller, en faktura med "extra allt".
 
-1. `order ship` skapar fakturan. Den har ett senaste betaldatum, `due`, 30 dagar efter att den skapades.
-1. `invoice list [search]` visar fakturorna med (minst) kolumnerna `invoice_id`, `order_id`, `customer`, `created`, `due`, `paid` och `total`.
+1. `order ship` skapar fakturan och visar den, som `invoice show`, i stället för ordern. Den har ett senaste betaldatum, `due`, 30 dagar efter att den skapades.
+1. `invoice list [search]` visar fakturorna med (minst) kolumnerna `invoice_id`, `order_id`, `customer`, `created`, `due`, `paid` och `total`. Sökordet söker i fakturans och orderns id och i kundens namn.
 1. `invoice show <invoice_id>` visar tre tabeller:
-    1. fakturan med (minst) `invoice_id`, `order_id`, `customer`, när ordern skapades, `created`, `due` och `paid`,
+    1. fakturan med (minst) `invoice_id`, `order_id`, `customer`, `order_created` (när ordern skapades), `created`, `due` och `paid`,
     1. raderna med (minst) `product_id`, `name`, `qty`, `price` (försäljningspriset), `sum`, `base_price` (inköpspriset) och `profit`, vinsten på raden,
     1. summan med (minst) `total`, det kunden ska betala, och `profit`, vinsten på hela fakturan. Det ska framgå om fakturan är betald.
-1. `invoice pay <invoice_id>` markerar fakturan som betald med tiden i `paid`. Det blir ett fel om fakturan inte finns eller redan är betald.
+1. `invoice pay <invoice_id>` markerar fakturan som betald med tiden i `paid` och visar fakturan. Det blir ett fel om fakturan inte finns eller redan är betald.
 1. Databasen har minst två fakturor, en betald och en obetald.
 
 För övrigt, håll det enkelt. Undvik specialfall.
