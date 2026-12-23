@@ -2,10 +2,13 @@
 title: "Kmom08: Index och prestanda"
 description: Vi lär oss om optimering av databaser med index samt bygger lagerhantering till vår Eshop.
 revision:
+  2026-12-23: (B, mos) Lagret i kursens terminalprogram med tester, övningen med bokningsexemplet, backup med db backup, bild på terminalprogrammet.
   2026-01-01: (A, mos) Första versionen.
 ---
 
+import Figure from '@components/CustomFigure.astro';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
+import tui from '@assets/kmom08/kmom08-tui.png';
 
 
 
@@ -18,7 +21,15 @@ flowchart LR
     opt -- "nej" --> scan["Läs alla rader,<br/>full table scan"]
 ```
 
-Du bygger också ett lager till din eshop, som förberedelse inför projektet.
+Du bygger också ett lager till din eshop, med hyllor och produkterna på dem, lägger till index och tar en backup av databasen.
+
+<Figure
+    src={tui}
+    width={465}
+    height={399}
+    alt="Kursens terminalprogram där inv list A10 visar hyllorna A100 till A102 med produkterna på dem, A102 är tom, och inv add A102 3 5 lägger fem kaffebryggare på hyllan A102"
+    caption="Lagret med en tom hylla som får produkter med inv add."
+/>
 
 
 
@@ -42,7 +53,7 @@ Delar av kapitlet finns på [bokens webbplats](https://www.databasteknik.se/webb
 </TabItem>
 <TabItem label="Artiklar">
 
-* I manualen för MariaDB kan du läsa om [Optimization and Tuning](https://mariadb.com/kb/en/optimization-and-tuning/) och på vilka nivåer optimering kan göras. Kika snabbt och översiktligt för att få en känsla för möjligheterna.
+* I manualen för MariaDB kan du läsa om [Optimization and Tuning](https://mariadb.com/docs/server/ha-and-performance/optimization-and-tuning) och på vilka nivåer optimering kan göras. Kika snabbt och översiktligt för att få en känsla för möjligheterna.
 
 </TabItem>
 </Tabs>
@@ -64,8 +75,10 @@ Se till att följande frågor besvaras.
 
 * Ge en kort förklaring om hur du uppfattar begreppen "query optimizer" och "full table scan". 
 * Fanns det något extra upplysande som du tog med dig från övningen med index?
-* Hur skulle du själv sammanfatta de tips om index och prestanda som artikeln framför?
-* När du löste uppgiften, vilka index lade du till och till vilka tabeller?
+* Hur skulle du själv sammanfatta de tips om index och prestanda som övningen och föreläsningen framför?
+* När du löste uppgiften, vilka index lade du till, till vilka tabeller och varför?
+* Hur byggde du lagret, och hur fick du de tomma hyllorna att synas i `inv list`?
+* Vad är skillnaden mellan att återskapa databasen med `db reset` och med `db restore` från din backup?
 * Vilken är din TIL för detta kmom?
 
 

@@ -1,134 +1,119 @@
 ---
 title: "Uppgift: Eshop med lager"
-description: "Uppgift att fortsätta implementera delar av databasen eshop."
+description: "Uppgift att bygga ett lager med hyllor i databasen eshop, lägga till index och ta en backup."
 revision:
+    "2026-12-23": "(C) Omskriven för kursens terminalprogram i app/ med tester. Kommandona shelf list och inv list/add/del, minst tre egna index och en backup med db backup i sql/eshop/backup.sql. Borttaget: eget C#-projekt i kmom/08/Eshop, egen meny, setup.sql, eshop.puml, roslynator och mariadb-dump för hand."
     "2026-03-09": "(B) Förtydliga hur backupen tas och att det är den som används vid rättning."
     "2026-03-08": "(A) Första utgåvan."
 sidebar:
     order: 0080
 ---
 
-Denna uppgift görs som en del av kmom08. Du jobbar vidare på den databasmodell för en eshop som du skapade i kmom04-06 och den implementationen du gjort i kmom07.
+Du bygger ett lager till eshopen. Lagret består av hyllor och på varje hylla ligger produkter. Du lägger till index för de frågor som eshopen ställer och tar en backup av databasen.
 
-Du skall fortsätta implementera ditt terminalprogram och bygga vidare på din eshop.
-
-Denna uppgiften är också en del av det kommande projektet i kmom10, så den koden du skriver här kommer att vara en del av det examinerande kmom10. Det innebär att kodbasen skriver nu kommer att vara en del av din slutliga inlämning i kmom10.
+Eshopen blir klar i projektet i kmom10, så koden du skriver nu är en del av din slutliga inlämning.
 
 
 
 ## Förutsättning
 
-Du har genomfört kmom07.
+Du har gjort övningen [Index och prestanda i databas](/kmom08/ovning-index-och-prestanda/) och uppgiften [Eshop med order och orderrader](/kmom07/uppgift-eshop/) i kmom07.
 
 
 
-## Krav - CSharp
+## Krav: lagret
 
-Utför följande krav.
-
-1. Skapa ett CSharp projekt i katalogen `kmom/08/Eshop` genom att kopiera `kmom/07/Eshop`. 
-
-1. Dela upp koden i klasser. Organisera din kod så att den är DRY. Refaktorisera när det behövs.
-
-1. Koden skall passera `roslynator analyze` enligt Roslyn.
+1. Lagret är uppdelat i hyllor. Varje hylla har ett unikt id som är en bokstav följd av tre siffror, till exempel `A100`, `A101` eller `Z999`.
+1. `insert.sql` skapar minst 5 hyllor, varav minst två är tomma.
+1. En hylla kan ha flera olika produkter, och en produkt kan ligga på flera hyllor. Databasen sätter ingen gräns för hur produkterna placeras.
+1. Uppdatera den fysiska modellen i `er/README.md` när du ändrar i `ddl.sql`.
 
 
 
-## Krav - Innehåll i databasens tabeller
+## Krav: kommandon
 
-Utför följande krav.
+1. `shelf list [search]` visar hyllorna med (minst) kolumnen `shelf_id`.
+1. `inv list [search]` visar alla hyllor och produkterna på dem med (minst) kolumnerna `shelf_id`, `product_id`, `name` och `qty`. En tom hylla visas också, utan produkt.
+1. `inv list` söker (minst) i hyllans id, produktens id och produktens namn.
+1. `inv add <shelf_id> <product_id> <qty>` lägger produkten på hyllan. Ligger produkten redan där räknas antalet upp.
+1. `inv del <shelf_id> <product_id> <qty>` tar bort antalet av produkten från hyllan. Antalet kan bli negativt, då har någon räknat fel i lagret.
+1. `inv add` och `inv del` visar hyllan och produkten efteråt.
+1. Det blir ett fel om hyllan eller produkten inte finns.
 
-1. Du har sedan tidigare följande filer i katalogen `sql/` för att skapa databasen med dess schema och innehåll. Uppdatera dessa filer för att uppfylla kraven nedan.
+```text
+eshop> inv list A10
+╭──────────┬────────────┬───────────────┬──────╮
+│ shelf_id │ product_id │ name          │ qty  │
+├──────────┼────────────┼───────────────┼──────┤
+│ A100     │ 1          │ Kaffekopp     │ 50   │
+│ A100     │ 2          │ Tekanna       │ 10   │
+│ A101     │ 3          │ Kaffebryggare │ 5    │
+│ A101     │ 4          │ Mjölkskummare │ 8    │
+│ A101     │ 7          │ Termos        │ 12   │
+│ A102     │ NULL       │ NULL          │ NULL │
+╰──────────┴────────────┴───────────────┴──────╯
+                    6 rader
+eshop> inv add A102 3 5
+╭──────────┬────────────┬───────────────┬─────╮
+│ shelf_id │ product_id │ name          │ qty │
+├──────────┼────────────┼───────────────┼─────┤
+│ A102     │ 3          │ Kaffebryggare │ 5   │
+╰──────────┴────────────┴───────────────┴─────╯
+                    1 rader
+```
 
-    1. `setup.sql`
-    1. `proc.sql`
-    1. `insert.sql`
+<details>
+<summary>Tips: räkna upp antalet</summary>
 
-1. Ditt lager skall vara uppdelat i hyllor. Varje hylla har ett unikt id som är en bokstav följt av 3 siffror. Till exempel "A100", "A101" eller "Z999". När en produkt befinner sig i lagret så ligger den på en sådan hylla ("shelf"). Skapa så att det finns minst 5 hyllor i ditt lager varav minst två skall vara tomma och inte innehålla produkter.
+`INSERT ... ON DUPLICATE KEY UPDATE` lägger till raden om den inte finns och uppdaterar den annars. Det kräver en primärnyckel eller ett unikt index som säger att en produkt bara finns en gång per hylla.
 
-1. På en hylla kan man placera en eller flera produkter. Det kan finnas flera olika produkter samtidigt på en och samma hylla. Databasen skall inte sätta någon begränsning för hur man placerar produkter på lagret.
-
-1. Om det redan ligger en produkt på en hylla, och man lägger till ytterligare produkter, så skall antalet av den specifika produkten räknas upp. Tips INSERT ON DUPLICATE KEY UPDATE.
-
-1. Om man tar bort produkter från en hylla så kan det bli negativt antal, det är ok, då har någon räknat fel i lagret.
-
-1. Lägg till relevanta index till de tabeller som berörs av uppgiften. Lägg till minst tre index, förutom PK. Om du inte behöver tre index  i uppgiften, förutom PK, så leta vidare i din databasmodell och lägg till index där det behövs. Till exempel, se om förra veckans uppgift kan må bra av något index.
-
-1. Uppdatera din databasmodell i filen `sql/eshop.puml` med egen kraft eller med hjälp av din AI-kompis.
-
-1. När du är helt klar, skapa en backup av din databas och spara i `sql/backup.sql`. Läs mer om hur du [skapar (och verifierar) en backupfil](https://github.com/bth-databas/forum/discussions/9). 
-
-    ```bash title="Skapa en backup av din databas."
-    mariadb-dump                          \
-        --routines                        \
-        --triggers                        \
-        --default-character-set=utf8mb4   \
-        eshop > backup.sql
-    ```
+</details>
 
 
 
-## Krav - En menydriven applikation
+## Krav: index och collation
 
-Följande är de nya menyvalen som skall stödjas.
+1. Databasen har minst tre egna index, utöver primärnycklarna och de index som skapas för de främmande nycklarna. Ett unikt index räknas. Välj dem utifrån de frågor som kommandona ställer, i lagret eller i kmom07. Lägg dem i `ddl.sql` och skriv i den fysiska modellen i `er/README.md` varför du valde dem.
+1. Alla tabeller och kolumner har databasens collation. `db check` visar det.
+
+
+
+## Krav: backup
+
+1. När du är klar tar du en backup med `db backup` i terminalprogrammet. Den sparas i `sql/eshop/backup.sql` och committas.
+1. Backupen kan läsas in i en annan databas med `db restore` och har med tabellerna, innehållet, procedurerna, funktionerna och triggrarna.
+
+```text
+eshop> db backup
+Backup av eshop sparad i sql/eshop/backup.sql.
+eshop> db restore eshop_copy
+sql/eshop/backup.sql är inläst i databasen eshop_copy.
+```
+
+Det är backupen som visar hur din databas såg ut när du lämnade in. Ta en ny backup när du har ändrat i databasen.
+
+
+
+## Testerna
+
+Testerna för kmom08 skapar databasen `eshop_test` från dina filer i `sql/eshop/` och kör kommandona mot den. De läser också in din backup. Testerna för tidigare kursmoment ska fortfarande gå igenom.
 
 ```bash
-$ dotnet run
-shelfs <search>  - Show all shelfs or filter by <search>
-inv <search>     - Show all shelfs and the products on them, or filter by <search>
-
-inv_add <shelf_id> <product_id> <quantity> - Add products to a shelf
-inv_del <shelf_id> <product_id> <quantity> - Remove products from a shelf
+dotnet test tests --filter Kmom=08
 ```
-
-* Shelf = lagerhylla
-
-Kommandot `inv` skall visa samtliga lagerhyllor, oavsett om det ligger en produkt på dem eller om hyllan är tom.
-
-Kommandot `inv` visar produktens namn, id och antal som ligger på lagerhyllan.
-
-Kommandot `inv` filtrerar på (minst) lagerhyllans id, produktens id, produktens namn.
-
-Då får gärna lägga till fler menyval som du tycker är intressanta, det är helt ok att utöka funktionaliteten i terminalprogrammet så länge som det stödjer samtliga menyval enligt ovan.
-
-
-
-## Självtest
-
-Försäkra dig om att din backupfil fungerar. När läraren återskapar din databas så kommer följande kommando att köras.
-
-```bash
-# Gå till katalogen sql/
-mariadb eshop < backup.sql
-```
-
-Kontrollera att du även kan återskapa din databas enligt följande.
-
-```bash title="Återskapa databas"
-# Gå till katalogen sql/
-mariadb < setup.sql
-mariadb eshop < proc.sql
-mariadb eshop < insert.sql
-```
-
-Flödet ovan behöver fungera, om din backupfil inte fungerar så kan läraren välja att prova att återställa din databas från dessa filer. Det är tillåtet att dela upp din kod i fler filer och göra source på dem samt att läsa in data från till exempel csv-filer.
-
-Filerna `proc.sql` och `insert.sql` får inte innehålla ett `USE eshop` för att välja databas. Det gör att läraren får problem vid rättning.
-
-Kontrollera att databasen innehåller tillräckligt med data.
-
-Provkör därefter ditt terminalprogram i CSharp och se till att det fungerar som det skall med samtliga menyval.
-
-Kontrollera att flödet för att lägga till en produkt på en lagerhylla resulterar i rätt antal av produkten. Därefter lägga till fler av samma produkt på samma hylla och därefter plocka bort ett antal av produkten från hyllan, allt skall resultera i rätt antal av produkten på hyllan.
-
-Säkerställ att samtliga lagerhyllor visas, även de som inte har produkter på sig.
-
-Kontrollera att du har relevanta index på de tabeller som berörs av denna uppgift.
 
 
 
 ## Avslutningsvis
 
-Glöm inte kontrollera att lintern passerar.
+Prova kommandona: lägg en produkt på en tom hylla, lägg till fler av samma produkt och ta bort några. Kontrollera att antalet blir rätt och att de tomma hyllorna syns. Ta sedan backupen, kör testerna och kontrollen av inlämningen, committa och pusha.
 
-Fundera på om din kod är DRY eller om det finns delar som du kan förbättra.
+```bash
+dotnet test tests --filter Kmom=08
+bash scripts/check-submission.sh kmom08
+git add app/Commands/Eshop sql/eshop er
+git commit -m "Uppgiften eshop med lager"
+git push
+```
+
+Taggen gör du när hela kursmomentet är klart, med redovisningstexten, se [Inlämning på kmom08-sidan](/kmom08/#inlämning).
