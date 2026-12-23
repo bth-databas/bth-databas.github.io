@@ -26,7 +26,7 @@ Du har gjort övningen [Normalisera eshopens orderlista](/kmom05/ovning-normalis
 
 Du fortsätter med kokbokens steg och översätter den konceptuella modellen till tabeller i en relationsdatabas. Varje steg dokumenterar du i `er/README.md`, med diagrammen i Mermaid.
 
-Läs de generella kraven på databasen i första delen igen. Tabellerna skall räcka till eshopens kommandon i kmom07, kmom08 och kmom10.
+Läs de generella kraven på databasen i första delen igen. Tabellerna skall räcka till eshopens kommandon i kmom07, kmom08 och kmom10. Kommandona ser du med `help` i terminalprogrammet efter `use eshop`.
 
 
 

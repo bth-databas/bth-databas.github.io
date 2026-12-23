@@ -197,37 +197,34 @@ Behöver du se vad som händer i en trigger kan du skriva till en tabell med INS
 
 En BEFORE-trigger kan stoppa ändringen genom att ge ett fel med `SIGNAL`. Då görs inte INSERT, UPDATE eller DELETE.
 
-I dag kan ett saldo bli negativt. Lägg till en trigger som stoppar det.
+Ett kontonummer är fyra tecken, men i dag går det att öppna kontot `'44a4'`. Lägg till en trigger som bara släpper igenom siffror.
 
 ```sql title="sql/bank/proc.sql"
 CREATE TRIGGER account_check
-BEFORE UPDATE ON account
+BEFORE INSERT ON account
 FOR EACH ROW
 BEGIN
-    IF NEW.balance < 0 THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Saldot får inte bli mindre än 0.';
+    IF NEW.account_id NOT REGEXP '^[0-9]{4}$' THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Kontonumret ska vara fyra siffror.';
     END IF;
 END
 ;;
 ```
 
-Kör `db reset bank` och försök flytta mer pengar än Adam har.
+Kör `db reset bank` och försök öppna ett konto med en bokstav i numret.
 
 ```text
-MariaDB [bank]> CALL move_money(20, '1111', '2222');
-ERROR 1644 (45000): Saldot får inte bli mindre än 0.
-MariaDB [bank]> SELECT account_id, balance FROM account WHERE account_id IN ('1111', '2222');
-+------------+---------+
-| account_id | balance |
-+------------+---------+
-| 1111       |   10.00 |
-| 2222       |    7.00 |
-+------------+---------+
+MariaDB [bank]> INSERT INTO account (account_id, customer_id) VALUES ('44a4', 1);
+ERROR 1644 (45000): Kontonumret ska vara fyra siffror.
+MariaDB [bank]> SELECT * FROM log WHERE account_id = '44a4';
+Empty set
 ```
 
-Felet från triggern blir ett fel i proceduren, och handlern i `move_money` gör ROLLBACK. Ingenting har loggats heller, triggern är en del av samma transaktion som satsen som startade den.
+Kontot finns inte, och `account_insert` har inte loggat något. När BEFORE-triggern ger ett fel görs varken INSERT eller AFTER-triggern.
 
-Kontrollen hade kunnat ligga i proceduren. I triggern gäller den också för den som gör en egen UPDATE av ett saldo.
+Görs ändringen i en procedur blir felet från triggern ett fel i proceduren, och en handler som den i `move_money` gör ROLLBACK. Triggern är en del av samma transaktion som satsen som startade den.
+
+Kontrollen hade kunnat ligga i en procedur. I triggern gäller den också för den som gör en egen INSERT i `account`.
 
 
 
@@ -348,7 +345,7 @@ I uppgiften tar du en backup till sist, när banken är klar.
 
 ## Avslutningsvis
 
-Du har loggat ändringar med triggers, stoppat ett negativt saldo med en BEFORE-trigger, valt vad som händer när en kund tas bort och tagit en backup av databasen. I uppgiften loggar du fler händelser i banken.
+Du har loggat ändringar med triggers, stoppat ett felaktigt kontonummer med en BEFORE-trigger, valt vad som händer när en kund tas bort och tagit en backup av databasen. I uppgiften loggar du fler händelser i banken.
 
 Triggers kan hålla databasen konsistent och få saker att hända utan att klientprogrammen behöver göra något. Nackdelen är att databasen blir mer magisk. Saker händer utan att man ser det, och felsökningen blir svårare när man måste ha koll på alla triggers i bakgrunden.
 
