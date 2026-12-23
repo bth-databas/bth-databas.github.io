@@ -3,7 +3,7 @@ title: "Övning: Index och prestanda i databas"
 description: "Övning för att se hur olika index fungerar i en databas och hur de kan påverka databasens prestanda."
 author: mos
 revision:
-    "2026-12-23": "(B, mos) Bokningen i sql/booking/ med 20 000 bokningar i stället för tabellen course i mydb. Indexen sparas i ddl.sql, kortare om att logga långsamma frågor."
+    "2026-12-23": "(C, mos) På banken i sql/bank/ med 100 000 rader i loggen, från en egen fil many.sql, i stället för biljettbokning. Det unika indexet är kundens e-post. (B, mos) Bokningen i sql/booking/ med 20 000 bokningar i stället för tabellen course i mydb. Indexen sparas i ddl.sql, kortare om att logga långsamma frågor."
     "2026-03-08": "(A, mos) Första versionen utifrån en befintlig artikel https://dbwebb.se/kunskap/index-och-prestanda-i-mysql."
 sidebar:
     order: 0800
@@ -17,48 +17,60 @@ Det mesta av en databas prestanda kommer från att den läser så få rader som 
 
 ## Förutsättningar
 
-Du har gjort de tidigare övningarna med databasen `booking` i `sql/booking/`, senast [Lagrade funktioner i databas](/kmom07/ovning-lagrade-funktioner/).
+Du har gjort de tidigare övningarna med banken i `sql/bank/`, senast [Lagrade funktioner i databas](/kmom07/ovning-lagrade-funktioner/).
 
 Underlaget kommer från delen [Optimization and Indexes](https://mariadb.com/docs/server/ha-and-performance/optimization-and-tuning/optimization-and-indexes) i manualen för MariaDB.
 
-Du jobbar som tidigare: index läggs i `ddl.sql`, du kör `db reset booking` i terminalprogrammet och provar i `mariadb booking`.
+Du jobbar som tidigare: index läggs i `ddl.sql`, du kör `db reset bank` i terminalprogrammet och provar i `mariadb bank`.
 
 
 
 ## Fler rader i databasen
 
-Ett index gör ingen skillnad i en tabell med två rader. Lägg till tusen evenemang och tjugotusen bokningar sist i `insert.sql`.
+Ett index gör ingen skillnad i en tabell med fyra rader. Skapa filen `sql/bank/many.sql` med tusen kunder och konton och hundratusen rader i loggen.
 
-```sql title="sql/booking/insert.sql"
+```sql title="sql/bank/many.sql"
 --
 -- Många rader, för att prova index.
 --
-INSERT INTO event (name, seats)
-SELECT CONCAT('Föreläsning ', seq), 200 FROM seq_1_to_1000;
+INSERT INTO customer (name, email, city)
+SELECT
+    CONCAT('Kund ', seq),
+    CONCAT('kund', seq, '@example.com'),
+    ELT(1 + seq % 3, 'Karlskrona', 'Ronneby', 'Karlshamn')
+FROM seq_1_to_1000;
 
-INSERT INTO booking (event_id, name, tickets)
-SELECT 3 + seq % 1000, CONCAT('Gäst ', seq), 1 + seq % 4 FROM seq_1_to_20000;
+INSERT INTO account (account_id, customer_id, balance)
+SELECT 4000 + seq, 4 + seq, seq % 100
+FROM seq_0_to_999;
+
+INSERT INTO log (created, what, account_id, balance, amount)
+SELECT
+    NOW() - INTERVAL seq MINUTE,
+    'Saldot ändrades',
+    4000 + seq % 1000,
+    seq % 1000,
+    seq % 100
+FROM seq_1_to_100000;
 ```
 
-Tabellen `seq_1_to_1000` finns inte på riktigt. Den kommer från MariaDB:s [Sequence Storage Engine](https://mariadb.com/docs/server/server-usage/storage-engines/sequence-storage-engine), som ger en tabell med talen 1 till 1000 i kolumnen `seq`. Varje bokning får ett evenemang från 3 till 1002, ett namn och 1-4 biljetter.
+Tabellen `seq_1_to_1000` finns inte på riktigt. Den kommer från MariaDB:s [Sequence Storage Engine](https://mariadb.com/docs/server/server-usage/storage-engines/sequence-storage-engine), som ger en tabell med talen 1 till 1000 i kolumnen `seq`. Kunderna får id 4 till 1003 och kontona 4000 till 4999, ett per kund. Loggen får en rad per minut bakåt i tiden, fördelade på kontona.
 
-Kör `db reset booking` och kontrollera.
+Filen läses inte av `db reset`, den ska inte göra testerna långsamma. Läs in den själv efter `db reset bank`.
+
+```bash
+mariadb bank < sql/bank/many.sql
+```
+
+Kontrollera att raderna kom in.
 
 ```text
-MariaDB [booking]> SELECT COUNT(*) FROM event; SELECT COUNT(*) FROM booking;
-+----------+
-| COUNT(*) |
-+----------+
-|     1002 |
-+----------+
-+----------+
-| COUNT(*) |
-+----------+
-|    20000 |
-+----------+
+MariaDB [bank]> SELECT COUNT(*) FROM customer; SELECT COUNT(*) FROM account; SELECT COUNT(*) FROM log;
 ```
 
-Triggern `booking_insert` körs för varje bokning, så loggen har också fått tjugotusen rader.
+Det ska vara 1003 kunder, 1004 konton och drygt 100000 rader i loggen. Triggern `account_insert` loggade dessutom varje nytt konto.
+
+Kör du `db reset bank` igen försvinner raderna, och du läser in filen på nytt.
 
 
 
@@ -66,15 +78,15 @@ Triggern `booking_insert` körs för varje bokning, så loggen har också fått 
 
 När databasen får en fråga avgör frågeoptimeraren, _the query optimizer_, hur den ska utföras: vilka index som kan användas och i vilken ordning tabellerna ska läsas. Med `EXPLAIN` framför en SELECT ser du vilken plan den valde, utan att frågan körs.
 
-Sök efter en bokning på namnet.
+Sök efter loggen för ett konto.
 
 ```text
-MariaDB [booking]> EXPLAIN SELECT * FROM booking WHERE name = 'Gäst 42';
-+------+-------------+---------+------+---------------+------+---------+------+-------+-------------+
-| id   | select_type | table   | type | possible_keys | key  | key_len | ref  | rows  | Extra       |
-+------+-------------+---------+------+---------------+------+---------+------+-------+-------------+
-|    1 | SIMPLE      | booking | ALL  | NULL          | NULL | NULL    | NULL | 20000 | Using where |
-+------+-------------+---------+------+---------------+------+---------+------+-------+-------------+
+MariaDB [bank]> EXPLAIN SELECT * FROM log WHERE account_id = '4042';
++------+-------------+-------+------+---------------+------+---------+------+--------+-------------+
+| id   | select_type | table | type | possible_keys | key  | key_len | ref  | rows   | Extra       |
++------+-------------+-------+------+---------------+------+---------+------+--------+-------------+
+|    1 | SIMPLE      | log   | ALL  | NULL          | NULL | NULL    | NULL | 101000 | Using where |
++------+-------------+-------+------+---------------+------+---------+------+--------+-------------+
 ```
 
 Kolumnerna som säger mest är dessa.
@@ -87,7 +99,7 @@ Kolumnerna som säger mest är dessa.
 | `rows` | Ungefär hur många rader som behöver läsas. |
 | `Extra` | Mer information, `Using where` betyder att raderna filtreras med WHERE. |
 
-`type` är `ALL` och `rows` är 20000. Det är en _full table scan_: databasen läser varje rad i tabellen för att hitta en enda. Antalet i `rows` är en uppskattning, så du kan få ett något annat tal.
+`type` är `ALL` och `rows` är drygt 100000. Det är en _full table scan_: databasen läser varje rad i tabellen för att hitta de hundra som hör till kontot. Antalet i `rows` är en uppskattning, så du kan få ett något annat tal.
 
 
 
@@ -96,12 +108,12 @@ Kolumnerna som säger mest är dessa.
 Sök i stället på primärnyckeln.
 
 ```text
-MariaDB [booking]> EXPLAIN SELECT * FROM booking WHERE booking_id = 42;
-+------+-------------+---------+-------+---------------+---------+---------+-------+------+-------+
-| id   | select_type | table   | type  | possible_keys | key     | key_len | ref   | rows | Extra |
-+------+-------------+---------+-------+---------------+---------+---------+-------+------+-------+
-|    1 | SIMPLE      | booking | const | PRIMARY       | PRIMARY | 4       | const | 1    |       |
-+------+-------------+---------+-------+---------------+---------+---------+-------+------+-------+
+MariaDB [bank]> EXPLAIN SELECT * FROM log WHERE log_id = 42;
++------+-------------+-------+-------+---------------+---------+---------+-------+------+-------+
+| id   | select_type | table | type  | possible_keys | key     | key_len | ref   | rows | Extra |
++------+-------------+-------+-------+---------------+---------+---------+-------+------+-------+
+|    1 | SIMPLE      | log   | const | PRIMARY       | PRIMARY | 4       | const | 1    |       |
++------+-------------+-------+-------+---------------+---------+---------+-------+------+-------+
 ```
 
 En primärnyckel är alltid ett index, med namnet `PRIMARY`. `type` är `const`, högst en rad kan matcha, och `rows` är 1.
@@ -110,127 +122,133 @@ En primärnyckel är alltid ett index, med namnet `PRIMARY`. `type` är `const`,
 
 ## Skapa ett index
 
-Skapa ett index på kolumnen `name` och prova frågan igen.
+Skapa ett index på kolumnen `account_id` och prova frågan igen.
 
 ```text
-MariaDB [booking]> CREATE INDEX booking_name ON booking (name);
-MariaDB [booking]> EXPLAIN SELECT * FROM booking WHERE name = 'Gäst 42';
-+------+-------------+---------+------+---------------+--------------+---------+-------+------+-----------------------+
-| id   | select_type | table   | type | possible_keys | key          | key_len | ref   | rows | Extra                 |
-+------+-------------+---------+------+---------------+--------------+---------+-------+------+-----------------------+
-|    1 | SIMPLE      | booking | ref  | booking_name  | booking_name | 162     | const | 1    | Using index condition |
-+------+-------------+---------+------+---------------+--------------+---------+-------+------+-----------------------+
+MariaDB [bank]> CREATE INDEX log_account ON log (account_id);
+MariaDB [bank]> EXPLAIN SELECT * FROM log WHERE account_id = '4042';
++------+-------------+-------+------+---------------+-------------+---------+-------+------+-----------------------+
+| id   | select_type | table | type | possible_keys | key         | key_len | ref   | rows | Extra                 |
++------+-------------+-------+------+---------------+-------------+---------+-------+------+-----------------------+
+|    1 | SIMPLE      | log   | ref  | log_account   | log_account | 17      | const | 101  | Using index condition |
++------+-------------+-------+------+---------------+-------------+---------+-------+------+-----------------------+
 ```
 
-Från 20000 rader till en. `type` är `ref`, raderna slås upp via indexet.
+Från 100000 rader till 101, precis de rader som hör till kontot. `type` är `ref`, raderna slås upp via indexet.
 
 Ett index du skapar i terminalklienten försvinner vid nästa `db reset`. Lägg det i `ddl.sql`, sist eller direkt efter tabellen.
 
-```sql title="sql/booking/ddl.sql"
-CREATE INDEX booking_name ON booking (name);
+```sql title="sql/bank/ddl.sql"
+CREATE INDEX log_account ON log (account_id);
 ```
 
-Du kan också skriva indexet i CREATE TABLE, som `INDEX booking_name (name)`, på samma sätt som PRIMARY KEY.
+Du kan också skriva indexet i CREATE TABLE, som `INDEX log_account (account_id)`, på samma sätt som PRIMARY KEY.
 
 Tabellens index visar du med `SHOW INDEX` och tar bort med `DROP INDEX`.
 
 ```text
-MariaDB [booking]> SHOW INDEX FROM booking;
-+---------+------------+--------------+--------------+-------------+-----------+-------------+-...
-| Table   | Non_unique | Key_name     | Seq_in_index | Column_name | Collation | Cardinality | ...
-+---------+------------+--------------+--------------+-------------+-----------+-------------+-...
-| booking |          0 | PRIMARY      |            1 | booking_id  | A         |       20000 | ...
-| booking |          1 | event_id     |            1 | event_id    | A         |        1000 | ...
-| booking |          1 | booking_name |            1 | name        | A         |       20000 | ...
-+---------+------------+--------------+--------------+-------------+-----------+-------------+-...
+MariaDB [bank]> SHOW INDEX FROM log;
++-------+------------+-------------+--------------+-------------+-----------+-------------+-...
+| Table | Non_unique | Key_name    | Seq_in_index | Column_name | Collation | Cardinality | ...
++-------+------------+-------------+--------------+-------------+-----------+-------------+-...
+| log   |          0 | PRIMARY     |            1 | log_id      | A         |      100050 | ...
+| log   |          1 | log_account |            1 | account_id  | A         |        2041 | ...
++-------+------------+-------------+--------------+-------------+-----------+-------------+-...
 ```
 
 ```sql
-DROP INDEX booking_name ON booking;
+DROP INDEX log_account ON log;
 ```
 
-`SHOW CREATE TABLE booking` visar också indexen, som en del av tabellens definition.
+`SHOW CREATE TABLE log` visar också indexen, som en del av tabellens definition. `Cardinality` är en uppskattning av hur många olika värden kolumnen har.
 
 
 
 ## Främmande nyckel och JOIN
 
-I `SHOW INDEX` finns ett index `event_id` som du inte skapat. MariaDB skapar ett index för varje främmande nyckel, om det inte redan finns ett. Det används när du söker på evenemanget och i en JOIN.
+Titta på indexen i tabellen `account`.
 
 ```text
-MariaDB [booking]> EXPLAIN SELECT e.name, b.name, b.tickets
-    -> FROM booking AS b JOIN event AS e ON e.event_id = b.event_id
-    -> WHERE e.name = 'Föreläsning 7';
-+------+-------------+-------+------+---------------+----------+---------+--------------------+------+-------------+
-| id   | select_type | table | type | possible_keys | key      | key_len | ref                | rows | Extra       |
-+------+-------------+-------+------+---------------+----------+---------+--------------------+------+-------------+
-|    1 | SIMPLE      | e     | ALL  | PRIMARY       | NULL     | NULL    | NULL               | 1002 | Using where |
-|    1 | SIMPLE      | b     | ref  | event_id      | event_id | 4       | booking.e.event_id | 20   |             |
-+------+-------------+-------+------+---------------+----------+---------+--------------------+------+-------------+
+MariaDB [bank]> SHOW INDEX FROM account;
++---------+------------+-------------+--------------+-------------+-----------+-------------+-...
+| Table   | Non_unique | Key_name    | Seq_in_index | Column_name | Collation | Cardinality | ...
++---------+------------+-------------+--------------+-------------+-----------+-------------+-...
+| account |          0 | PRIMARY     |            1 | account_id  | A         |        1004 | ...
+| account |          1 | customer_id |            1 | customer_id | A         |        1004 | ...
++---------+------------+-------------+--------------+-------------+-----------+-------------+-...
 ```
 
-En JOIN ger en rad per tabell. Optimeraren läser först alla evenemang för att hitta namnet, och hittar sedan bokningarna via indexet `event_id`, ungefär 20 för varje evenemang. Det är sökningen på `event.name` som saknar index.
+Där finns ett index `customer_id` som du inte skapat. MariaDB skapar ett index för varje främmande nyckel, om det inte redan finns ett. Det används när du söker på kunden och i en JOIN.
+
+```text
+MariaDB [bank]> EXPLAIN SELECT c.name, a.account_id, a.balance
+    -> FROM customer AS c JOIN account AS a ON a.customer_id = c.customer_id
+    -> WHERE c.name = 'Kund 42';
++------+-------------+-------+--------+---------------+---------+---------+--------------------+------+-------------+
+| id   | select_type | table | type   | possible_keys | key     | key_len | ref                | rows | Extra       |
++------+-------------+-------+--------+---------------+---------+---------+--------------------+------+-------------+
+|    1 | SIMPLE      | a     | ALL    | customer_id   | NULL    | NULL    | NULL               | 1004 |             |
+|    1 | SIMPLE      | c     | eq_ref | PRIMARY       | PRIMARY | 4       | bank.a.customer_id | 1    | Using where |
++------+-------------+-------+--------+---------------+---------+---------+--------------------+------+-------------+
+```
+
+En JOIN ger en rad per tabell. Optimeraren läser alla konton och slår upp kunden till varje konto via primärnyckeln, `eq_ref` betyder att det är exakt en rad. Det är sökningen på `customer.name` som saknar index, så optimeraren hittar ingen bättre början.
 
 
 
 ## Unikt index
 
-Två evenemang ska inte ha samma namn. Ett unikt index är både ett index och en regel: databasen tillåter inte två rader med samma värde.
+I kmom04 gjorde du kundens e-post `UNIQUE`. Ett unikt index är både ett index och en regel: databasen tillåter inte två rader med samma värde, det var därför du fick fel 1062. Indexet syns i `SHOW INDEX FROM customer` med namnet `email`.
 
-```sql title="sql/booking/ddl.sql"
-CREATE UNIQUE INDEX event_name ON event (name);
-```
-
-Kör `db reset booking` och prova JOIN-frågan igen.
+Sök på e-posten i stället för namnet.
 
 ```text
-+------+-------------+-------+-------+--------------------+------------+---------+-------+------+-------------+
-| id   | select_type | table | type  | possible_keys      | key        | key_len | ref   | rows | Extra       |
-+------+-------------+-------+-------+--------------------+------------+---------+-------+------+-------------+
-|    1 | SIMPLE      | e     | const | PRIMARY,event_name | event_name | 162     | const | 1    | Using index |
-|    1 | SIMPLE      | b     | ref   | event_id           | event_id   | 4       | const | 20   |             |
-+------+-------------+-------+-------+--------------------+------------+---------+-------+------+-------------+
+MariaDB [bank]> EXPLAIN SELECT c.name, a.account_id, a.balance
+    -> FROM customer AS c JOIN account AS a ON a.customer_id = c.customer_id
+    -> WHERE c.email = 'kund42@example.com';
++------+-------------+-------+-------+---------------+-------------+---------+-------+------+-------+
+| id   | select_type | table | type  | possible_keys | key         | key_len | ref   | rows | Extra |
++------+-------------+-------+-------+---------------+-------------+---------+-------+------+-------+
+|    1 | SIMPLE      | c     | const | PRIMARY,email | email       | 323     | const | 1    |       |
+|    1 | SIMPLE      | a     | ref   | customer_id   | customer_id | 4       | const | 1    |       |
++------+-------------+-------+-------+---------------+-------------+---------+-------+------+-------+
 ```
 
-Nu läses en rad i `event` och 20 i `booking`, i stället för 1002 och 20. Försöker du lägga till ett evenemang med ett namn som redan finns får du ett fel.
-
-```text
-MariaDB [booking]> INSERT INTO event (name, seats) VALUES ('Föreläsning 7', 10);
-ERROR 1062 (23000): Duplicate entry 'Föreläsning 7' for key 'event_name'
-```
+Nu läses en rad i `customer` och en i `account`, i stället för 1004 och 1. Ordningen har också vänts: optimeraren börjar med den tabell där den hittar minst rader.
 
 
 
 ## Söka med LIKE
 
-Ett index på en sträng är sorterat från första tecknet, som orden i en ordlista. Det fungerar när början av strängen är känd. Lägg tillbaka indexet `booking_name` om du tog bort det.
+Ett index på en sträng är sorterat från första tecknet, som orden i en ordlista. Det fungerar när början av strängen är känd. Skapa ett index på kundens namn.
 
 ```text
-MariaDB [booking]> EXPLAIN SELECT * FROM booking WHERE name LIKE 'Gäst 42%';
-+------+-------------+---------+-------+---------------+--------------+---------+------+------+-----------------------+
-| id   | select_type | table   | type  | possible_keys | key          | key_len | ref  | rows | Extra                 |
-+------+-------------+---------+-------+---------------+--------------+---------+------+------+-----------------------+
-|    1 | SIMPLE      | booking | range | booking_name  | booking_name | 162     | NULL | 111  | Using index condition |
-+------+-------------+---------+-------+---------------+--------------+---------+------+------+-----------------------+
+MariaDB [bank]> CREATE INDEX customer_name ON customer (name);
+MariaDB [bank]> EXPLAIN SELECT * FROM customer WHERE name LIKE 'Kund 42%';
++------+-------------+----------+-------+---------------+---------------+---------+------+------+-----------------------+
+| id   | select_type | table    | type  | possible_keys | key           | key_len | ref  | rows | Extra                 |
++------+-------------+----------+-------+---------------+---------------+---------+------+------+-----------------------+
+|    1 | SIMPLE      | customer | range | customer_name | customer_name | 162     | NULL | 11   | Using index condition |
++------+-------------+----------+-------+---------------+---------------+---------+------+------+-----------------------+
 ```
 
 `type` är `range`, ett intervall i indexet läses. Söker du på slutet av strängen kan indexet inte användas, och det blir en full table scan igen.
 
 ```text
-MariaDB [booking]> EXPLAIN SELECT * FROM booking WHERE name LIKE '%42';
-+------+-------------+---------+------+---------------+------+---------+------+-------+-------------+
-| id   | select_type | table   | type | possible_keys | key  | key_len | ref  | rows  | Extra       |
-+------+-------------+---------+------+---------------+------+---------+------+-------+-------------+
-|    1 | SIMPLE      | booking | ALL  | NULL          | NULL | NULL    | NULL | 20000 | Using where |
-+------+-------------+---------+------+---------------+------+---------+------+-------+-------------+
+MariaDB [bank]> EXPLAIN SELECT * FROM customer WHERE name LIKE '%42';
++------+-------------+----------+------+---------------+------+---------+------+------+-------------+
+| id   | select_type | table    | type | possible_keys | key  | key_len | ref  | rows | Extra       |
++------+-------------+----------+------+---------------+------+---------+------+------+-------------+
+|    1 | SIMPLE      | customer | ALL  | NULL          | NULL | NULL    | NULL | 1003 | Using where |
++------+-------------+----------+------+---------------+------+---------+------+------+-------------+
 ```
 
-Samma sak händer om kolumnen används i en funktion, som `WHERE LEFT(name, 7) = 'Gäst 42'`. Databasen måste räkna fram funktionen för varje rad.
+Samma sak händer om kolumnen används i en funktion, som `WHERE LEFT(name, 7) = 'Kund 42'`. Databasen måste räkna fram funktionen för varje rad.
 
 <details>
 <summary>Vad betyder "Using index" i Extra?</summary>
 
-Frågar du bara efter kolumner som finns i indexet, till exempel `SELECT name FROM booking WHERE name LIKE 'Gäst 42%'`, står det `Using index`. Då behöver databasen inte läsa tabellen alls, svaret finns i indexet.
+Frågar du bara efter kolumner som finns i indexet, till exempel `SELECT name FROM customer WHERE name LIKE 'Kund 42%'`, står det `Using index`. Då behöver databasen inte läsa tabellen alls, svaret finns i indexet.
 
 </details>
 
@@ -240,24 +258,35 @@ För att söka på ord var som helst i en text finns ett [FULLTEXT-index](https:
 
 ## Index på ett tal
 
-Prova ett index på antalet biljetter.
+Prova ett index på beloppet i loggen.
 
 ```text
-MariaDB [booking]> CREATE INDEX booking_tickets ON booking (tickets);
-MariaDB [booking]> EXPLAIN SELECT * FROM booking WHERE tickets > 3;
-+------+-------------+---------+------+-----------------+------+---------+------+-------+-------------+
-| id   | select_type | table   | type | possible_keys   | key  | key_len | ref  | rows  | Extra       |
-+------+-------------+---------+------+-----------------+------+---------+------+-------+-------------+
-|    1 | SIMPLE      | booking | ALL  | booking_tickets | NULL | NULL    | NULL | 20000 | Using where |
-+------+-------------+---------+------+-----------------+------+---------+------+-------+-------------+
+MariaDB [bank]> CREATE INDEX log_amount ON log (amount);
+MariaDB [bank]> EXPLAIN SELECT * FROM log WHERE amount > 10;
++------+-------------+-------+------+---------------+------+---------+------+--------+-------------+
+| id   | select_type | table | type | possible_keys | key  | key_len | ref  | rows   | Extra       |
++------+-------------+-------+------+---------------+------+---------+------+--------+-------------+
+|    1 | SIMPLE      | log   | ALL  | log_amount    | NULL | NULL    | NULL | 100050 | Using where |
++------+-------------+-------+------+---------------+------+---------+------+--------+-------------+
 ```
 
-Indexet finns i `possible_keys` men används inte. En fjärdedel av bokningarna har fyra biljetter, och då är det snabbare att läsa hela tabellen än att hoppa mellan indexet och tabellen för var fjärde rad. Optimeraren gör en uppskattning och väljer det som verkar billigast.
+Indexet finns i `possible_keys` men används inte. Nio av tio rader har ett belopp över 10, och då är det snabbare att läsa hela tabellen än att hoppa mellan indexet och tabellen för nästan varje rad. Optimeraren gör en uppskattning och väljer det som verkar billigast.
 
-Ett index gör mest nytta på en kolumn med många olika värden, där en sökning ger få rader. Ta bort indexet igen.
+Fråga efter de största beloppen i stället.
+
+```text
+MariaDB [bank]> EXPLAIN SELECT * FROM log WHERE amount > 98;
++------+-------------+-------+-------+---------------+------------+---------+------+------+-----------------------+
+| id   | select_type | table | type  | possible_keys | key        | key_len | ref  | rows | Extra                 |
++------+-------------+-------+-------+---------------+------------+---------+------+------+-----------------------+
+|    1 | SIMPLE      | log   | range | log_amount    | log_amount | 6       | NULL | 1000 | Using index condition |
++------+-------------+-------+-------+---------------+------------+---------+------+------+-----------------------+
+```
+
+Nu ger sökningen få rader och indexet används. Ett index gör mest nytta på en kolumn med många olika värden, där en sökning ger få rader. Ta bort indexet igen.
 
 ```sql
-DROP INDEX booking_tickets ON booking;
+DROP INDEX log_amount ON log;
 ```
 
 
@@ -267,18 +296,20 @@ DROP INDEX booking_tickets ON booking;
 Ett index tar plats och måste uppdateras vid varje INSERT, UPDATE och DELETE. Du ser storleken i `information_schema`.
 
 ```text
-MariaDB [booking]> SELECT table_name, ROUND(data_length / 1024) AS data_kb, ROUND(index_length / 1024) AS index_kb
-    -> FROM information_schema.tables WHERE table_schema = 'booking';
+MariaDB [bank]> SELECT table_name, ROUND(data_length / 1024) AS data_kb, ROUND(index_length / 1024) AS index_kb
+    -> FROM information_schema.tables WHERE table_schema = 'bank';
 +------------+---------+----------+
 | table_name | data_kb | index_kb |
 +------------+---------+----------+
-| booking    |    1552 |     1088 |
-| event      |      80 |       48 |
-| log        |    2576 |        0 |
+| account    |      64 |       16 |
+| customer   |      96 |      112 |
+| item       |      16 |       32 |
+| log        |    6672 |     5152 |
+| product    |      16 |        0 |
 +------------+---------+----------+
 ```
 
-Indexen på `booking` är nästan lika stora som tabellen. Skapa index för de frågor du faktiskt ställer, inte på alla kolumner.
+Indexen på `log` är nästan lika stora som tabellen. Skapa index för de frågor du faktiskt ställer, inte på alla kolumner. Siffrorna uppdateras inte direkt, så du kan få andra tal.
 
 
 
@@ -287,15 +318,15 @@ Indexen på `booking` är nästan lika stora som tabellen. Skapa index för de f
 `EXPLAIN` visar planen men kör inte frågan. `ANALYZE` kör frågan och visar dessutom hur många rader som faktiskt lästes, i `r_rows`.
 
 ```text
-MariaDB [booking]> ANALYZE SELECT * FROM booking WHERE name LIKE '%42';
-+------+-------------+---------+------+---------------+------+---------+------+-------+----------+----------+------------+-------------+
-| id   | select_type | table   | type | possible_keys | key  | key_len | ref  | rows  | r_rows   | filtered | r_filtered | Extra       |
-+------+-------------+---------+------+---------------+------+---------+------+-------+----------+----------+------------+-------------+
-|    1 | SIMPLE      | booking | ALL  | NULL          | NULL | NULL    | NULL | 20000 | 20000.00 |   100.00 |       1.00 | Using where |
-+------+-------------+---------+------+---------------+------+---------+------+-------+----------+----------+------------+-------------+
+MariaDB [bank]> ANALYZE SELECT * FROM log WHERE what LIKE '%4042%';
++------+-------------+-------+------+---------------+------+---------+------+--------+-----------+----------+------------+-------------+
+| id   | select_type | table | type | possible_keys | key  | key_len | ref  | rows   | r_rows    | filtered | r_filtered | Extra       |
++------+-------------+-------+------+---------------+------+---------+------+--------+-----------+----------+------------+-------------+
+|    1 | SIMPLE      | log   | ALL  | NULL          | NULL | NULL    | NULL | 100050 | 101000.00 |   100.00 |       0.00 | Using where |
++------+-------------+-------+------+---------------+------+---------+------+--------+-----------+----------+------------+-------------+
 ```
 
-Tjugotusen rader går fort ändå. Det är när tabellerna växer till miljoner rader, och frågorna körs många gånger i sekunden, som en full table scan märks.
+Alla rader lästes för att hitta en enda, raden där kontot 4042 öppnades. Kommandot `log list` i banken söker på samma sätt, och det märks inte med hundratusen rader. Det är när tabellerna växer till miljoner rader, och frågorna körs många gånger i sekunden, som en full table scan märks.
 
 En databasserver kan logga de frågor som tar lång tid, i [Slow Query Log](https://mariadb.com/docs/server/server-management/server-monitoring-logs/slow-query-log). Det är ett vanligt sätt att hitta de frågor som behöver ett index i en databas i drift.
 
@@ -303,6 +334,6 @@ En databasserver kan logga de frågor som tar lång tid, i [Slow Query Log](http
 
 ## Avslutningsvis
 
-Du har sett hur frågeoptimeraren väljer mellan en full table scan och ett index, och hur du läser planen med EXPLAIN. Primärnyckeln och de främmande nycklarna har index från början. Övriga index lägger du till för de frågor du ställer, i `ddl.sql`.
+Du har sett hur frågeoptimeraren väljer mellan en full table scan och ett index, och hur du läser planen med EXPLAIN. Primärnyckeln, de främmande nycklarna och `UNIQUE` har index från början. Övriga index lägger du till för de frågor du ställer, i `ddl.sql`.
 
-Committa filerna i `sql/booking/`.
+Committa filerna i `sql/bank/`, med `many.sql`.

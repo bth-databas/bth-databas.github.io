@@ -2,6 +2,7 @@
 title: "Kmom04: ER konceptuell + Transaktioner"
 description: Påbörja ER-modellering och titta på konceptet med transaktioner.
 revision:
+  2026-12-23: (C, mos) Övningen Skapa databasen bank (CREATE TABLE, INSERT, UPDATE, DELETE), transaktionsövningen på banken.
   2026-12-22: (B, mos) Banken i kursens terminalprogram med tester, övningen med ett eget bokningsexempel, övningen CSharp med transaktioner borttagen, bild på terminalprogrammet.
   2026-02-08: (A, mos) Första versionen.
 ---
@@ -12,7 +13,7 @@ import tui from '@assets/kmom04/kmom04-tui.png';
 
 
 
-Veckan handlar om transaktioner. Du flyttar pengar mellan två konton och ser till att antingen båda ändringarna sparas eller ingen av dem, med COMMIT och ROLLBACK. Det är grunden i det som kallas ACID. Sedan bygger du en bank i kursens terminalprogram, där kommandona flyttar pengar mellan konton i en transaktion.
+Veckan handlar om att bygga en databas och om transaktioner. Du skapar databasen bank med tabeller, nycklar och innehåll, och ändrar innehållet med INSERT, UPDATE och DELETE. Sedan flyttar du pengar mellan två konton och ser till att antingen båda ändringarna sparas eller ingen av dem, med COMMIT och ROLLBACK. Det är grunden i det som kallas ACID. Sedan bygger du en bank i kursens terminalprogram, där kommandona flyttar pengar mellan konton i en transaktion.
 
 Adam skickar 1.5 bitcoin till Eva, som i uppgiften.
 
@@ -32,7 +33,7 @@ sequenceDiagram
     end
 ```
 
-Du gör också den konceptuella ER-modellen, den första av tre faser i en modelleringsuppgift som fortsätter i kmom05 och kmom06.
+Du gör också den konceptuella ER-modellen av eshopen, den första av tre faser i en modelleringsuppgift som fortsätter i kmom05 och kmom06. Banken är den lilla databasen där du lär dig hantverket, eshopen den större som du modellerar och sedan bygger i kmom07-10.
 
 I banken flyttar kommandot pengar i en transaktion, och ett konto som inte finns ger ett fel utan att något saldo ändras.
 
@@ -77,6 +78,7 @@ Delar av kapitlen finns på [bokens webbplats](https://www.databasteknik.se/webb
 
 ## Övningar & Uppgifter
 
+1. Övning: [Skapa databasen bank](/kmom04/ovning-skapa-databas/) visar hur du skapar tabeller med nycklar och regler och ändrar innehållet med INSERT, UPDATE och DELETE.
 1. Övning: [Transaktioner i databas](/kmom04/ovning-transaktioner/) visar grunderna i hur du använder transaktioner i databasen.
 1. Uppgift, som redovisas: [CSharp bank med transaktioner](/kmom04/uppgift-csharp/).
 1. Uppgift, som redovisas: [ER-modellering, konceptuell](/kmom04/uppgift-er-konceptuell/).
@@ -89,6 +91,7 @@ Skriv din redovisningstext i `report/kmom04.md` i ditt kursrepo. Reflektera öve
 
 Se till att följande frågor besvaras.
 
+* Hur gick det att skapa databasen bank? Vilken nytta gör reglerna i tabellerna, som `NOT NULL`, `UNIQUE` och `FOREIGN KEY`?
 * Hur gick det att förstå konceptet transaktioner i databas?
 * Hur gick det att skriva transaktionen i C# med `Db.Transaction`? Vad händer med saldona när något av kontona inte finns?
 * Berätta om ER-modelleringen så här långt i kursen, är modelleringsbiten något som hjälper din förståelse för hur databasen byggs upp?

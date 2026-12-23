@@ -2,7 +2,7 @@
 title: "Kmom06: ER fysisk + Triggers"
 description: Avsluta ER-modelleringen och lär dig om begreppet triggers.
 revision:
-  2026-12-23: (B, mos) Banken i kursens terminalprogram med triggrar och backup, övningen med ett eget bokningsexempel, bild på terminalprogrammet.
+  2026-12-23: (C, mos) Övningen med triggers görs på banken och har ett avsnitt om ON DELETE, som används i den fysiska modellen av eshopen. (B, mos) Banken i kursens terminalprogram med triggrar och backup, övningen med ett eget bokningsexempel, bild på terminalprogrammet.
   2026-02-20: (A, mos) Första versionen.
 ---
 
@@ -31,7 +31,7 @@ I banken kan kunderna sälja och köpa saker av varandra, triggrar loggar ändri
     caption="Eva köper en sak och triggrarna har loggat vad som hände."
 />
 
-Du avslutar ER-modelleringen med den fysiska modellen och skriver SQL-koden som skapar databasens schema.
+Du avslutar ER-modelleringen med den fysiska modellen och skriver SQL-koden som skapar databasens schema. I banken provar du vad som händer med en främmande nyckel när raden den pekar på tas bort, och i eshopen väljer du det för varje främmande nyckel.
 
 
 
@@ -62,7 +62,7 @@ Läs i kursboken Databasteknik:
 
 ## Övningar & Uppgifter
 
-1. Övning: [Triggers i databas](/kmom06/ovning-triggers/) visar vad triggers är och vad du kan göra med dem.
+1. Övning: [Triggers i databas](/kmom06/ovning-triggers/) visar vad triggers är och vad du kan göra med dem, och hur du väljer vad som händer med en främmande nyckel med `ON DELETE`.
 1. Uppgift, som redovisas: [CSharp bank med triggers](/kmom06/uppgift-csharp/).
 1. Uppgift, som redovisas: [ER-modellering, fysisk](/kmom06/uppgift-er-fysisk/).
 
@@ -78,6 +78,7 @@ Se till att följande frågor besvaras.
 * Hur gick det att ta en backup av databasen och läsa tillbaka den? Varför är det viktigt att prova att backupen går att återställa?
 * Hur är din syn på att "programmera" med triggers i databasen, jämför med att skriva motsvarande kod i klienten eller i en lagrad procedur?
 * Skriv ett kort stycke (2-5 meningar) om triggers där du förklarar begreppen (fördel, nackdel, användningsområde) för en som inte är insatt.
+* Hur valde du `ON DELETE` för de främmande nycklarna i eshopen?
 * Hur vill du sammanfatta ditt arbete med ER-uppgiften, nu när du är klar med den efter tre veckors arbete? Blev det en bra databas?
 * Vilken är din TIL för detta kmom?
 

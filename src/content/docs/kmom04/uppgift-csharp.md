@@ -2,7 +2,7 @@
 title: "Uppgift: CSharp bank med transaktioner"
 description: "Uppgift att bygga en bank i kursens terminalprogram, där pengar flyttas mellan konton i en transaktion."
 revision:
-    "2026-12-23": "(C) Förtydligat att varje tx.Query ger en tabell."
+    "2026-12-23": "(D) Databasen bank byggs i övningen Skapa databasen bank. (C) Förtydligat att varje tx.Query ger en tabell."
     "2026-12-22": "(B) Omskriven för kursens terminalprogram i app/ med tester. Databasen i sql/bank/, transaktionen med Db.Transaction. Borttaget: egen meny, kommandot move utan argument, bank.puml och tipsen i forumet."
     "2026-02-08": "(A) Första utgåvan."
 sidebar:
@@ -17,13 +17,13 @@ Banken fortsätter i kmom05 och kmom06, där du flyttar transaktionen in i datab
 
 ## Förutsättning
 
-Du har gjort övningen [Transaktioner i databas](/kmom04/ovning-transaktioner/) och uppgiften i kmom03, så att du vet hur ett kommando skrivs i `app/`.
+Du har gjort övningarna [Skapa databasen bank](/kmom04/ovning-skapa-databas/) och [Transaktioner i databas](/kmom04/ovning-transaktioner/), och uppgiften i kmom03, så att du vet hur ett kommando skrivs i `app/`.
 
 
 
 ## Krav: databasen bank
 
-Tabellerna skriver du i `sql/bank/ddl.sql` och innehållet i `sql/bank/insert.sql`. Filerna finns i kursrepot, med en kommentar överst. Databasen skapar du med `db reset bank` i terminalprogrammet, och testerna skapar en egen kopia, `bank_test`, från samma filer.
+Tabellerna och innehållet skrev du i övningen, i `sql/bank/ddl.sql` och `sql/bank/insert.sql`. Databasen skapar du med `db reset bank` i terminalprogrammet, och testerna skapar en egen kopia, `bank_test`, från samma filer.
 
 1. Tabellen `customer` har kunderna, med (minst) ett id, namn, e-post och ort.
 1. Tabellen `account` har bankkontona. Ett konto har ett id på fyra tecken, till exempel `1111`, och ett saldo med två decimaler. Ett konto tillhör en kund och en kund kan ha flera konton.

@@ -1,0 +1,229 @@
+---
+title: "Övning: Skapa databasen bank"
+description: "Övning i att skapa tabeller med CREATE TABLE och ändra innehållet med INSERT, UPDATE och DELETE."
+author: mos
+revision:
+    "2026-12-23": "(A, mos) Första versionen. Hantverket att bygga en databas, på banken som uppgifterna fortsätter med i kmom04-08."
+sidebar:
+    order: 0390
+---
+
+Hittills har du ställt frågor mot databaser som redan fanns. Nu bygger du en egen, databasen `bank`, med tabeller, nycklar och innehåll. Det är samma bank som du bygger vidare på i uppgifterna i kmom04-08, så filerna du skriver i övningen är början på uppgiften.
+
+Samtidigt modellerar du eshopen enligt kokboken. Banken är den lilla databasen där du lär dig hantverket, eshopen den större som du modellerar från början. Du får gärna låna tabeller och lösningar från banken när du senare skriver eshopens tabeller.
+
+
+
+## Förutsättningar
+
+Du har MariaDB och kursens terminalprogram igång, se kmom03. Kapitel 5 i kursboken, Relationsmodellen, ger bakgrunden till tabeller och nycklar.
+
+
+
+## Filerna i sql/bank
+
+Databasen skrivs i filer i `sql/bank/` i kursrepot. Filerna finns redan, med en kommentar överst.
+
+| Fil | Innehåll |
+|-----|----------|
+| `ddl.sql` | tabellerna, `CREATE TABLE` (DDL, Data Definition Language) |
+| `proc.sql` | procedurer, funktioner och triggrar, från kmom05 |
+| `insert.sql` | innehållet, `INSERT` |
+
+Kommandot `db reset bank` i terminalprogrammet tar bort databasen `bank`, skapar den på nytt och läser in de tre filerna i den ordningen. Du kan alltså köra det hur många gånger som helst, och filerna behöver varken `DROP TABLE` eller `USE`.
+
+Sättet att jobba är: skriv i filen, kör `db reset bank`, titta på resultatet i terminalklienten med `mariadb bank`. Det du provar i terminalklienten och inte vill spara tar `db reset bank` bort.
+
+
+
+## Tabellen customer
+
+Skriv tabellen för bankens kunder i `ddl.sql`.
+
+```sql title="sql/bank/ddl.sql"
+--
+-- Banken: tabeller.
+--
+CREATE TABLE customer
+(
+    customer_id INT AUTO_INCREMENT,
+    name VARCHAR(40) NOT NULL,
+    email VARCHAR(80),
+    city VARCHAR(40),
+
+    PRIMARY KEY (customer_id),
+    UNIQUE (email)
+);
+```
+
+Varje kolumn har ett namn och en datatyp.
+
+| Datatyp | Används till |
+|---------|--------------|
+| `INT` | heltal, till exempel ett id eller ett antal |
+| `DECIMAL(10, 2)` | tal med ett bestämt antal decimaler, till exempel pengar. 10 siffror varav 2 decimaler. |
+| `VARCHAR(40)` | text, högst 40 tecken |
+| `CHAR(4)` | text med exakt 4 tecken, till exempel ett kontonummer |
+| `DATE`, `DATETIME` | ett datum, ett datum och en tid |
+
+Efter datatypen kommer reglerna för kolumnen. `NOT NULL` betyder att kolumnen måste ha ett värde, och `AUTO_INCREMENT` att databasen själv ger nästa nummer om du inte anger något. Sist kommer reglerna för tabellen: primärnyckeln, `PRIMARY KEY`, som identifierar varje rad, och `UNIQUE`, som säger att två kunder inte kan ha samma e-post. En kolumn utan `NOT NULL`, som `city`, får vara tom, `NULL`.
+
+Skapa databasen och titta på tabellen.
+
+```text title="I terminalprogrammet."
+databas> db reset bank
+```
+
+```sql title="I terminalklienten, mariadb bank."
+SHOW TABLES;
+DESCRIBE customer;
+SHOW CREATE TABLE customer \G
+```
+
+`DESCRIBE` visar kolumnerna, deras typer och vilka som får vara `NULL`. `SHOW CREATE TABLE` visar hur databasen själv skriver tabellen, med de standardvärden du inte angav.
+
+
+
+## INSERT
+
+Bankens kunder skriver du i `insert.sql`.
+
+```sql title="sql/bank/insert.sql"
+--
+-- Banken: innehåll.
+--
+INSERT INTO customer (customer_id, name, email, city) VALUES
+    (1, 'Adam', 'adam@example.com', 'Karlskrona'),
+    (2, 'Eva', 'eva@example.com', 'Ronneby'),
+    (3, 'Doe', 'doe@example.com', 'Okänd')
+;
+```
+
+Kör `db reset bank` och kontrollera med `SELECT * FROM customer` att kunderna finns.
+
+Prova nu reglerna i terminalklienten. Lägg till en kund utan id, så ger `AUTO_INCREMENT` nästa nummer.
+
+```sql
+INSERT INTO customer (name, email, city) VALUES ('Bertil', 'bertil@example.com', 'Lund');
+SELECT * FROM customer;
+```
+
+Bertil får `customer_id` 4. Prova sedan två satser som bryter mot reglerna.
+
+```sql
+INSERT INTO customer (email, city) VALUES ('x@example.com', 'Lund');
+INSERT INTO customer (name, email) VALUES ('Eva', 'eva@example.com');
+```
+
+<details>
+<summary>Vilka fel blir det?</summary>
+
+```text
+ERROR 1364 (HY000): Field 'name' doesn't have a default value
+ERROR 1062 (23000): Duplicate entry 'eva@example.com' for key 'email'
+```
+
+Namnet är `NOT NULL` och har inget standardvärde, och e-posten är `UNIQUE`. Databasen vägrar spara raden, så reglerna i tabellen skyddar innehållet oavsett vilket program som skriver.
+
+</details>
+
+
+
+## UPDATE och DELETE
+
+`UPDATE` ändrar rader och `DELETE` tar bort rader. Båda har en `WHERE` som väljer vilka rader det gäller.
+
+```sql
+UPDATE customer SET city = 'Malmö' WHERE customer_id = 4;
+DELETE FROM customer WHERE customer_id = 4;
+```
+
+Glömmer du `WHERE` gäller satsen alla rader i tabellen. Prova, det är bara en övning.
+
+```sql
+UPDATE customer SET city = 'Lund';
+SELECT * FROM customer;
+```
+
+Alla kunder bor nu i Lund. Kör `db reset bank`, så är banken som den står i dina filer igen. I en riktig databas finns ingen sådan återställning, så skriv `WHERE` först och kontrollera den med en `SELECT` innan du kör en `UPDATE` eller `DELETE`.
+
+
+
+## ALTER TABLE
+
+En tabell som redan har innehåll ändrar du med `ALTER TABLE`, till exempel med en ny kolumn.
+
+```sql
+ALTER TABLE customer ADD COLUMN phone VARCHAR(20);
+DESCRIBE customer;
+ALTER TABLE customer DROP COLUMN phone;
+```
+
+När du utvecklar ändrar du hellre i `ddl.sql` och kör `db reset bank`, så att filen alltid beskriver hela databasen. `ALTER TABLE` behövs när databasen används på riktigt och innehållet inte får försvinna.
+
+
+
+## Tabellen account med främmande nyckel
+
+Ett bankkonto tillhör en kund, och en kund kan ha flera konton. Kontot har därför en främmande nyckel, `FOREIGN KEY`, som pekar på kundens primärnyckel. Lägg till tabellen efter `customer` i `ddl.sql`, eftersom den refererar till den.
+
+```sql title="sql/bank/ddl.sql"
+CREATE TABLE account
+(
+    account_id CHAR(4),
+    customer_id INT NOT NULL,
+    balance DECIMAL(10, 2) NOT NULL DEFAULT 0,
+
+    PRIMARY KEY (account_id),
+    FOREIGN KEY (customer_id) REFERENCES customer (customer_id)
+);
+```
+
+`DEFAULT 0` ger ett nytt konto saldot 0 om inget annat anges. Lägg in kontona efter kunderna i `insert.sql`.
+
+```sql title="sql/bank/insert.sql"
+INSERT INTO account (account_id, customer_id, balance) VALUES
+    ('1111', 1, 10),
+    ('2222', 2, 7),
+    ('3333', 2, 0),
+    ('0000', 3, 0)
+;
+```
+
+Kör `db reset bank` och visa kontona med kundernas namn.
+
+```sql
+SELECT a.account_id, c.customer_id, c.name, a.balance
+FROM account AS a
+    JOIN customer AS c ON c.customer_id = a.customer_id
+ORDER BY a.account_id;
+```
+
+Den främmande nyckeln är en regel, precis som `NOT NULL`. Prova att bryta mot den.
+
+```sql
+INSERT INTO account (account_id, customer_id) VALUES ('4444', 9);
+DELETE FROM customer WHERE customer_id = 2;
+```
+
+<details>
+<summary>Vilka fel blir det?</summary>
+
+```text
+ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (...)
+ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (...)
+```
+
+Kund 9 finns inte, så kontot kan inte peka på den. Eva har konton, så hon kan inte tas bort, för då skulle kontona peka på en kund som inte finns. Att databasen kan göra något annat än att vägra, till exempel ta bort kontona också, ser du i kmom06.
+
+</details>
+
+Prova också datatyperna: ett kontonummer med fem tecken, `'55555'`, och ett saldo med tre decimaler, `1.234`. Det första ger ett fel, det andra avrundas till två decimaler med en varning som du ser med `SHOW WARNINGS`.
+
+
+
+## Avslutningsvis
+
+Du har skapat tabeller med datatyper, primärnycklar, främmande nycklar och regler, och ändrat innehållet med `INSERT`, `UPDATE` och `DELETE`. Dina `ddl.sql` och `insert.sql` är nu databasen bank som uppgiften utgår från.
+
+Kör `db reset bank` en sista gång, så att databasen är som i filerna, och committa `sql/bank/`.

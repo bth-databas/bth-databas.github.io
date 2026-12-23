@@ -2,7 +2,7 @@
 title: "Kmom05: ER logisk + Procedurer"
 description: Fortsätt mer ER-modellering och börja använda lagrade procedurer.
 revision:
-  2026-12-23: (B, mos) Banken i kursens terminalprogram med procedurer, övningen med ett eget bokningsexempel, övningen CSharp med lagrade procedurer borttagen, bild på terminalprogrammet.
+  2026-12-23: (C, mos) Övningen med lagrade procedurer görs på banken, ny övning i normalisering mot eshopen, kapitel 12 läses här. (B, mos) Banken i kursens terminalprogram med procedurer, övningen med ett eget bokningsexempel, övningen CSharp med lagrade procedurer borttagen, bild på terminalprogrammet.
   2026-01-01: (A, mos) Första versionen.
 ---
 
@@ -32,7 +32,7 @@ I banken flyttar du transaktionen från C# till en procedur, och alla kommandon 
     caption="Kommandona item list och account move, där felet kommer från proceduren."
 />
 
-Du översätter också din konceptuella ER-modell till en logisk modell, anpassad för relationsdatabaser.
+Du översätter också din konceptuella ER-modell till en logisk modell, anpassad för relationsdatabaser, och kontrollerar den med normalisering.
 
 
 
@@ -54,6 +54,7 @@ Läs i kursboken Databasteknik:
 * Kap 15: Lagrade procedurer
 * Kap 20: Tid i databaser
 * Kap 6: Översättning från ER-modellen till relationsmodellen
+* Kap 12: Normalformer och normalisering
 
 Delar av kapitlen finns på [bokens webbplats](https://www.databasteknik.se/webbkursen/): [integritetsvillkor](https://www.databasteknik.se/webbkursen/integritet/index.html) och [översättning från ER-modellen till relationsmodellen](https://www.databasteknik.se/webbkursen/er2relationer/index.html).
 
@@ -70,7 +71,8 @@ Delar av kapitlen finns på [bokens webbplats](https://www.databasteknik.se/webb
 
 ## Övningar & Uppgifter
 
-1. Övning: [Lagrade procedurer i databas](/kmom05/ovning-lagrade-procedurer/) visar vad lagrade procedurer är och vad du kan göra med dem.
+1. Övning: [Lagrade procedurer i databas](/kmom05/ovning-lagrade-procedurer/) visar vad lagrade procedurer är och vad du kan göra med dem. Du skriver proceduren `move_money` i banken.
+1. Övning: [Normalisera eshopens orderlista](/kmom05/ovning-normalisering/) normaliserar en tabell till tredje normalformen, som en kontroll av din logiska modell.
 1. Uppgift, som redovisas: [CSharp bank med lagrade procedurer](/kmom05/uppgift-csharp/).
 1. Uppgift, som redovisas: [ER-modellering, logisk](/kmom05/uppgift-er-logisk/).
 
@@ -86,6 +88,7 @@ Se till att följande frågor besvaras.
 * Hur är din syn på att "programmera" på detta viset i databasen, jämför med traditionell SQL som exponeras i klienten?
 * I kmom04 skrev du transaktionen i C# med `Db.Transaction`, nu ligger den i en procedur. Vilket sätt föredrar du och varför?
 * Skriv ett kort stycke (2-5 meningar) om lagrade procedurer där du förklarar begreppen (fördel, nackdel, användningsområde) för en som inte är insatt.
+* Vad gav normaliseringen när du kontrollerade din logiska modell, hittade du något att ändra?
 * Hur går det med logisk modellering, kan du se att databasen växer fram? Vad är svårt att förstå och greppa med själva modelleringen, berätta om utmaningarna med modelleringen.
 * Vilken är din TIL för detta kmom?
 

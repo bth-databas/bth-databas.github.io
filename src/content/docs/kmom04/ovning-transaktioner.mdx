@@ -3,6 +3,7 @@ title: "Övning: Transaktioner i databas"
 description: "Övning för att använda transaktioner i en databas."
 author: mos
 revision:
+    "2026-12-23": "(C, mos) På banken från övningen Skapa databasen bank i stället för biljettbokning. Ett konto som inte finns ger inget fel, ROW_COUNT visar det."
     "2026-12-22": "(B, mos) Nytt exempel med biljettbokning i sql/booking/ i stället för banken, som är uppgiften. Två klienter samtidigt visar isoleringen."
     "2026-02-06": "(A, mos) Första versionen utifrån en befintlig artikel https://dbwebb.se/kunskap/transaktioner-i-databas."
 sidebar:
@@ -11,13 +12,13 @@ sidebar:
 
 En transaktion i en databas omsluter flera SQL-satser och gör dem atomära: antingen utförs alla, eller ingen.
 
-Exemplet är en bokning av biljetter. Antalet lediga platser minskar och bokningen sparas, två SQL-satser som måste utföras tillsammans. Blir bara den ena gjord stämmer inte databasen längre. Samma sak gäller banken i uppgiften, där pengar lämnar ett konto och kommer fram till ett annat.
+Exemplet är banken. När Adam flyttar pengar till Eva lämnar pengarna ett konto och kommer fram till ett annat, två SQL-satser som måste utföras tillsammans. Blir bara den ena gjord stämmer inte databasen längre.
 
 
 
 ## Förutsättningar
 
-Du har MariaDB och kursens terminalprogram igång, se kmom03. Du kan läsa om [transaktioner i manualen för MariaDB](https://mariadb.com/kb/en/transactions/).
+Du har gjort övningen [Skapa databasen bank](/kmom04/ovning-skapa-databas/), så att `db reset bank` skapar kunderna och kontona. Du kan läsa om [transaktioner i manualen för MariaDB](https://mariadb.com/kb/en/transactions/).
 
 Det finns en inspelad föreläsning, [Transaktioner i databaser - ACID](/kmom04/forelasning-transaktioner/), som tar upp samma ämne. Titta gärna på den före eller efter övningen.
 
@@ -38,165 +39,136 @@ En transaktion ska alltså vara atomär (A), bevara konsistensen (C) i databasen
 
 
 
-## Databasen booking
+## Databasen bank
 
-Du sparar övningen i en egen katalog `sql/booking/` i kursrepot, med samma uppdelning i filer som banken i uppgiften: tabellerna i `ddl.sql` och innehållet i `insert.sql`.
+Börja med en nyskapad bank, `db reset bank` i terminalprogrammet, och öppna den i terminalklienten. Spara gärna satserna du provar i filen `sql/bank/transaction.sql`. Den läses inte in av `db reset`, den är din anteckning.
 
-```sql title="sql/booking/ddl.sql"
---
--- Bokning av biljetter: tabeller.
---
-CREATE TABLE event
-(
-    event_id INT AUTO_INCREMENT,
-    name VARCHAR(40) NOT NULL,
-    seats INT NOT NULL,
-
-    PRIMARY KEY (event_id)
-);
-
-CREATE TABLE booking
-(
-    booking_id INT AUTO_INCREMENT,
-    event_id INT NOT NULL,
-    name VARCHAR(40) NOT NULL,
-    tickets INT NOT NULL,
-
-    PRIMARY KEY (booking_id),
-    FOREIGN KEY (event_id) REFERENCES event (event_id)
-);
+```bash title="Öppna databasen bank i terminalklienten."
+mariadb bank
 ```
 
-```sql title="sql/booking/insert.sql"
---
--- Bokning av biljetter: innehåll.
---
-INSERT INTO event (event_id, name, seats) VALUES
-    (1, 'Konsert i parken', 100),
-    (2, 'Pubquiz', 12)
-;
-```
-
-Skapa databasen med kommandot `db reset` i terminalprogrammet. Det skapar databasen `booking` och läser in filerna i `sql/booking/`.
-
-```text title="Skapa databasen booking."
-databas> db reset booking
-Databasen booking är skapad från ddl.sql, insert.sql i sql/booking.
-```
-
-Resten av övningen gör du i terminalklienten. Spara SQL-satserna i filen `sql/booking/transaction.sql` medan du provar dem.
-
-```bash title="Öppna databasen booking i terminalklienten."
-mariadb booking
-```
-
-Behöver du börja om från början kör du `db reset booking` igen.
-
-
-
-## Boka utan transaktion
-
-Adam bokar två biljetter till konserten. Antalet platser ska minska med två och bokningen ska sparas.
-
-```sql title="En bokning i två SQL-satser."
-UPDATE event SET seats = seats - 2 WHERE event_id = 1;
-INSERT INTO booking (event_id, name, tickets) VALUES (1, NULL, 2);
-```
-
-Den andra satsen innehåller ett fel, namnet saknas, så den misslyckas.
-
-```text
-ERROR 1048 (23000): Column 'name' cannot be null
-```
-
-Titta på tabellerna efteråt.
+Behöver du börja om kör du `db reset bank` igen. Saldona ser du med en enkel SELECT.
 
 ```sql
-SELECT * FROM event;
-SELECT * FROM booking;
+SELECT * FROM account;
 ```
 
-Konserten har nu 98 platser men det finns ingen bokning. Två platser har försvunnit. Databasen är inte konsistent längre, och det blir inte bättre av att byta ordning på satserna: då finns en bokning utan att platserna har minskat.
-
-Kör `db reset booking` i terminalprogrammet så att du har 100 platser igen.
 
 
+## Flytta pengar utan transaktion
 
-## Boka med transaktion
+Adam flyttar 1.5 bitcoin till Eva. Hans saldo ska minska och hennes öka.
+
+```sql title="En flytt i två SQL-satser."
+UPDATE account SET balance = balance - 1.5 WHERE account_id = '1111';
+UPDATE acount SET balance = balance + 1.5 WHERE account_id = '2222';
+```
+
+Den andra satsen har ett stavfel i tabellens namn, så den misslyckas.
+
+```text
+ERROR 1146 (42S02): Table 'bank.acount' doesn't exist
+```
+
+Titta på kontona. Adam har 8.50 men Eva har fortfarande 7.00. Pengarna har försvunnit och databasen är inte konsistent längre. Det blir inte bättre av att byta ordning på satserna: då har pengarna skapats ur ingenting.
+
+Kör `db reset bank` så att Adam har 10 igen.
+
+
+
+## Flytta pengar med transaktion
 
 En transaktion inleds med `START TRANSACTION`. Den avslutas med `COMMIT`, som sparar alla ändringar, eller med `ROLLBACK`, som ångrar alla ändringar sedan transaktionen startade.
 
-Gör om samma bokning, med samma fel, inuti en transaktion.
+Gör om samma flytt, med samma fel, inuti en transaktion.
 
-```sql title="Bokningen i en transaktion som misslyckas."
+```sql title="Flytten i en transaktion som misslyckas."
 START TRANSACTION;
-UPDATE event SET seats = seats - 2 WHERE event_id = 1;
-INSERT INTO booking (event_id, name, tickets) VALUES (1, NULL, 2);
+UPDATE account SET balance = balance - 1.5 WHERE account_id = '1111';
+UPDATE acount SET balance = balance + 1.5 WHERE account_id = '2222';
 ```
 
-Den andra satsen ger samma fel. Titta i tabellen `event`: inuti transaktionen har konserten 98 platser. Ångra nu hela transaktionen.
+Den andra satsen ger samma fel. Titta på kontona: inuti transaktionen har Adam 8.50. Ångra nu hela transaktionen.
 
 ```sql title="Ångra transaktionen."
 ROLLBACK;
-SELECT * FROM event;
+SELECT * FROM account;
 ```
 
-Konserten har 100 platser igen. Lägg märke till att databasen inte gjorde `ROLLBACK` av sig själv när satsen misslyckades; det var du som bestämde det. I ett program är det programmet som ska göra `ROLLBACK` när något går fel, och det gör du i uppgiften.
+Adam har 10 igen. Lägg märke till att databasen inte gjorde `ROLLBACK` av sig själv när satsen misslyckades; det var du som bestämde det. I ett program är det programmet som ska göra `ROLLBACK` när något går fel, och det gör du i uppgiften.
 
-Gör nu en bokning som lyckas. Eva bokar fyra platser till pubquizen.
+Gör nu en flytt som lyckas.
 
-```sql title="En bokning som lyckas."
+```sql title="En flytt som lyckas."
 START TRANSACTION;
-UPDATE event SET seats = seats - 4 WHERE event_id = 2;
-INSERT INTO booking (event_id, name, tickets) VALUES (2, 'Eva', 4);
+UPDATE account SET balance = balance - 1.5 WHERE account_id = '1111';
+UPDATE account SET balance = balance + 1.5 WHERE account_id = '2222';
 COMMIT;
 
-SELECT * FROM event;
-SELECT * FROM booking;
+SELECT * FROM account;
 ```
 
-Pubquizen har 8 platser kvar och Evas bokning finns sparad.
+Adam har 8.50 och Eva 8.50.
+
+
+
+## Ett konto som inte finns
+
+Flytta pengar till kontot `9999`, som inte finns.
+
+```sql
+START TRANSACTION;
+UPDATE account SET balance = balance - 1 WHERE account_id = '1111';
+UPDATE account SET balance = balance + 1 WHERE account_id = '9999';
+```
+
+Det blir inget fel. En `UPDATE` som inte hittar några rader är en giltig sats som ändrar noll rader, och terminalklienten skriver `Rows matched: 0`. Antalet ändrade rader får du också med `ROW_COUNT()` direkt efter satsen.
+
+```sql
+SELECT ROW_COUNT();
+ROLLBACK;
+```
+
+Det är så ett program ser att kontot inte fanns och att transaktionen ska rullas tillbaka. Det gör du i uppgiften.
 
 
 
 ## Två klienter samtidigt
 
-Isoleringen, I:et i ACID, ser du när två klienter jobbar mot databasen samtidigt. Öppna en terminal till och starta `mariadb booking` i den också. Kör satserna i tur och ordning, i den terminal som anges.
+Isoleringen, I:et i ACID, ser du när två klienter jobbar mot databasen samtidigt. Öppna en terminal till och starta `mariadb bank` i den också. Kör satserna i tur och ordning, i den terminal som anges.
 
-```sql title="Terminal 1: påbörja en bokning."
+```sql title="Terminal 1: påbörja en flytt."
 START TRANSACTION;
-UPDATE event SET seats = seats - 1 WHERE event_id = 2;
-SELECT seats FROM event WHERE event_id = 2;
+UPDATE account SET balance = balance - 1 WHERE account_id = '2222';
+SELECT balance FROM account WHERE account_id = '2222';
 ```
 
 ```sql title="Terminal 2: titta på samma rad."
-SELECT seats FROM event WHERE event_id = 2;
+SELECT balance FROM account WHERE account_id = '2222';
 ```
 
-Terminal 1 ser 7 platser, terminal 2 ser fortfarande 8. Ändringen syns inte utanför transaktionen förrän den är klar.
+Terminal 1 ser ett saldo som är 1 lägre än terminal 2. Ändringen syns inte utanför transaktionen förrän den är klar.
 
-```sql title="Terminal 1: avsluta bokningen."
+```sql title="Terminal 1: avsluta flytten."
 COMMIT;
 ```
 
 ```sql title="Terminal 2: titta igen."
-SELECT seats FROM event WHERE event_id = 2;
+SELECT balance FROM account WHERE account_id = '2222';
 ```
 
-Nu ser terminal 2 också 7 platser. Prova gärna att göra en `UPDATE` på samma rad i terminal 2 medan en transaktion i terminal 1 pågår. Den väntar tills terminal 1 gör `COMMIT` eller `ROLLBACK`, eftersom raden är låst.
+Nu ser terminal 2 också det nya saldot. Prova gärna att göra en `UPDATE` på samma rad i terminal 2 medan en transaktion i terminal 1 pågår. Den väntar tills terminal 1 gör `COMMIT` eller `ROLLBACK`, eftersom raden är låst.
 
 
 
-## Hindra överbokning
+## Villkor i en transaktion
 
-Pubquizen har 7 platser kvar. Bokar någon 10 platser blir det -3. Vi skulle vilja kontrollera att det finns platser kvar innan bokningen görs, och göra `ROLLBACK` om det inte gör det.
-
-I ett rent SQL-skript finns ingen IF-sats, så den kontrollen kan vi inte göra här. Den kommer i kmom05, med lagrade procedurer. Till dess kan kontrollen göras i programmet som anropar databasen.
+Det vore bra att kontrollera att kontot finns, eller att saldot räcker, och göra `ROLLBACK` annars. I ett rent SQL-skript finns ingen IF-sats, så den kontrollen kan vi inte göra här. Den görs i programmet som anropar databasen, i uppgiften, och i kmom05 flyttar du in den i databasen med lagrade procedurer.
 
 
 
 ## Avslutningsvis
 
-Du har sett hur en transaktion gör flera SQL-satser till en enhet med `START TRANSACTION`, `COMMIT` och `ROLLBACK`, och hur två klienter inte ser varandras ändringar förrän transaktionen är klar. I uppgiften gör du samma sak i banken, från C#.
+Du har sett hur en transaktion gör flera SQL-satser till en enhet med `START TRANSACTION`, `COMMIT` och `ROLLBACK`, att en `UPDATE` utan träff inte är ett fel, och hur två klienter inte ser varandras ändringar förrän transaktionen är klar. I uppgiften gör du samma flytt från C#.
 
-Committa filerna i `sql/booking/`.
+Kör `db reset bank` så att saldona är som i filerna igen.

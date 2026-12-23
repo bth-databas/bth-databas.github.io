@@ -2,7 +2,7 @@
 title: "Uppgift: CSharp bank med triggers"
 description: "Uppgift att låta kunderna sälja och köpa saker i banken, logga händelserna med triggers och ta en backup av databasen."
 revision:
-    "2026-12-23": "(B) Omskriven för kursens terminalprogram i app/ med tester. Kunderna säljer och köper saker med item sell och item buy, triggrarna loggar i tabellen log och databasen sparas med db backup. Borttaget: egen meny, kommandot items med UNION (marketplace finns inte längre), bank.puml och roslynator."
+    "2026-12-23": "(C) Tabellen log och triggern account_update finns redan från övningen. (B) Omskriven för kursens terminalprogram i app/ med tester. Kunderna säljer och köper saker med item sell och item buy, triggrarna loggar i tabellen log och databasen sparas med db backup. Borttaget: egen meny, kommandot items med UNION (marketplace finns inte längre), bank.puml och roslynator."
     "2026-02-20": "(A) Första utgåvan."
 sidebar:
     order: 0060
@@ -52,6 +52,8 @@ Eva har betalat 3.50 från kontot 2222, Adam har fått 3.49 på kontot 1111 och 
 
 
 ## Krav: logga med triggrar
+
+Tabellen `log` och triggern som loggar saldona gjorde du redan i övningen. Här loggar du också sakerna.
 
 1. Tabellen `log` sparar händelserna, med (minst) kolumnerna `log_id`, `created`, `what`, `account_id`, `balance` och `amount`. `created` får sitt värde automatiskt.
 1. En trigger loggar varje ändring av ett saldo i `account`, med kontot, det nya saldot och hur mycket det ändrades.

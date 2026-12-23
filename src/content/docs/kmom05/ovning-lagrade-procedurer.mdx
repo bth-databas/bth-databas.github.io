@@ -3,13 +3,13 @@ title: "Övning: Lagrade procedurer i databas"
 description: "Övning för att använda lagrade procedurer i en databas."
 author: mos
 revision:
-    "2026-12-23": "(B, mos) Bokningen från kmom04 i sql/booking/ i stället för kontona i mydb. Procedurerna sparas i proc.sql och skapas med db reset, fel med SIGNAL och EXIT HANDLER."
+    "2026-12-23": "(C, mos) På banken i sql/bank/ i stället för biljettbokning, proceduren move_money. (B, mos) Bokningen från kmom04 i sql/booking/ i stället för kontona i mydb. Procedurerna sparas i proc.sql och skapas med db reset, fel med SIGNAL och EXIT HANDLER."
     "2026-02-13": "(A, mos) Första versionen utifrån en befintlig artikel https://dbwebb.se/kunskap/lagrade-procedurer-i-databas."
 sidebar:
     order: 0500
 ---
 
-Ibland räcker det inte med SQL. I övningen om transaktioner ville vi kontrollera att det fanns platser kvar innan en bokning gjordes, men i ett SQL-skript finns ingen IF-sats. Kontrollen kan göras i programmet som anropar databasen, men den kan också göras i databasen själv.
+Ibland räcker det inte med SQL. I övningen om transaktioner ville vi kontrollera att kontona fanns innan pengarna flyttades, men i ett SQL-skript finns ingen IF-sats. Kontrollen kan göras i programmet som anropar databasen, men den kan också göras i databasen själv.
 
 Här kommer lagrade procedurer och "compound statements" till vår hjälp.
 
@@ -17,7 +17,7 @@ Här kommer lagrade procedurer och "compound statements" till vår hjälp.
 
 ## Förutsättningar
 
-Du har gjort övningen [Transaktioner i databas](/kmom04/ovning-transaktioner/) och har databasen `booking` med filerna `sql/booking/ddl.sql` och `insert.sql` i kursrepot.
+Du har gjort övningarna i kmom04 och har databasen `bank` med filerna `sql/bank/ddl.sql` och `insert.sql` i kursrepot.
 
 Du kan läsa om [Stored Procedures](https://mariadb.com/docs/server/server-usage/stored-routines/stored-procedures) i manualen för MariaDB.
 
@@ -25,16 +25,16 @@ Du kan läsa om [Stored Procedures](https://mariadb.com/docs/server/server-usage
 
 ## Spara procedurerna i proc.sql
 
-Procedurerna sparar du i filen `sql/booking/proc.sql`, på samma sätt som i banken i uppgiften. Kommandot `db reset booking` i terminalprogrammet skapar om databasen från `ddl.sql`, `proc.sql` och `insert.sql`.
+Procedurerna sparar du i filen `sql/bank/proc.sql`. Kommandot `db reset bank` i terminalprogrammet skapar om databasen från `ddl.sql`, `proc.sql` och `insert.sql`.
 
-Jobba med två terminaler. I den ena kör du terminalprogrammet och gör `db reset booking` varje gång du har ändrat i `proc.sql`. I den andra kör du `mariadb booking` och provar procedurerna med `CALL`.
+Jobba med två terminaler. I den ena kör du terminalprogrammet och gör `db reset bank` varje gång du har ändrat i `proc.sql`. I den andra kör du `mariadb bank` och provar procedurerna med `CALL`.
 
 ```text title="Skapa om databasen när proc.sql är ändrad."
-databas> db reset booking
-Databasen booking är skapad från ddl.sql, proc.sql, insert.sql i sql/booking.
+databas> db reset bank
+Databasen bank är skapad från ddl.sql, proc.sql, insert.sql i sql/bank.
 ```
 
-Eftersom databasen skapas om från början varje gång försvinner också de bokningar du gjort. Det är bra när du provar, då vet du alltid vad som finns i tabellerna.
+Eftersom databasen skapas om från början varje gång får kontona också tillbaka sina ursprungliga saldon. Det är bra när du provar, då vet du alltid vad som finns i tabellerna.
 
 
 
@@ -46,17 +46,17 @@ Programmen lagras i databasen och blir en del av den, precis som tabellerna.
 
 
 
-## En lagrad procedur för att boka
+## En lagrad procedur för att flytta pengar
 
-Vi gör en procedur `book` som bokar biljetter, förutsatt att det finns platser kvar. Principen blir följande.
+Vi gör en procedur `move_money` som flyttar pengar mellan två konton, förutsatt att kontona finns. Principen blir följande.
 
 1. Starta transaktionen.
-1. Läs hur många platser som finns kvar.
-1. Finns det inte tillräckligt många: avbryt med ett fel.
-1. Minska antalet platser och spara bokningen.
+1. Läs saldot på kontot som pengarna flyttas från.
+1. Finns inte kontot: avbryt med ett fel.
+1. Minska saldot på det ena kontot och öka det på det andra.
 1. Gör COMMIT.
 
-Vi bygger proceduren steg för steg.
+Vi bygger proceduren steg för steg. Uppgiften gör en liknande procedur, med avgiften till det hemliga kontot.
 
 
 
@@ -64,13 +64,13 @@ Vi bygger proceduren steg för steg.
 
 En lagrad procedur skapas med [`CREATE PROCEDURE`](https://mariadb.com/docs/server/server-usage/stored-routines/stored-procedures/create-procedure) och omsluts av `DELIMITER`.
 
-```sql title="sql/booking/proc.sql"
+```sql title="sql/bank/proc.sql"
 --
--- Bokning av biljetter: lagrade procedurer.
+-- Banken: lagrade procedurer.
 --
 DELIMITER ;;
 
-CREATE PROCEDURE book(
+CREATE PROCEDURE move_money(
     -- Här kommer parametrarna
 )
     -- Här kommer SQL och compound statements
@@ -87,23 +87,23 @@ Se `DELIMITER` som en naturlig del av filen. Alla procedurer i filen kan skrivas
 
 ### Parametrar och body
 
-Proceduren tar tre parametrar: vilket evenemang, vem som bokar och hur många biljetter. Vi börjar med en procedur som bara skriver ut parametrarna, som ett test.
+Proceduren tar tre parametrar: beloppet, kontot pengarna flyttas från och kontot de flyttas till. Vi börjar med en procedur som bara skriver ut parametrarna, som ett test.
 
 ```sql
-CREATE PROCEDURE book(
-    a_event_id INT,
-    a_name VARCHAR(40),
-    a_tickets INT
+CREATE PROCEDURE move_money(
+    a_amount DECIMAL(10, 2),
+    a_from CHAR(4),
+    a_to CHAR(4)
 )
 BEGIN
-    SELECT a_event_id, a_name, a_tickets;
+    SELECT a_amount, a_from, a_to;
 END
 ;;
 ```
 
-Parametrarna har samma datatyper som kolumnerna i tabellerna. Prefixet `a_`, för argument, gör att du ser vad som är en parameter och att den inte krockar med ett kolumnnamn. Koden mellan `BEGIN` och `END` är procedurens *body*.
+Parametrarna har samma datatyper som kolumnerna i tabellen. Prefixet `a_`, för argument, gör att du ser vad som är en parameter och att den inte krockar med ett kolumnnamn. Koden mellan `BEGIN` och `END` är procedurens *body*.
 
-Spara filen och kör `db reset booking`. Jag visar inte `DELIMITER` i de kommande exemplen, men de ska finnas kvar i filen.
+Spara filen och kör `db reset bank`. Jag visar inte `DELIMITER` i de kommande exemplen, men de ska finnas kvar i filen.
 
 
 
@@ -112,12 +112,12 @@ Spara filen och kör `db reset booking`. Jag visar inte `DELIMITER` i de kommand
 En procedur anropas med `CALL`.
 
 ```text title="Anropa proceduren."
-MariaDB [booking]> CALL book(1, 'Adam', 2);
-+------------+--------+-----------+
-| a_event_id | a_name | a_tickets |
-+------------+--------+-----------+
-|          1 | Adam   |         2 |
-+------------+--------+-----------+
+MariaDB [bank]> CALL move_money(1.5, '1111', '2222');
++----------+--------+------+
+| a_amount | a_from | a_to |
++----------+--------+------+
+|     1.50 | 1111   | 2222 |
++----------+--------+------+
 ```
 
 En SELECT i en procedur blir ett resultat som den som anropar får tillbaka, en eller flera tabeller. En enkel procedur kan alltså samla en eller flera SELECT-satser under ett namn.
@@ -129,145 +129,149 @@ En SELECT i en procedur blir ett resultat som den som anropar får tillbaka, en 
 Du kan se hur proceduren är skapad.
 
 ```sql title="Visa hur proceduren är skapad."
-SHOW CREATE PROCEDURE book \G
+SHOW CREATE PROCEDURE move_money \G
 ```
 
 Du ser procedurens kod, vilken teckenkodning och collation som användes och vem som skapade den, till exempel ``DEFINER=`dbadm`@`localhost` ``. Det är den användare som terminalprogrammet loggar in med.
 
 
 
-### Boka i en transaktion
+### Flytta i en transaktion
 
-Nu flyttar vi in bokningen från övningen om transaktioner i proceduren.
+Nu flyttar vi in transaktionen från kmom04 i proceduren.
 
 ```sql
-CREATE PROCEDURE book(
-    a_event_id INT,
-    a_name VARCHAR(40),
-    a_tickets INT
+CREATE PROCEDURE move_money(
+    a_amount DECIMAL(10, 2),
+    a_from CHAR(4),
+    a_to CHAR(4)
 )
 BEGIN
     START TRANSACTION;
 
-    UPDATE event SET seats = seats - a_tickets WHERE event_id = a_event_id;
-    INSERT INTO booking (event_id, name, tickets) VALUES (a_event_id, a_name, a_tickets);
+    UPDATE account SET balance = balance - a_amount WHERE account_id = a_from;
+    UPDATE account SET balance = balance + a_amount WHERE account_id = a_to;
 
     COMMIT;
 
-    SELECT event_id, name, seats FROM event WHERE event_id = a_event_id;
+    SELECT account_id, balance FROM account WHERE account_id IN (a_from, a_to);
 END
 ;;
 ```
 
-Kör `db reset booking` och anropa proceduren några gånger.
+Kör `db reset bank` och anropa proceduren några gånger.
 
 ```sql
-CALL book(2, 'Eva', 4);
-CALL book(2, 'Adam', 10);
+CALL move_money(1.5, '1111', '2222');
+CALL move_money(1, '1111', '9999');
 ```
 
-Bokningen fungerar, men den andra ger pubquizen -2 platser. Nu kan man boka genom att anropa `book`, utan att veta vilka tabeller som ändras. Proceduren blir ett API mot databasen: programmet som vill boka anropar proceduren i stället för att skriva egen SQL.
+Flytten fungerar, men den andra tar en bitcoin från Adam utan att den kommer fram någonstans. Nu kan man flytta pengar genom att anropa `move_money`, utan att veta vilka tabeller som ändras. Proceduren blir ett API mot databasen: programmet som vill flytta pengar anropar proceduren i stället för att skriva egen SQL.
 
 Kom ihåg att koden för lagrade procedurer inte är densamma i alla databashanterare. Det kan vara en nackdel, eller inte.
 
 
 
-## Kolla om platser finns
+## Kolla att kontona finns
 
-Innan bokningen görs ska vi läsa hur många platser som finns kvar och avbryta om de inte räcker.
+Innan pengarna flyttas ska vi kontrollera att kontona finns och avbryta om de inte gör det.
 
 
 
 ### Lokal variabel
 
-Vi behöver en lokal variabel som får antalet platser. Den deklareras med `DECLARE` först i proceduren. Prefixet `v_` visar att det är en variabel.
+Vi behöver en lokal variabel som får saldot på kontot som pengarna flyttas från. Den deklareras med `DECLARE` först i proceduren. Prefixet `v_` visar att det är en variabel.
 
 ```sql
 BEGIN
-    DECLARE v_seats INT;
+    DECLARE v_balance DECIMAL(10, 2);
 
     START TRANSACTION;
 
-    SELECT seats INTO v_seats
-    FROM event
-    WHERE event_id = a_event_id
+    SELECT balance INTO v_balance
+    FROM account
+    WHERE account_id = a_from
     FOR UPDATE;
 
-    SELECT v_seats;
+    SELECT v_balance;
 
     -- Resten som tidigare
 END
 ;;
 ```
 
-`SELECT ... INTO` sparar värdet i variabeln. Den läses inuti transaktionen, och `FOR UPDATE` låser raden, så att ingen annan hinner boka samma platser mellan att vi läser och att vi uppdaterar. Det är isoleringen från övningen om transaktioner, med två klienter.
+`SELECT ... INTO` sparar värdet i variabeln. Den läses inuti transaktionen, och `FOR UPDATE` låser raden, så att ingen annan hinner ändra saldot mellan att vi läser och att vi uppdaterar. Det är isoleringen från övningen om transaktioner, med två klienter.
 
-`SELECT v_seats` skriver ut variabeln. Det blir som en `Console.WriteLine()`, ett sätt att se vad som händer medan du utvecklar. Ta bort den när du ser att det fungerar.
+`SELECT v_balance` skriver ut variabeln. Det blir som en `Console.WriteLine()`, ett sätt att se vad som händer medan du utvecklar. Ta bort den när du ser att det fungerar.
 
 
 
 ### IF-sats och SIGNAL
 
-Med en [IF-sats](https://mariadb.com/docs/server/reference/sql-statements/programmatic-compound-statements/if) kontrollerar vi att platserna räcker. Räcker de inte gör vi ROLLBACK och avbryter med ett fel, med [`SIGNAL`](https://mariadb.com/docs/server/reference/sql-statements/programmatic-compound-statements/signal).
+Med en [IF-sats](https://mariadb.com/docs/server/reference/sql-statements/programmatic-compound-statements/if) kontrollerar vi att kontot finns, och att beloppet är större än 0. Finns det inte avbryter vi med ett fel, med [`SIGNAL`](https://mariadb.com/docs/server/reference/sql-statements/programmatic-compound-statements/signal). Kontot pengarna flyttas till kontrollerar vi med `ROW_COUNT()` efter `UPDATE`, som du gjorde i kmom04.
 
 ```sql
 BEGIN
-    DECLARE v_seats INT;
+    DECLARE v_balance DECIMAL(10, 2);
 
     START TRANSACTION;
 
-    SELECT seats INTO v_seats
-    FROM event
-    WHERE event_id = a_event_id
+    SELECT balance INTO v_balance
+    FROM account
+    WHERE account_id = a_from
     FOR UPDATE;
 
-    IF v_seats < a_tickets THEN
-        ROLLBACK;
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Det finns inte så många platser kvar.';
+    IF v_balance IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Kontot som pengarna flyttas från finns inte.';
+    ELSEIF a_amount <= 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Beloppet måste vara större än 0.';
     END IF;
 
-    UPDATE event SET seats = seats - a_tickets WHERE event_id = a_event_id;
-    INSERT INTO booking (event_id, name, tickets) VALUES (a_event_id, a_name, a_tickets);
+    UPDATE account SET balance = balance - a_amount WHERE account_id = a_from;
+    UPDATE account SET balance = balance + a_amount WHERE account_id = a_to;
+
+    IF ROW_COUNT() = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Kontot som pengarna flyttas till finns inte.';
+    END IF;
 
     COMMIT;
 
-    SELECT event_id, name, seats FROM event WHERE event_id = a_event_id;
+    SELECT account_id, balance FROM account WHERE account_id IN (a_from, a_to);
 END
 ;;
 ```
 
-`SIGNAL` avbryter proceduren och ger ett fel med ditt meddelande, som ett `throw` i C#. SQLSTATE `45000` betyder ett fel som användaren har definierat.
+`SIGNAL` avbryter proceduren och ger ett fel med ditt meddelande, som ett `throw` i C#. SQLSTATE `45000` betyder ett fel som användaren har definierat. Om kontot inte finns får `v_balance` inget värde och är NULL.
 
 ```text
-MariaDB [booking]> CALL book(2, 'Eva', 4);
-MariaDB [booking]> CALL book(2, 'Adam', 10);
-ERROR 1644 (45000): Det finns inte så många platser kvar.
+MariaDB [bank]> CALL move_money(1, '9999', '1111');
+ERROR 1644 (45000): Kontot som pengarna flyttas från finns inte.
 ```
 
-Felet är viktigt. Ett program som anropar proceduren får ett undantag och vet att bokningen inte blev av. Ett meddelande med SELECT hade sett ut som ett lyckat anrop.
+Felet är viktigt. Ett program som anropar proceduren får ett undantag och vet att flytten inte blev av. Ett meddelande med SELECT hade sett ut som ett lyckat anrop.
 
 
 
-### Fel som du inte förutsåg
+### Fel efter en ändring
 
-Proceduren kontrollerar platserna, men andra fel kan också hända. Prova bokningen med felet från övningen om transaktioner, utan namn.
+Prova nu att flytta till ett konto som inte finns, och titta på kontona i samma klient.
 
 ```sql
-CALL book(1, NULL, 2);
-SELECT seats FROM event WHERE event_id = 1;
+CALL move_money(1, '1111', '9999');
+SELECT * FROM account;
 ```
 
 ```text
-ERROR 1048 (23000): Column 'name' cannot be null
+ERROR 1644 (45000): Kontot som pengarna flyttas till finns inte.
 ```
 
-INSERT misslyckades, men UPDATE är redan gjord och transaktionen är fortfarande öppen. Din klient ser 98 platser. Gör `ROLLBACK` för hand så är de 100 igen.
+Felet kom, men Adam har en bitcoin mindre. `SIGNAL` avbröt proceduren efter den första `UPDATE`, och transaktionen är fortfarande öppen. Gör `ROLLBACK` för hand så är saldot tillbaka.
 
-Proceduren ska själv göra ROLLBACK när något går fel. Det gör en [*handler*](https://mariadb.com/docs/server/reference/sql-statements/programmatic-compound-statements/declare-handler), som deklareras efter variablerna och körs när ett fel inträffar i proceduren.
+Proceduren ska själv göra ROLLBACK när något går fel, oavsett om felet kommer från din `SIGNAL` eller från databasen. Det gör en [*handler*](https://mariadb.com/docs/server/reference/sql-statements/programmatic-compound-statements/declare-handler), som deklareras efter variablerna och körs när ett fel inträffar i proceduren.
 
 ```sql
 BEGIN
-    DECLARE v_seats INT;
+    DECLARE v_balance DECIMAL(10, 2);
 
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
@@ -284,29 +288,19 @@ END
 
 `EXIT HANDLER FOR SQLEXCEPTION` fångar alla fel, gör ROLLBACK och avslutar proceduren. `RESIGNAL` skickar felet vidare, så att den som anropade får samma fel som tidigare. Det fungerar som en `catch` som gör `throw` i C#.
 
-Nu behövs ingen ROLLBACK före `SIGNAL` längre, handlern sköter det. Prova `CALL book(1, NULL, 2)` igen och kontrollera att konserten fortfarande har 100 platser.
-
-Lägg till en kontroll till: om evenemanget inte finns får `v_seats` inget värde och är NULL.
-
-```sql
-    IF v_seats IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Evenemanget finns inte.';
-    ELSEIF v_seats < a_tickets THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Det finns inte så många platser kvar.';
-    END IF;
-```
+Kör `db reset bank`, prova `CALL move_money(1, '1111', '9999')` igen och kontrollera att Adam fortfarande har 10.
 
 <details>
-<summary>Hela proceduren book.</summary>
+<summary>Hela proceduren move_money.</summary>
 
 ```sql
-CREATE PROCEDURE book(
-    a_event_id INT,
-    a_name VARCHAR(40),
-    a_tickets INT
+CREATE PROCEDURE move_money(
+    a_amount DECIMAL(10, 2),
+    a_from CHAR(4),
+    a_to CHAR(4)
 )
 BEGIN
-    DECLARE v_seats INT;
+    DECLARE v_balance DECIMAL(10, 2);
 
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
@@ -316,23 +310,27 @@ BEGIN
 
     START TRANSACTION;
 
-    SELECT seats INTO v_seats
-    FROM event
-    WHERE event_id = a_event_id
+    SELECT balance INTO v_balance
+    FROM account
+    WHERE account_id = a_from
     FOR UPDATE;
 
-    IF v_seats IS NULL THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Evenemanget finns inte.';
-    ELSEIF v_seats < a_tickets THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Det finns inte så många platser kvar.';
+    IF v_balance IS NULL THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Kontot som pengarna flyttas från finns inte.';
+    ELSEIF a_amount <= 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Beloppet måste vara större än 0.';
     END IF;
 
-    UPDATE event SET seats = seats - a_tickets WHERE event_id = a_event_id;
-    INSERT INTO booking (event_id, name, tickets) VALUES (a_event_id, a_name, a_tickets);
+    UPDATE account SET balance = balance - a_amount WHERE account_id = a_from;
+    UPDATE account SET balance = balance + a_amount WHERE account_id = a_to;
+
+    IF ROW_COUNT() = 0 THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Kontot som pengarna flyttas till finns inte.';
+    END IF;
 
     COMMIT;
 
-    SELECT event_id, name, seats FROM event WHERE event_id = a_event_id;
+    SELECT account_id, balance FROM account WHERE account_id IN (a_from, a_to);
 END
 ;;
 ```
@@ -357,11 +355,11 @@ Det finns också variabler som fungerar utanför procedurer, i vanlig SQL. De b�
 SET @answer = 42;
 SELECT @answer;
 
-SET @seats = (SELECT seats FROM event WHERE event_id = 1);
-SELECT @seats;
+SET @balance = (SELECT balance FROM account WHERE account_id = '1111');
+SELECT @balance;
 
-SELECT name, seats INTO @name, @seats FROM event WHERE event_id = 2;
-SELECT @name, @seats;
+SELECT customer_id, balance INTO @customer, @balance FROM account WHERE account_id = '2222';
+SELECT @customer, @balance;
 ```
 
 En variabel kan få ett värde direkt, från en underfråga eller med `SELECT ... INTO`, som kan sätta flera variabler på en gång. I manualen heter de [User-Defined Variables](https://mariadb.com/docs/server/reference/sql-structure/sql-language-structure/user-defined-variables).
@@ -374,29 +372,29 @@ Du kan använda dem i en procedur också, men `DECLARE` är tydligare där, efte
 
 En procedur kan ha IN-, OUT- och INOUT-parametrar. De vi har använt hittills är IN-parametrar. En OUT-parameter får sitt värde i proceduren och kan läsas av den som anropade.
 
-Lägg till en procedur i `proc.sql` som ger antalet lediga platser i en OUT-parameter.
+Lägg till en procedur i `proc.sql` som ger saldot på ett konto i en OUT-parameter.
 
 ```sql
-CREATE PROCEDURE event_seats(
-    IN a_event_id INT,
-    OUT a_seats INT
+CREATE PROCEDURE account_balance(
+    IN a_account_id CHAR(4),
+    OUT a_balance DECIMAL(10, 2)
 )
 BEGIN
-    SELECT seats INTO a_seats FROM event WHERE event_id = a_event_id;
+    SELECT balance INTO a_balance FROM account WHERE account_id = a_account_id;
 END
 ;;
 ```
 
-Kör `db reset booking`, så börjar du om med 12 platser på pubquizen. Den som anropar skickar med en variabel som får värdet.
+Kör `db reset bank`. Den som anropar skickar med en variabel som får värdet.
 
 ```text
-MariaDB [booking]> CALL event_seats(2, @seats);
-MariaDB [booking]> SELECT @seats;
-+--------+
-| @seats |
-+--------+
-|     12 |
-+--------+
+MariaDB [bank]> CALL account_balance('1111', @balance);
+MariaDB [bank]> SELECT @balance;
++----------+
+| @balance |
++----------+
+|    10.00 |
++----------+
 ```
 
 En INOUT-parameter är både och: proceduren läser värdet och kan ändra det.
@@ -405,17 +403,17 @@ En INOUT-parameter är både och: proceduren läser värdet och kan ändra det.
 
 ## SHOW WARNINGS
 
-Ibland ger ett anrop en varning i stället för ett fel. Fråga efter ett evenemang som inte finns.
+Ibland ger ett anrop en varning i stället för ett fel. Fråga efter ett konto som inte finns.
 
 ```text
-MariaDB [booking]> CALL event_seats(9, @seats);
+MariaDB [bank]> CALL account_balance('9999', @balance);
 Query OK, 0 rows affected, 1 warning
 ```
 
 Du ser vad varningen säger med `SHOW WARNINGS`.
 
 ```text
-MariaDB [booking]> SHOW WARNINGS;
+MariaDB [bank]> SHOW WARNINGS;
 +---------+------+-----------------------------------------------------+
 | Level   | Code | Message                                             |
 +---------+------+-----------------------------------------------------+
@@ -423,7 +421,7 @@ MariaDB [booking]> SHOW WARNINGS;
 +---------+------+-----------------------------------------------------+
 ```
 
-`SELECT ... INTO` hittade ingen rad, så variabeln blev NULL. Det är samma sak som `book` kontrollerar med `v_seats IS NULL`. Varningar är en vanlig felkälla och bra att titta på när något inte blir som du tänkt.
+`SELECT ... INTO` hittade ingen rad, så variabeln blev NULL. Det är samma sak som `move_money` kontrollerar med `v_balance IS NULL`. Varningar är en vanlig felkälla och bra att titta på när något inte blir som du tänkt.
 
 
 
@@ -432,8 +430,8 @@ MariaDB [booking]> SHOW WARNINGS;
 Du ser vilka procedurer som finns, i vilken databas och vem som skapade dem.
 
 ```sql
-SHOW PROCEDURE STATUS WHERE Db = 'booking';
-SHOW PROCEDURE STATUS LIKE 'book%';
+SHOW PROCEDURE STATUS WHERE Db = 'bank';
+SHOW PROCEDURE STATUS LIKE 'move%';
 ```
 
 Koden bakom en procedur ser du med `SHOW CREATE PROCEDURE`, som ovan. Det är ett sätt att kontrollera att det är rätt version av proceduren som ligger i databasen.
@@ -442,6 +440,6 @@ Koden bakom en procedur ser du med `SHOW CREATE PROCEDURE`, som ovan. Det är et
 
 ## Avslutningsvis
 
-Du har skrivit en lagrad procedur som bokar i en transaktion, kontrollerar att det finns platser och ger ett fel med SIGNAL när något går fel. Det är samma sak som du gör i banken i uppgiften, där pengar flyttas i stället för platser.
+Du har skrivit en lagrad procedur som flyttar pengar i en transaktion, kontrollerar att kontona finns och ger ett fel med SIGNAL när något går fel. I uppgiften gör du procedurerna för bankens kommandon på samma sätt, med avgiften till det hemliga kontot.
 
-Committa `sql/booking/proc.sql`.
+Kör `db reset bank` och committa `sql/bank/proc.sql`.

@@ -1,0 +1,218 @@
+---
+title: "Övning: Normalisera eshopens orderlista"
+description: "Övning i att normalisera en tabell till tredje normalformen, med eshopens ordrar som exempel."
+author: mos
+revision:
+    "2026-12-23": "(A, mos) Första versionen. Normalisering mot eshopen, som stöd för den logiska modellen."
+sidebar:
+    order: 0520
+---
+
+Normalisering är ett sätt att kontrollera en databasmodell. Målet är att varje uppgift finns på ett enda ställe, så att den inte kan säga emot sig själv. Du utgår från en tabell där allt ligger tillsammans och delar upp den steg för steg, genom första, andra och tredje normalformen.
+
+Exemplet är eshopens ordrar, samma eshop som du modellerar i uppgiften. När du är klar jämför du resultatet med din egen logiska modell.
+
+
+
+## Förutsättningar
+
+Du har gjort den konceptuella modellen av eshopen i kmom04 och läst om översättningen till relationsmodellen. Kapitel 12 i kursboken, Normalformer och normalisering, går igenom samma sak mer formellt.
+
+Övningen görs med papper och penna, eller i en textfil. Du behöver ingen databas.
+
+
+
+## Orderlistan
+
+Eshopen har hittills skött sina ordrar i ett kalkylark. En rad per order.
+
+| ordernr | datum | kund | e-post | produkter |
+|---------|-------|------|--------|-----------|
+| 1 | 2027-01-12 | Ada Lund | ada@example.com | 2 Kaffekopp à 40 (kaffe, porslin), 1 Termos à 180 (kaffe, te) |
+| 2 | 2027-01-14 | Bo Ek | bo@example.com | 1 Kaffekopp à 35 (kaffe, porslin) |
+| 3 | 2027-01-20 | Ada Lund | ada@example.com | 1 Tekanna à 220 (te, porslin) |
+
+Allt finns med, och listan är lätt att läsa. Men tänk på vad som händer när den används.
+
+<details>
+<summary>Vilka problem ser du?</summary>
+
+* **Ändra:** Ada byter e-post. Den måste ändras på varje rad där hon finns, och missas en rad har hon två e-postadresser.
+* **Lägga till:** En ny produkt som ingen har köpt än går inte att skriva in, den har ingen order att stå på.
+* **Ta bort:** Tas order 2 bort försvinner allt om Bo Ek.
+* **Söka:** Hur många kaffekoppar har sålts? Svaret finns inne i en text och kan inte räknas fram med SQL.
+
+Det kallas uppdaterings-, insättnings- och borttagningsanomalier.
+
+</details>
+
+
+
+## Första normalformen, 1NF
+
+En tabell är i första normalformen när varje cell har ett enda värde, och det inte finns upprepade grupper. Kolumnen `produkter` har en lista med flera produkter, och varje produkt har i sin tur en lista med kategorier.
+
+Dela upp listan så att varje produkt i en order blir en egen rad. Kategorierna lämnar vi till sist.
+
+| ordernr | datum | kund | e-post | produkt | antal | pris |
+|---------|-------|------|--------|---------|-------|------|
+| 1 | 2027-01-12 | Ada Lund | ada@example.com | Kaffekopp | 2 | 40 |
+| 1 | 2027-01-12 | Ada Lund | ada@example.com | Termos | 1 | 180 |
+| 2 | 2027-01-14 | Bo Ek | bo@example.com | Kaffekopp | 1 | 35 |
+| 3 | 2027-01-20 | Ada Lund | ada@example.com | Tekanna | 1 | 220 |
+
+Nu går det att räkna med SQL. Raden identifieras av ordernumret och produkten tillsammans, så primärnyckeln är sammansatt: `(ordernr, produkt)`.
+
+Men upprepningen har blivit värre. Ada och order 1 finns nu på flera rader.
+
+
+
+## Andra normalformen, 2NF
+
+En tabell är i andra normalformen när den är i 1NF och varje kolumn beror på hela primärnyckeln, inte bara på en del av den.
+
+Gå igenom kolumnerna och fråga: räcker det att veta ordernumret, eller behöver jag också produkten?
+
+<details>
+<summary>Vilka kolumner beror bara på en del av nyckeln?</summary>
+
+* `datum`, `kund` och `e-post` beror bara på `ordernr`. Samma order har alltid samma datum och kund.
+* `antal` och `pris` beror på hela nyckeln. Det är antalet och priset för just den produkten i just den ordern.
+
+Priset är värt att stanna vid. Kaffekoppen kostade 40 i order 1 och 35 i order 2, det är priset när ordern lades. Det är inte samma sak som produktens pris i katalogen i dag, som kan ändras utan att gamla ordrar ändras.
+
+</details>
+
+Flytta det som bara beror på ordernumret till en egen tabell. Kvar blir orderraderna.
+
+**order**
+
+| ordernr | datum | kund | e-post |
+|---------|-------|------|--------|
+| 1 | 2027-01-12 | Ada Lund | ada@example.com |
+| 2 | 2027-01-14 | Bo Ek | bo@example.com |
+| 3 | 2027-01-20 | Ada Lund | ada@example.com |
+
+**orderrad**
+
+| ordernr | produkt | antal | pris |
+|---------|---------|-------|------|
+| 1 | Kaffekopp | 2 | 40 |
+| 1 | Termos | 1 | 180 |
+| 2 | Kaffekopp | 1 | 35 |
+| 3 | Tekanna | 1 | 220 |
+
+Produkterna behöver också en egen tabell, med det som bara beror på produkten, till exempel katalogpriset och en beskrivning. Annars går det fortfarande inte att lägga in en produkt som ingen har köpt.
+
+
+
+## Tredje normalformen, 3NF
+
+En tabell är i tredje normalformen när den är i 2NF och ingen kolumn beror på en annan kolumn som inte är nyckeln.
+
+Titta på tabellen `order`.
+
+<details>
+<summary>Vilken kolumn beror på något annat än ordernumret?</summary>
+
+`e-post` beror på kunden, inte på ordern. Adas e-post står två gånger, och byter hon e-post måste båda raderna ändras. Kunden blir en egen tabell, och ordern pekar på kunden med en främmande nyckel.
+
+</details>
+
+**customer**
+
+| customer_id | name | email |
+|-------------|------|-------|
+| 1 | Ada Lund | ada@example.com |
+| 2 | Bo Ek | bo@example.com |
+
+**orders**
+
+| order_id | created | customer_id |
+|----------|---------|-------------|
+| 1 | 2027-01-12 | 1 |
+| 2 | 2027-01-14 | 2 |
+| 3 | 2027-01-20 | 1 |
+
+Nu finns varje kund, order och produkt på ett enda ställe.
+
+
+
+## Kategorierna
+
+Kvar är kategorierna, en lista i en cell, och alltså inte 1NF. En produkt kan ha flera kategorier och en kategori kan ha flera produkter, ett många-till-många-samband.
+
+<details>
+<summary>Hur blir kategorierna tabeller?</summary>
+
+En tabell `category` med en rad per kategori, och en kopplingstabell `product_category` med en rad per produkt och kategori. Primärnyckeln i kopplingstabellen är `(product_id, category_id)`, och båda är främmande nycklar.
+
+</details>
+
+
+
+## Resultatet
+
+Den normaliserade modellen ser ut så här.
+
+```mermaid
+erDiagram
+    customer ||--o{ orders : "lägger"
+    orders ||--|{ order_row : "har"
+    product ||--o{ order_row : "finns i"
+    product ||--o{ product_category : "tillhör"
+    category ||--o{ product_category : "har"
+
+    customer {
+        int customer_id PK
+        varchar name
+        varchar email
+    }
+    orders {
+        int order_id PK
+        datetime created
+        int customer_id FK
+    }
+    order_row {
+        int order_id PK, FK
+        int product_id PK, FK
+        int qty
+        decimal price
+    }
+    product {
+        int product_id PK
+        varchar name
+        decimal price
+    }
+    category {
+        int category_id PK
+        varchar title
+    }
+    product_category {
+        int product_id PK, FK
+        int category_id PK, FK
+    }
+```
+
+Det är samma tabeller som översättningen från ER-modellen ger. Normaliseringen och ER-modelleringen är två vägar till samma mål: ER-modellen bygger upp tabellerna uppifrån, från verkligheten, och normaliseringen kontrollerar dem nedifrån, från datan.
+
+En summa, som orderns totala belopp, lagras inte heller. Den kan räknas fram ur orderraderna, och lagras den finns samma uppgift på två ställen.
+
+
+
+## Din egen modell
+
+Gå igenom din logiska modell av eshopen på samma sätt.
+
+1. Finns det en kolumn med en lista, eller kolumner som `produkt1`, `produkt2`? (1NF)
+1. Har en tabell en sammansatt nyckel, beror då varje kolumn på hela nyckeln? (2NF)
+1. Finns det en kolumn som beror på en annan kolumn än nyckeln, som e-posten på kunden? (3NF)
+1. Lagrar du något som kan räknas fram ur annat?
+
+Det du hittar rättar du i modellen. I uppgiften skriver du kort om kontrollen.
+
+
+
+## Avslutningsvis
+
+Du har normaliserat en tabell till tredje normalformen och sett att resultatet blir samma tabeller som ER-modellen ger. Normaliseringen är din kontroll av den logiska modellen.

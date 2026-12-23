@@ -2,7 +2,7 @@
 title: "Uppgift: CSharp bank med lagrade procedurer"
 description: "Uppgift att flytta bankens SQL till lagrade procedurer och lägga till produkter och saker som kunderna äger."
 revision:
-    "2026-12-23": "(B) Omskriven för kursens terminalprogram i app/ med tester. Procedurerna i sql/bank/proc.sql, kommandona anropar dem med Db.Call. Tabellen inventory heter item och marketplace är borttagen, köp och försäljning kommer i kmom06. Borttaget: setup.sql, egen meny, kontotyp, bank.puml och uppdateringarna från VT26."
+    "2026-12-23": "(C) Bygger på proceduren move_money från övningen, produkterna kan lånas till eshopen. (B) Omskriven för kursens terminalprogram i app/ med tester. Procedurerna i sql/bank/proc.sql, kommandona anropar dem med Db.Call. Tabellen inventory heter item och marketplace är borttagen, köp och försäljning kommer i kmom06. Borttaget: setup.sql, egen meny, kontotyp, bank.puml och uppdateringarna från VT26."
     "2026-02-13": "(A) Första utgåvan."
 sidebar:
     order: 0050
@@ -10,7 +10,7 @@ sidebar:
 
 I uppgiften flyttar du bankens SQL från C# in i databasen, som lagrade procedurer. Kommandona i `app/` gör sedan bara ett anrop till en procedur. Du lägger också till en produktkatalog och de saker som kunderna äger.
 
-Transaktionen som flyttar pengar skrev du i C# i kmom04. Nu skriver du den igen, som en procedur. Det är medvetet: samma transaktion, en gång i programmet och en gång i databasen, så att du kan jämföra de två sätten.
+Transaktionen som flyttar pengar skrev du i C# i kmom04. Nu skriver du den igen, som en procedur. Det är medvetet: samma transaktion, en gång i programmet och en gång i databasen, så att du kan jämföra de två sätten. I övningen skrev du redan `move_money` i `sql/bank/proc.sql`. Utgå från den när du skriver `account_move`, som också drar avgiften till det hemliga kontot. `move_money` kan ligga kvar i filen.
 
 
 
@@ -56,6 +56,8 @@ bank> product list
 ╰────────────┴─────────────┴─────────────────────────────────────┴────────────╯
                                     5 rader
 ```
+
+Eshopen har också en produktkatalog. Tabellen du gör här kan du låna till eshopen i kmom07, med de ändringar din logiska modell kräver.
 
 
 

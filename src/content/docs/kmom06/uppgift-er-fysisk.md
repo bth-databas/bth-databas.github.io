@@ -2,7 +2,7 @@
 title: "Uppgift: ER-modellering, fysisk"
 description: "Uppgift att göra en fysisk modellering av en databas."
 revision:
-    "2026-12-23": "(C) ER-dokumentet är er/README.md, DDL:en skrivs i sql/eshop/ddl.sql och API:et är eshopens kommandon."
+    "2026-12-23": "(D) Ett krav på att välja ON DELETE för varje främmande nyckel. (C) ER-dokumentet är er/README.md, DDL:en skrivs i sql/eshop/ddl.sql och API:et är eshopens kommandon."
     "2026-02-27": "(B) Lägg till krav om att visa schema.pdf, förtydliga några krav."
     "2026-02-20": "(A) Första utgåvan."
 sidebar:
@@ -19,6 +19,8 @@ Du skall jobba med databasmodellering och skapa en ER-modell av databasen till e
 
 Du har gjort den logiska modellen i [andra delen av uppgiften](/kmom05/uppgift-er-logisk/) och dokumenterat den i `er/README.md`.
 
+Du har gjort övningen [Triggers i databas](/kmom06/ovning-triggers/), med avsnittet om `ON DELETE`.
+
 
 
 ## Introduktion
@@ -32,6 +34,8 @@ Databasen fyller du med innehåll i kmom07, när du börjar använda den på rik
 ## Krav
 
 1. Skriv SQL-koden som skapar tabellerna (och eventuella vyer) i `sql/eshop/ddl.sql` (steg 9). Använd primärnycklar och främmande nycklar, och välj datatyper och `NOT NULL` med omsorg.
+
+1. Välj för varje främmande nyckel vad som händer när raden den pekar på tas bort: `RESTRICT`, `CASCADE` eller `SET NULL`. Skriv valet i `ddl.sql` när det inte är standardvalet `RESTRICT`, och skriv kort varför i `er/README.md`. Tänk på att en produkt som finns i en order inte kan tas bort med `RESTRICT`, i kmom10 tas produkter därför bort genom att markeras som borttagna.
 
 1. Behöver du ändra något när du skriver SQL-koden så ändrar du i `ddl.sql`, du behöver inte gå tillbaka och ändra de tidigare diagrammen.
 

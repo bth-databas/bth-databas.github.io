@@ -3,7 +3,7 @@ title: "Övning: Lagrade funktioner i databas"
 description: "Övning för att använda lagrade funktioner i databas."
 author: mos
 revision:
-    "2026-12-23": "(B, mos) Bokningen i sql/booking/ i stället för betygen i mydb. Funktionerna sparas i proc.sql, en funktion som läser i en tabell och en procedur som använder funktionerna."
+    "2026-12-23": "(C, mos) På banken i sql/bank/ i stället för biljettbokning, funktionerna account_status och customer_balance. (B, mos) Bokningen i sql/booking/ i stället för betygen i mydb. Funktionerna sparas i proc.sql, en funktion som läser i en tabell och en procedur som använder funktionerna."
     "2026-02-27": "(A, mos) Första versionen utifrån en befintlig artikel https://dbwebb.se/kunskap/egen-definierade-funktioner-i-databas."
 sidebar:
     order: 0700
@@ -11,48 +11,50 @@ sidebar:
 
 En lagrad funktion är ett litet program i databasen som returnerar ett värde. Den liknar en lagrad procedur, men du anropar den i en SQL-sats, till exempel i en SELECT, i stället för med CALL.
 
-I övningen visar bokningen en status för varje evenemang: "platser kvar", "få platser kvar" eller "slutsålt". Statusen räknas fram av en funktion.
+I övningen visar banken en status för varje konto: "ok", "lågt saldo" eller "tomt". Statusen räknas fram av en funktion.
 
 
 
 ## Förutsättningar
 
-Du har gjort övningarna [Lagrade procedurer i databas](/kmom05/ovning-lagrade-procedurer/) och [Triggers i databas](/kmom06/ovning-triggers/), och har databasen `booking` i `sql/booking/`.
+Du har gjort övningarna [Lagrade procedurer i databas](/kmom05/ovning-lagrade-procedurer/) och [Triggers i databas](/kmom06/ovning-triggers/), och har banken i `sql/bank/`.
 
 Du kan läsa om [Stored Functions](https://mariadb.com/docs/server/server-usage/stored-routines/stored-functions) i manualen för MariaDB.
 
-Du jobbar som tidigare: lägg funktionerna i `proc.sql`, inom samma `DELIMITER ;;` som procedurerna och triggrarna, kör `db reset booking` i terminalprogrammet och prova i `mariadb booking`.
+Du jobbar som tidigare: lägg funktionerna i `proc.sql`, inom samma `DELIMITER ;;` som procedurerna och triggrarna, kör `db reset bank` i terminalprogrammet och prova i `mariadb bank`.
 
 
 
 ## CREATE FUNCTION
 
-Vi börjar med ett skal för funktionen `event_status`. Den tar antalet lediga platser och returnerar en text.
+Vi börjar med ett skal för funktionen `account_status`. Den tar ett saldo och returnerar en text.
 
-```sql title="sql/booking/proc.sql"
-CREATE FUNCTION event_status(
-    a_seats INT
+```sql title="sql/bank/proc.sql"
+CREATE FUNCTION account_status(
+    a_balance DECIMAL(10, 2)
 )
 RETURNS VARCHAR(20)
 DETERMINISTIC
 BEGIN
-    RETURN CONCAT(a_seats, ' kvar');
+    RETURN CONCAT(a_balance, ' kr');
 END
 ;;
 ```
 
 `RETURNS VARCHAR(20)` säger vilken typ värdet har, och `RETURN` lämnar tillbaka det. En procedur kan inte returnera ett värde på det viset, den ger resultat med SELECT eller i OUT-parametrar.
 
-Kör `db reset booking` och använd funktionen i en SELECT, som vilken inbyggd funktion som helst.
+Kör `db reset bank` och använd funktionen i en SELECT, som vilken inbyggd funktion som helst.
 
 ```text
-MariaDB [booking]> SELECT event_id, name, seats, event_status(seats) AS status FROM event;
-+----------+------------------+-------+----------+
-| event_id | name             | seats | status   |
-+----------+------------------+-------+----------+
-|        1 | Konsert i parken |   100 | 100 kvar |
-|        2 | Pubquiz          |    12 | 12 kvar  |
-+----------+------------------+-------+----------+
+MariaDB [bank]> SELECT account_id, balance, account_status(balance) AS status FROM account;
++------------+---------+----------+
+| account_id | balance | status   |
++------------+---------+----------+
+| 0000       |    0.00 | 0.00 kr  |
+| 1111       |   10.00 | 10.00 kr |
+| 2222       |    7.00 | 7.00 kr  |
+| 3333       |    0.00 | 0.00 kr  |
++------------+---------+----------+
 ```
 
 Funktionen körs en gång för varje rad i resultatet.
@@ -63,51 +65,45 @@ Funktionen körs en gång för varje rad i resultatet.
 
 I funktionens body kan du skriva compound statements, som i en procedur. Med IF och ELSEIF blir det en status.
 
-```sql title="sql/booking/proc.sql"
-CREATE FUNCTION event_status(
-    a_seats INT
+```sql title="sql/bank/proc.sql"
+CREATE FUNCTION account_status(
+    a_balance DECIMAL(10, 2)
 )
 RETURNS VARCHAR(20)
 DETERMINISTIC
 BEGIN
-    IF a_seats = 0 THEN
-        RETURN 'slutsålt';
-    ELSEIF a_seats < 10 THEN
-        RETURN 'få platser kvar';
+    IF a_balance = 0 THEN
+        RETURN 'tomt';
+    ELSEIF a_balance < 5 THEN
+        RETURN 'lågt saldo';
     END IF;
-    RETURN 'platser kvar';
+    RETURN 'ok';
 END
 ;;
 ```
 
-Kör `db reset booking` och boka så att statusen ändras.
+Kör `db reset bank` och flytta pengar så att statusen ändras.
 
 ```text
-MariaDB [booking]> CALL book(2, 'Eva', 4);
-MariaDB [booking]> SELECT event_id, name, seats, event_status(seats) AS status FROM event;
-+----------+------------------+-------+-----------------+
-| event_id | name             | seats | status          |
-+----------+------------------+-------+-----------------+
-|        1 | Konsert i parken |   100 | platser kvar    |
-|        2 | Pubquiz          |     8 | få platser kvar |
-+----------+------------------+-------+-----------------+
-MariaDB [booking]> CALL book(2, 'Adam', 8);
-MariaDB [booking]> SELECT event_id, name, seats, event_status(seats) AS status FROM event;
-+----------+------------------+-------+--------------+
-| event_id | name             | seats | status       |
-+----------+------------------+-------+--------------+
-|        1 | Konsert i parken |   100 | platser kvar |
-|        2 | Pubquiz          |     0 | slutsålt     |
-+----------+------------------+-------+--------------+
+MariaDB [bank]> CALL move_money(6, '1111', '3333');
+MariaDB [bank]> SELECT account_id, balance, account_status(balance) AS status FROM account;
++------------+---------+------------+
+| account_id | balance | status     |
++------------+---------+------------+
+| 0000       |    0.00 | tomt       |
+| 1111       |    4.00 | lågt saldo |
+| 2222       |    7.00 | ok         |
+| 3333       |    6.00 | ok         |
++------------+---------+------------+
 ```
 
-Funktionen går också att använda i WHERE, till exempel för att bara visa de evenemang som är slutsålda.
+Funktionen går också att använda i WHERE, till exempel för att bara visa de konton som är tomma.
 
 ```sql
-SELECT name FROM event WHERE event_status(seats) = 'slutsålt';
+SELECT account_id FROM account WHERE account_status(balance) = 'tomt';
 ```
 
-Statusen finns inte i någon tabell, den räknas fram när du frågar. Då kan den aldrig bli fel eller glömmas bort när platserna ändras.
+Statusen finns inte i någon tabell, den räknas fram när du frågar. Då kan den aldrig bli fel eller glömmas bort när saldot ändras.
 
 <details>
 <summary>Samma funktion med CASE.</summary>
@@ -115,15 +111,15 @@ Statusen finns inte i någon tabell, den räknas fram när du frågar. Då kan d
 En funktion som bara består av ett uttryck behöver inte BEGIN och END. Med ett CASE-uttryck blir den kort.
 
 ```sql
-CREATE FUNCTION event_status(
-    a_seats INT
+CREATE FUNCTION account_status(
+    a_balance DECIMAL(10, 2)
 )
 RETURNS VARCHAR(20)
 DETERMINISTIC
 RETURN CASE
-    WHEN a_seats = 0 THEN 'slutsålt'
-    WHEN a_seats < 10 THEN 'få platser kvar'
-    ELSE 'platser kvar'
+    WHEN a_balance = 0 THEN 'tomt'
+    WHEN a_balance < 5 THEN 'lågt saldo'
+    ELSE 'ok'
 END
 ;;
 ```
@@ -136,59 +132,59 @@ Vilken variant du väljer är en smaksak.
 
 ## En funktion som läser i en tabell
 
-En funktion kan också hämta värden med SQL, som en underfråga. Funktionen `booked` räknar hur många biljetter som är bokade till ett evenemang.
+En funktion kan också hämta värden med SQL, som en underfråga. Funktionen `customer_balance` räknar ihop saldot på alla en kunds konton.
 
-```sql title="sql/booking/proc.sql"
-CREATE FUNCTION booked(
-    a_event_id INT
+```sql title="sql/bank/proc.sql"
+CREATE FUNCTION customer_balance(
+    a_customer_id INT
 )
-RETURNS INT
+RETURNS DECIMAL(10, 2)
 NOT DETERMINISTIC
 READS SQL DATA
 BEGIN
-    DECLARE v_tickets INT;
+    DECLARE v_balance DECIMAL(10, 2);
 
-    SELECT COALESCE(SUM(tickets), 0) INTO v_tickets
-    FROM booking
-    WHERE event_id = a_event_id;
+    SELECT COALESCE(SUM(balance), 0) INTO v_balance
+    FROM account
+    WHERE customer_id = a_customer_id;
 
-    RETURN v_tickets;
+    RETURN v_balance;
 END
 ;;
 ```
 
-`COALESCE` ger 0 i stället för NULL när evenemanget inte har några bokningar.
+`COALESCE` ger 0 i stället för NULL när kunden inte har några konton.
 
 
 
 ## Funktioner i en procedur
 
-Programmet som använder databasen anropar procedurer, som i banken. En procedur kan använda funktionerna, så att den ger en lista som är färdig att visa.
+Programmet som använder databasen anropar procedurer. En procedur kan använda funktionerna, så att den ger en lista som är färdig att visa.
 
-```sql title="sql/booking/proc.sql"
-CREATE PROCEDURE event_list()
+```sql title="sql/bank/proc.sql"
+CREATE PROCEDURE customer_overview()
 BEGIN
     SELECT
-        event_id,
+        customer_id,
         name,
-        booked(event_id) AS booked,
-        seats,
-        event_status(seats) AS status
-    FROM event;
+        customer_balance(customer_id) AS balance,
+        account_status(customer_balance(customer_id)) AS status
+    FROM customer;
 END
 ;;
 ```
 
-Kör `db reset booking` och boka som ovan.
+Kör `db reset bank` och flytta pengar som ovan.
 
 ```text
-MariaDB [booking]> CALL event_list();
-+----------+------------------+--------+-------+--------------+
-| event_id | name             | booked | seats | status       |
-+----------+------------------+--------+-------+--------------+
-|        1 | Konsert i parken |      0 |   100 | platser kvar |
-|        2 | Pubquiz          |     12 |     0 | slutsålt     |
-+----------+------------------+--------+-------+--------------+
+MariaDB [bank]> CALL customer_overview();
++-------------+------+---------+------------+
+| customer_id | name | balance | status     |
++-------------+------+---------+------------+
+|           1 | Adam |    4.00 | lågt saldo |
+|           2 | Eva  |   13.00 | ok         |
+|           3 | Doe  |    0.00 | tomt       |
++-------------+------+---------+------------+
 ```
 
 Samma sak gör du i eshopen i uppgiften, där en funktion räknar fram orderns status.
@@ -197,7 +193,7 @@ Samma sak gör du i eshopen i uppgiften, där en funktion räknar fram orderns s
 
 ## Karaktäristik av en funktion
 
-`DETERMINISTIC` betyder att funktionen alltid ger samma svar för samma parametrar. `event_status` är sådan. `booked` är `NOT DETERMINISTIC`, svaret beror på vad som finns i tabellen `booking`, inte bara på parametern. En funktion som använder `NOW()` är också `NOT DETERMINISTIC`.
+`DETERMINISTIC` betyder att funktionen alltid ger samma svar för samma parametrar. `account_status` är sådan. `customer_balance` är `NOT DETERMINISTIC`, svaret beror på vad som finns i tabellen `account`, inte bara på parametern. En funktion som använder `NOW()` är också `NOT DETERMINISTIC`.
 
 Du kan också säga vad funktionen gör med SQL.
 
@@ -229,18 +225,18 @@ En funktion kan inte heller starta eller avsluta en transaktion. Ska något änd
 Du ser vilka funktioner som finns i databasen med [SHOW FUNCTION STATUS](https://mariadb.com/docs/server/reference/sql-statements/administrative-sql-statements/show/show-function-status), och koden bakom en funktion med `SHOW CREATE FUNCTION`.
 
 ```sql
-SHOW FUNCTION STATUS WHERE Db = 'booking';
-SHOW CREATE FUNCTION booked \G
+SHOW FUNCTION STATUS WHERE Db = 'bank';
+SHOW CREATE FUNCTION customer_balance \G
 ```
 
 ```text
-MariaDB [booking]> SHOW FUNCTION STATUS WHERE Db = 'booking';
-+---------+--------------+----------+-----------------+---------------------+---------------------+---------------+-...
-| Db      | Name         | Type     | Definer         | Modified            | Created             | Security_type | ...
-+---------+--------------+----------+-----------------+---------------------+---------------------+---------------+-...
-| booking | booked       | FUNCTION | maria@localhost | 2026-12-23 10:56:40 | 2026-12-23 10:56:40 | DEFINER       | ...
-| booking | event_status | FUNCTION | maria@localhost | 2026-12-23 10:56:40 | 2026-12-23 10:56:40 | DEFINER       | ...
-+---------+--------------+----------+-----------------+---------------------+---------------------+---------------+-...
+MariaDB [bank]> SHOW FUNCTION STATUS WHERE Db = 'bank';
++------+------------------+----------+-----------------+---------------------+---------------------+---------------+-...
+| Db   | Name             | Type     | Definer         | Modified            | Created             | Security_type | ...
++------+------------------+----------+-----------------+---------------------+---------------------+---------------+-...
+| bank | account_status   | FUNCTION | dbadm@localhost | 2026-12-23 16:27:26 | 2026-12-23 16:27:26 | DEFINER       | ...
+| bank | customer_balance | FUNCTION | dbadm@localhost | 2026-12-23 16:27:26 | 2026-12-23 16:27:26 | DEFINER       | ...
++------+------------------+----------+-----------------+---------------------+---------------------+---------------+-...
 ```
 
 Kommandot `db check` i terminalprogrammet visar också hur många funktioner databasen har.
@@ -251,6 +247,6 @@ Kommandot `db check` i terminalprogrammet visar också hur många funktioner dat
 
 Du har skrivit funktioner som räknar fram ett värde, använt dem i SELECT och WHERE och i en procedur.
 
-En funktion som används i en SELECT körs en gång för varje rad. En funktion som `booked`, som själv gör en SELECT, kan då bli långsam när tabellerna växer. Ibland är en JOIN eller en underfråga i proceduren ett bättre val. Det finns oftast flera sätt att lösa samma sak, och funktionen är ett verktyg bland flera.
+En funktion som används i en SELECT körs en gång för varje rad. En funktion som `customer_balance`, som själv gör en SELECT, kan då bli långsam när tabellerna växer. Ibland är en JOIN eller en underfråga i proceduren ett bättre val. Det finns oftast flera sätt att lösa samma sak, och funktionen är ett verktyg bland flera.
 
-Committa filerna i `sql/booking/`.
+Committa filerna i `sql/bank/`.

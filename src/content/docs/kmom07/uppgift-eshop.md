@@ -2,7 +2,7 @@
 title: "Uppgift: Eshop med order och orderrader"
 description: "Uppgift att fylla databasen eshop med innehåll och hantera ordrar med kommandon i terminalprogrammet."
 revision:
-    "2026-12-23": "(C) Omskriven för kursens terminalprogram i app/ med tester. Databasen skapas med db reset eshop från sql/eshop/, kommandona har fasta namn och order del tar bort en produkt. Borttaget: eget C#-projekt i kmom/07/Eshop, egen meny, setup.sql, eshop.puml (modellen finns i er/README.md) och roslynator."
+    "2026-12-23": "(D) Tabeller och kod får lånas från banken. (C) Omskriven för kursens terminalprogram i app/ med tester. Databasen skapas med db reset eshop från sql/eshop/, kommandona har fasta namn och order del tar bort en produkt. Borttaget: eget C#-projekt i kmom/07/Eshop, egen meny, setup.sql, eshop.puml (modellen finns i er/README.md) och roslynator."
     "2026-03-11": "(B) Uppdatera kravet om order_del."
     "2026-02-27": "(A) Första utgåvan."
 sidebar:
@@ -27,6 +27,8 @@ Du har gjort övningen [Lagrade funktioner i databas](/kmom07/ovning-lagrade-fun
 1. `insert.sql` fyller tabellerna med minst 3 kunder, minst 7 produkter och minst 5 ordrar. En av ordrarna har inga orderrader, fyra har en eller flera orderrader och en av dem är beställd.
 1. Vill du läsa in innehållet från CSV-filer med `LOAD DATA LOCAL INFILE` lägger du filerna i `sql/eshop/` och skriver sökvägen relativt den katalogen.
 1. Procedurer, funktioner och triggrar ligger i `proc.sql`. Alla kommandon anropar lagrade procedurer.
+
+Låna gärna från banken. Tabellerna `customer` och `product`, med tidsstämplarna, är en bra start för eshopens kunder och produkter, och procedurerna och triggrarna i `sql/bank/proc.sql` visar hur kommandona och loggningen kan göras. Anpassa det du lånar efter din egen modell.
 
 
 
