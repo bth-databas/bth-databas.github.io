@@ -3,606 +3,254 @@ title: "Övning: Lagrade funktioner i databas"
 description: "Övning för att använda lagrade funktioner i databas."
 author: mos
 revision:
+    "2026-12-23": "(B, mos) Bokningen i sql/booking/ i stället för betygen i mydb. Funktionerna sparas i proc.sql, en funktion som läser i en tabell och en procedur som använder funktionerna."
     "2026-02-27": "(A, mos) Första versionen utifrån en befintlig artikel https://dbwebb.se/kunskap/egen-definierade-funktioner-i-databas."
 sidebar:
     order: 0700
 ---
 
-import Figure from '@components/CustomFigure.astro';
-import YouTube from '@components/YouTube.astro';
+En lagrad funktion är ett litet program i databasen som returnerar ett värde. Den liknar en lagrad procedur, men du anropar den i en SQL-sats, till exempel i en SELECT, i stället för med CALL.
 
-{/*
-TODO
-* 
-* 
-*/}
-
-Låt oss kika på vad en lagrad funktion är. Det handlar om `CREATE FUNCTION` och "compound statements" och hur det används tillsammans med SQL-frågor. 
-
-En kort förklaring är att det är en möjlighet att skriva små program i databasen som kan användas i SQL-satser, t.ex. i SELECT-satser. Det är ett sätt att göra SQL-koden mer kraftfull och mer läsbar, eller att göra komplexa frågor på ett strukturerat sätt genom att dela upp kod. 
-
-{/*
-import cs1 from '@assets/databas/csharp/cs1.png';
-
-<Figure 
-    src={cs1}
-    caption="Ett C# program som presenterar data från databasen classicmodels."
-/>
-*/}
+I övningen visar bokningen en status för varje evenemang: "platser kvar", "få platser kvar" eller "slutsålt". Statusen räknas fram av en funktion.
 
 
 
 ## Förutsättningar
 
-Artikeln bygger vidare på den kunskap du redan har om lagrade procedurer, triggers och compound statements.
+Du har gjort övningarna [Lagrade procedurer i databas](/kmom05/ovning-lagrade-procedurer/) och [Triggers i databas](/kmom06/ovning-triggers/), och har databasen `booking` i `sql/booking/`.
 
-Här kan du repetera genom att läsa i manualen.
+Du kan läsa om [Stored Functions](https://mariadb.com/docs/server/server-usage/stored-routines/stored-functions) i manualen för MariaDB.
 
-* [Stored Procedures](https://mariadb.com/kb/en/stored-procedures/)
-* [Triggers](https://mariadb.com/kb/en/triggers/)
-* [Stored Functions](https://mariadb.com/kb/en/stored-functions/)
-* [Compound Statements](https://mariadb.com/kb/en/programmatic-compound-statements/)
-
-
-
-## Spara ditt arbete i ditt kursrepo
-
-I ditt kursrepo, skapa följande katalog där du kan spara ditt arbete med denna övning:
-
-```bash title="Skapa katalog för övningen"
-# Gå till ditt kursrepo
-cd kmom/07
-
-# Skapa en katalog
-mkdir function
-cd function
-
-# Öppna katalogen i VS Code
-code .
-```
-
-Skapa filen `function.sql` och lägg in följande kommentar, överst i filen.
-
-```sql title="function.sql"
--- Example code on how to work with stored functions.
--- Course: databas
--- Author: Your Name
--- Date: ÅÅÅÅ-MM-DD
-```
-
-Uppdatera med rätt datum och namn. 
-
-
-
-## Exempel
-
-Låt mig visa dig ett exempel där läraren behöver gradera betyg på en tentamen som studenterna har gjort. Läraren har sparat all information i en tabell och nu är det enbart betygsättningen kvar.
-
-<details>
-<summary>Skapa databasen mydb (om du inte redan har den).</summary>
-
-Om du inte redan har din databas "mydb" så finns här kod för att skapa den.
-
-```sql title="SQL-kod för att skapa databasen mydb."
---
--- Create the database
---
-DROP DATABASE IF EXISTS `mydb`;
-CREATE DATABASE `mydb`
-    CHARACTER SET utf8mb4
-    COLLATE utf8mb4_unicode_ci
-;
-
-USE `mydb`;
-```
-
-</details>
-
-Skapa följande tabell så att du kan provköra koden i din egen databas.
-
-```sql
-DROP TABLE IF EXISTS `exam`;
-CREATE TABLE `exam`
-(
-    `acronym` CHAR(4) PRIMARY KEY,
-    `score` INTEGER
-);
-
-INSERT INTO `exam`
-VALUES
-    ('adam', 77),
-    ('ubbe', 52),
-    ('june', 49),
-    ('john', 63),
-    ('meta', 97),
-    ('siva', 88);
-
-SELECT * FROM `exam`;
-```
-
-Så här ser tabellen ut när vi är klara.
-
-```sql
-mysql> SELECT * FROM exam;
-+---------+-------+
-| acronym | score |
-+---------+-------+
-| adam    |    77 |
-| john    |    63 |
-| june    |    49 |
-| meta    |    97 |
-| siva    |    88 |
-| ubbe    |    52 |
-+---------+-------+
-6 rows in set (0.00 sec)
-```
-
-Då är vi redo för betygsättningen. Men först behöver vi en betygsskala, följande blir bra.
-
-| A-F | Poäng | Definition |
-|:---:|:-----:|------------|
-| A   | 90+   | UTMÄRKT – enastående resultat. |
-| B   | 80+   | MYCKET BRA – klart över medelstandard. |
-| C   | 70+   | BÄTTRE ÄN BRA – allmänt bra arbete. |
-| D   | 60+   | BRA – en fullgod prestation. |
-| E   | 55+   | GODKÄNT – resultatet uppfyller minimikriterierna. |
-| FX  | 54-   | KOMPLETTERA – mer arbete krävs innan betyg kan sättas. |
-| F   | 50-   | OTILLRÄCKLIGT – (avsevärt) mer arbete krävs. |
-
-Då var det bara att koppla ihop betyget via poängen för respektive student. Innan du går vidare, kan du fundera på hur du skulle göra detta i SQL i en SELECT-sats?
-
-
-
-## Lagrade funktioner
-
-Idag skall vi lösa detta problemet med något som heter lagrade funktioner. Det vi vill ha är en funktion som tar en poäng som inparameter och returnerar ett betyg.
-
-Tanken är att skriva en funktion som kan användas i en SELECT-sats och returnera betyget utifrån antalet poäng. Funktionen skall alltså översätta ett poäng till ett betyg, inuti en SELECT-sats.
-
-Så här ska det kunna se ut.
-
-```sql title="Exempel på hur en lagrad funktion kan användas i en SELECT-sats."
-SELECT
-    acronym,
-    score,
-    grade(score) AS grade
-FROM exam;
-```
-
-Det är alltså delen med `grade(score)` som är anropet till en lagrad funktion.
-
-Kunde man inte gjort detta med en tabell som innehåller betygstabellen och joinat med ett smart villkor eller använd en sub-query? Jo, det kan man säkert. Men nu använder vi funktioner. I databaser finns ofta olika varianter på att lösa ett specifikt problem.
+Du jobbar som tidigare: lägg funktionerna i `proc.sql`, inom samma `DELIMITER ;;` som procedurerna och triggrarna, kör `db reset booking` i terminalprogrammet och prova i `mariadb booking`.
 
 
 
 ## CREATE FUNCTION
 
-Vi börjar med att skapa en enkel funktion för att lära oss konceptet och hur det används.
+Vi börjar med ett skal för funktionen `event_status`. Den tar antalet lediga platser och returnerar en text.
 
-Jag skapar en funktion som bara returnerar inkommande parameter. Det är bara för att ha ett skal, en mall, att komma igång med.
-
-Här är mallen till en sådan funktion.
-
-```sql
---
--- Function for grading an exam.
---
-DROP FUNCTION IF EXISTS `grade`;
-DELIMITER ;;
-
-CREATE FUNCTION `grade`(
-    p_score INTEGER
+```sql title="sql/booking/proc.sql"
+CREATE FUNCTION event_status(
+    a_seats INT
 )
-RETURNS INTEGER
+RETURNS VARCHAR(20)
 DETERMINISTIC
 BEGIN
-    RETURN p_score + 1;
+    RETURN CONCAT(a_seats, ' kvar');
 END
 ;;
-
-DELIMITER ;
 ```
 
-Funktionen tar en parameter och returnerar ett värde. För tillfället returneras samma värde vi skickar in i funktionen, men med +1.
+`RETURNS VARCHAR(20)` säger vilken typ värdet har, och `RETURN` lämnar tillbaka det. En procedur kan inte returnera ett värde på det viset, den ger resultat med SELECT eller i OUT-parametrar.
 
-Som du ser så används DELIMITER till att avgränsa koden så att semikolon fungerar som avslutare, inne i funktionens body.
+Kör `db reset booking` och använd funktionen i en SELECT, som vilken inbyggd funktion som helst.
 
-En funktion ser ut som en lagrad procedur, det som skiljer är att funktionen returnerar ett värde via konstruktionen `RETURNS INTEGER`. En lagrad procedur kan inte returnera ett värde på det viset, en lagrad procedure producerar resultset och kan ha parametrar som är IN/OUT.
-
-Funktionen kan användas så här.
-
-```sql
-SELECT
-    `acronym`,
-    `score`,
-    grade(score) AS 'grade'
-FROM `exam`;
+```text
+MariaDB [booking]> SELECT event_id, name, seats, event_status(seats) AS status FROM event;
++----------+------------------+-------+----------+
+| event_id | name             | seats | status   |
++----------+------------------+-------+----------+
+|        1 | Konsert i parken |   100 | 100 kvar |
+|        2 | Pubquiz          |    12 | 12 kvar  |
++----------+------------------+-------+----------+
 ```
 
-Kör man mot tabellen så blir utskriften så här.
-
-```sql
-MariaDB [mydb]> SELECT
-    ->     `acronym`,
-    ->     `score`,
-    ->     grade(score) AS 'grade'
-    -> FROM `exam`;
-+---------+-------+-------+
-| acronym | score | grade |
-+---------+-------+-------+
-| adam    |    77 |    78 |
-| john    |    63 |    64 |
-| june    |    49 |    50 |
-| meta    |    97 |    98 |
-| siva    |    88 |    89 |
-| ubbe    |    52 |    53 |
-+---------+-------+-------+
-```
-
-Låt oss göra en smartare funktion som kan ge oss betyget enligt betygsskalan.
+Funktionen körs en gång för varje rad i resultatet.
 
 
 
-## Funktion för betygsättning
+## En funktion med IF
 
-I en funktion kan vi skriva compound statements. Det låter som vi kan lösa uppgiften med en IF, ELSEIF och END IF-sats.
+I funktionens body kan du skriva compound statements, som i en procedur. Med IF och ELSEIF blir det en status.
 
-Glöm inte att ändra return-typen till `CHAR(2)` så den matchar det som nu returneras.
-
-```sql
---
--- Function for grading an exam A-F, FX.
---
-DROP FUNCTION IF EXISTS grade;
-DELIMITER ;;
-
-CREATE FUNCTION grade(
-    score INTEGER
+```sql title="sql/booking/proc.sql"
+CREATE FUNCTION event_status(
+    a_seats INT
 )
-RETURNS CHAR(2)
+RETURNS VARCHAR(20)
 DETERMINISTIC
 BEGIN
-    IF score >= 90 THEN
-        RETURN 'A';
-    ELSEIF score >= 80 THEN
-        RETURN 'B';
-    ELSEIF score >= 70 THEN
-        RETURN 'C';
-    ELSEIF score >= 60 THEN
-        RETURN 'D';
-    ELSEIF score >= 55 THEN
-        RETURN 'E';
-    ELSEIF score >= 50 THEN
-        RETURN 'Fx';
+    IF a_seats = 0 THEN
+        RETURN 'slutsålt';
+    ELSEIF a_seats < 10 THEN
+        RETURN 'få platser kvar';
     END IF;
-    RETURN 'F';
+    RETURN 'platser kvar';
 END
 ;;
-
-DELIMITER ;
 ```
 
-Då kan vi provköra SELECT och använda funktionen för att skapa en betygslista.
+Kör `db reset booking` och boka så att statusen ändras.
+
+```text
+MariaDB [booking]> CALL book(2, 'Eva', 4);
+MariaDB [booking]> SELECT event_id, name, seats, event_status(seats) AS status FROM event;
++----------+------------------+-------+-----------------+
+| event_id | name             | seats | status          |
++----------+------------------+-------+-----------------+
+|        1 | Konsert i parken |   100 | platser kvar    |
+|        2 | Pubquiz          |     8 | få platser kvar |
++----------+------------------+-------+-----------------+
+MariaDB [booking]> CALL book(2, 'Adam', 8);
+MariaDB [booking]> SELECT event_id, name, seats, event_status(seats) AS status FROM event;
++----------+------------------+-------+--------------+
+| event_id | name             | seats | status       |
++----------+------------------+-------+--------------+
+|        1 | Konsert i parken |   100 | platser kvar |
+|        2 | Pubquiz          |     0 | slutsålt     |
++----------+------------------+-------+--------------+
+```
+
+Funktionen går också att använda i WHERE, till exempel för att bara visa de evenemang som är slutsålda.
 
 ```sql
-SELECT
-    `acronym`,
-    `score`,
-    grade(score) AS 'grade'
-FROM `exam`
-ORDER BY `score` DESC;
+SELECT name FROM event WHERE event_status(seats) = 'slutsålt';
 ```
 
-Så här kan det se ut.
-
-```sql
-MariaDB [mydb]> SELECT
-    ->     `acronym`,
-    ->     `score`,
-    ->     grade(score) AS 'grade'
-    -> FROM `exam`
-    -> ORDER BY `score` DESC;
-+---------+-------+-------+
-| acronym | score | grade |
-+---------+-------+-------+
-| meta    |    97 | A     |
-| siva    |    88 | B     |
-| adam    |    77 | C     |
-| john    |    63 | D     |
-| ubbe    |    52 | Fx    |
-| june    |    49 | F     |
-+---------+-------+-------+
-```
-
-Fint, det verkar som det fungerar som tänkt. Så använder man alltså en lagrad funktion i en SELECT-sats. Det är ett kraftfullt verktyg som kan göra SQL-koden mer läsbar och mer strukturerad, eller som ett sätt att göra komplexa frågor mer hanterbara genom att dela upp kod i mindre delar.
-
-Om du läser på om compound statements så ser du att man även kan göra en SWITCH/CASE-sats, det är ett alternativ till IF/ELSEIF/END IF. Det kan vara mer läsbart i vissa fall. Testa gärna att skriva om funktionen med SWITCH/CASE istället för IF/ELSEIF.
+Statusen finns inte i någon tabell, den räknas fram när du frågar. Då kan den aldrig bli fel eller glömmas bort när platserna ändras.
 
 <details>
-<summary>Den lagrade funktionen med SWITCH/CASE.</summary>
+<summary>Samma funktion med CASE.</summary>
 
-Här är funktionen omskriven med SWITCH/CASE.
-
-Först ser vi en variant som returnerar i varje CASE-sats.
+En funktion som bara består av ett uttryck behöver inte BEGIN och END. Med ett CASE-uttryck blir den kort.
 
 ```sql
-CREATE FUNCTION `grade`(
-    p_score INTEGER
+CREATE FUNCTION event_status(
+    a_seats INT
 )
-RETURNS CHAR(2)
+RETURNS VARCHAR(20)
 DETERMINISTIC
-BEGIN
-    CASE
-        WHEN p_score >= 90 THEN RETURN 'A';
-        WHEN p_score >= 80 THEN RETURN 'B';
-        WHEN p_score >= 70 THEN RETURN 'C';
-        WHEN p_score >= 60 THEN RETURN 'D';
-        WHEN p_score >= 55 THEN RETURN 'E';
-        WHEN p_score >= 50 THEN RETURN 'Fx';
-        ELSE RETURN 'F';
-    END CASE;
+RETURN CASE
+    WHEN a_seats = 0 THEN 'slutsålt'
+    WHEN a_seats < 10 THEN 'få platser kvar'
+    ELSE 'platser kvar'
 END
 ;;
 ```
 
-Här är en variant där vi använder CASE som ett "statement"
-
-```sql
-CREATE FUNCTION `grade`(
-    p_score INTEGER
-)
-RETURNS CHAR(2)
-DETERMINISTIC
-BEGIN
-    RETURN (
-        CASE
-            WHEN p_score >= 90 THEN 'A'
-            WHEN p_score >= 80 THEN 'B'
-            WHEN p_score >= 70 THEN 'C'
-            WHEN p_score >= 60 THEN 'D'
-            WHEN p_score >= 55 THEN 'E'
-            WHEN p_score >= 50 THEN 'Fx'
-            ELSE 'F'
-        END
-    );
-END
-;;
-```
-
-Du får själv bedöma om du tycker att någon av dessa varianter blev bättre än den med IF/ELSEIF.
+Vilken variant du väljer är en smaksak.
 
 </details>
 
 
 
-## Skapa ytterligare en funktion
+## En funktion som läser i en tabell
 
-Läraren blir plötsligt uppmärksammad på att betygsskalan var en annan, för en del av studenterna. En skala som gick mellan 3-5 och U.
+En funktion kan också hämta värden med SQL, som en underfråga. Funktionen `booked` räknar hur många biljetter som är bokade till ett evenemang.
 
-Så här ser lärarens uppdaterade betygstabell ut, en kombination mellan betygen A-F och U,3-5.
-
-| A-F | U,3-5 | Poäng | Definition |
-|:---:|:-----:|:-----:|------------|
-| A   | 5     | 90+   | UTMÄRKT – enastående resultat. |
-| B   | 4     | 80+   | MYCKET BRA – klart över medelstandard. |
-| C   | 4     | 70+   | BÄTTRE ÄN BRA – allmänt bra arbete. |
-| D   | 3     | 60+   | BRA – en fullgod prestation. |
-| E   | 3     | 55+   | GODKÄNT – resultatet uppfyller minimikriterierna. |
-| FX  | -     | 54-   | KOMPLETTERA – mer arbete krävs innan betyg kan sättas. |
-| F   | U     | 50-   | OTILLRÄCKLIGT – (avsevärt) mer arbete krävs. |
-
-Låt oss hjälpa läraren och lösa detta med en ny funktion som ger betyg enligt skalan U, 3-5.
-
-```sql
---
--- Function for grading an exam U, 3-5.
---
-DROP FUNCTION IF EXISTS `grade2`;
-DELIMITER ;;
-
-CREATE FUNCTION `grade2`(
-    p_score INTEGER
+```sql title="sql/booking/proc.sql"
+CREATE FUNCTION booked(
+    a_event_id INT
 )
-RETURNS CHAR(1)
-DETERMINISTIC
+RETURNS INT
+NOT DETERMINISTIC
+READS SQL DATA
 BEGIN
-    IF p_score >= 90 THEN
-        RETURN '5';
-    ELSEIF p_score >= 70 THEN
-        RETURN '4';
-    ELSEIF p_score >= 55 THEN
-        RETURN '3';
-    END IF;
-    RETURN 'U';
+    DECLARE v_tickets INT;
+
+    SELECT COALESCE(SUM(tickets), 0) INTO v_tickets
+    FROM booking
+    WHERE event_id = a_event_id;
+
+    RETURN v_tickets;
 END
 ;;
-
-DELIMITER ;
 ```
 
-Egentligen är det samma sak en gång till, nu är det bara andra värden som skall testas och returneras.
+`COALESCE` ger 0 i stället för NULL när evenemanget inte har några bokningar.
 
-Nu kan läraren ta ut sin betygslista så blir det tydligt att se vilket betyg som är aktuellt för varje student.
 
-```sql
-SELECT
-    `acronym`,
-    `score`,
-    grade(score) AS 'A-F, FX',
-    grade2(score) AS 'U, 3-5'
-FROM `exam`
-ORDER BY `score` DESC;
+
+## Funktioner i en procedur
+
+Programmet som använder databasen anropar procedurer, som i banken. En procedur kan använda funktionerna, så att den ger en lista som är färdig att visa.
+
+```sql title="sql/booking/proc.sql"
+CREATE PROCEDURE event_list()
+BEGIN
+    SELECT
+        event_id,
+        name,
+        booked(event_id) AS booked,
+        seats,
+        event_status(seats) AS status
+    FROM event;
+END
+;;
 ```
 
-Så här kan det se ut.
+Kör `db reset booking` och boka som ovan.
 
-```sql
-MariaDB [mydb]> SELECT
-    ->     `acronym`,
-    ->     `score`,
-    ->     grade(score) AS 'A-F, FX',
-    ->     grade2(score) AS 'U, 3-5'
-    -> FROM `exam`
-    -> ORDER BY `score` DESC;
-+---------+-------+---------+--------+
-| acronym | score | A-F, FX | U, 3-5 |
-+---------+-------+---------+--------+
-| meta    |    97 | A       | 5      |
-| siva    |    88 | B       | 4      |
-| adam    |    77 | C       | 4      |
-| john    |    63 | D       | 3      |
-| ubbe    |    52 | Fx      | U      |
-| june    |    49 | F       | U      |
-+---------+-------+---------+--------+
+```text
+MariaDB [booking]> CALL event_list();
++----------+------------------+--------+-------+--------------+
+| event_id | name             | booked | seats | status       |
++----------+------------------+--------+-------+--------------+
+|        1 | Konsert i parken |      0 |   100 | platser kvar |
+|        2 | Pubquiz          |     12 |     0 | slutsålt     |
++----------+------------------+--------+-------+--------------+
 ```
 
-Vi har fått ett exempel på hur lagrade funktioner kan användas för att presentera informationen på olika sätt och förenkla kodstrukturen kring en annars mer komplex SELECT-sats.
+Samma sak gör du i eshopen i uppgiften, där en funktion räknar fram orderns status.
 
 
 
 ## Karaktäristik av en funktion
 
-I de funktioner vi skapat ovan har vi angivit dem med nyckelordet `DETERMINISTIC`. Det innebär en deklaration av funktionen som säger att den alltid returnerar samma svar givet den parameter som skickas in.
+`DETERMINISTIC` betyder att funktionen alltid ger samma svar för samma parametrar. `event_status` är sådan. `booked` är `NOT DETERMINISTIC`, svaret beror på vad som finns i tabellen `booking`, inte bara på parametern. En funktion som använder `NOW()` är också `NOT DETERMINISTIC`.
 
-Motsatsen är `NOT DETERMINISTIC` och för att ta ett exempel så har vi en funktion som returnerar nuvarande tid, resultatet som returneras är alltid beroende av andra omständigheter (klockan) än de parametrar som eventuellt skickas in till funktionen. En annan variant av en NOT DETERMINISTIC funktion vore en funktion som beräknar en ålder utifrån ett födelsedatum, det som returneras är inte enbart beroende av parametern födelsedatum.
+Du kan också säga vad funktionen gör med SQL.
 
-```sql
---
--- Example of a NOT DETERMINISTIC function.
---
-DROP FUNCTION IF EXISTS `time_of_the_day`;
-DELIMITER ;;
+| Karaktäristik | Betyder |
+|---|---|
+| `NO SQL` | funktionen har ingen SQL |
+| `CONTAINS SQL` | funktionen har SQL, men läser och skriver inte i tabeller (standard) |
+| `READS SQL DATA` | funktionen läser i tabeller |
+| `MODIFIES SQL DATA` | funktionen ändrar i tabeller |
 
-CREATE FUNCTION `time_of_the_day`()
-RETURNS DATETIME
-NOT DETERMINISTIC NO SQL
-BEGIN
-    RETURN NOW();
-END
-;;
+Det är du som anger karaktäristiken, och databasen kan använda den för att optimera. Anger du fel kan resultatet bli oväntat.
 
-DELIMITER ;
+
+
+## En funktion kan inte visa något
+
+Liksom en trigger kan en funktion inte ge ett resultat med SELECT. Försöker du får du ett fel när funktionen skapas.
+
+```text
+ERROR 1415 (0A000): Not allowed to return a result set from a function
 ```
 
-Så här ser det ut när funktionen används.
-
-```sql
-MariaDB [mydb]> SELECT time_of_the_day();
-+---------------------+
-| time_of_the_day()   |
-+---------------------+
-| 2026-02-27 17:08:33 |
-+---------------------+
-```
-
-I definitionen av funktionen `time_of_the_day()` ser du att `NO SQL` anges. Det är en deklaration som säger att funktionen inte använder några SQL-satser. Motsatsen hade varit deklarationen `CONTAINS SQL`.
-
-Det finns även deklarationer för `READS SQL DATA` och `MODIFIES SQL DATA`.
-
-Dessa deklarationer anges av den som skapar funktionen och databasservern _kan_ använda informationen för att optimera körningarna. Om man deklarerar sin funktion på fel sätt så kan det ge upphov till oväntade resultat.
+En funktion kan inte heller starta eller avsluta en transaktion. Ska något ändras i flera tabeller är det en procedur du skriver.
 
 
 
 ## SHOW FUNCTION
 
-När man vill se vilka funktioner som finns i databasen så kan man visa dem.
+Du ser vilka funktioner som finns i databasen med [SHOW FUNCTION STATUS](https://mariadb.com/docs/server/reference/sql-statements/administrative-sql-statements/show/show-function-status), och koden bakom en funktion med `SHOW CREATE FUNCTION`.
 
 ```sql
-SHOW FUNCTION STATUS;
-SHOW FUNCTION STATUS LIKE 'grade' \G
-SHOW FUNCTION STATUS WHERE Db = 'mydb';
+SHOW FUNCTION STATUS WHERE Db = 'booking';
+SHOW CREATE FUNCTION booked \G
 ```
 
-Med LIKE kan du söka och avgränsa mot funktionens namn.
-
-Med WHERE kan du göra avgränsningar av resultatet och bara visa de funktioner där kolumnvillkoret matchar.
-
-Det kan se ut så här när du använder LIKE.
-
-```sql
-MariaDB [mydb]> SHOW FUNCTION STATUS LIKE 'grade' \G
-*************************** 1. row ***************************
-                  Db: mydb
-                Name: grade
-                Type: FUNCTION
-             Definer: dbadm@localhost
-            Modified: 2026-02-27 17:08:24
-             Created: 2026-02-27 17:08:24
-       Security_type: DEFINER
-             Comment: 
-character_set_client: utf8mb3
-collation_connection: utf8mb3_general_ci
-  Database Collation: utf8mb4_unicode_ci
+```text
+MariaDB [booking]> SHOW FUNCTION STATUS WHERE Db = 'booking';
++---------+--------------+----------+-----------------+---------------------+---------------------+---------------+-...
+| Db      | Name         | Type     | Definer         | Modified            | Created             | Security_type | ...
++---------+--------------+----------+-----------------+---------------------+---------------------+---------------+-...
+| booking | booked       | FUNCTION | maria@localhost | 2026-12-23 10:56:40 | 2026-12-23 10:56:40 | DEFINER       | ...
+| booking | event_status | FUNCTION | maria@localhost | 2026-12-23 10:56:40 | 2026-12-23 10:56:40 | DEFINER       | ...
++---------+--------------+----------+-----------------+---------------------+---------------------+---------------+-...
 ```
 
-Det kan se ut så här när du använder WHERE.
-
-```sql
-MariaDB [mydb]> SHOW FUNCTION STATUS WHERE Db = 'mydb';
-+------+-----------------+----------+-----------------+---------------------+---------------------+---------------+---------+----------------------+----------------------+--------------------+
-| Db   | Name            | Type     | Definer         | Modified            | Created             | Security_type | Comment | character_set_client | collation_connection | Database Collation |
-+------+-----------------+----------+-----------------+---------------------+---------------------+---------------+---------+----------------------+----------------------+--------------------+
-| mydb | grade           | FUNCTION | dbadm@localhost | 2026-02-27 17:08:24 | 2026-02-27 17:08:24 | DEFINER       |         | utf8mb3              | utf8mb3_general_ci   | utf8mb4_unicode_ci |
-| mydb | grade2          | FUNCTION | dbadm@localhost | 2026-02-27 17:08:24 | 2026-02-27 17:08:24 | DEFINER       |         | utf8mb3              | utf8mb3_general_ci   | utf8mb4_unicode_ci |
-| mydb | time_of_the_day | FUNCTION | dbadm@localhost | 2026-02-27 17:08:24 | 2026-02-27 17:08:24 | DEFINER       |         | utf8mb3              | utf8mb3_general_ci   | utf8mb4_unicode_ci |
-+------+-----------------+----------+-----------------+---------------------+---------------------+---------------+---------+----------------------+----------------------+--------------------+
-```
-
-Svaret blir en lista med alla de funktioner som finns och till vilken databas de är kopplade.
-
-Vill du sedan titta på koden som ligger bakom funktioner så frågar du efter den.
-
-```sql
-SHOW CREATE FUNCTION grade \G
-```
-
-Fram kommer källkoden för funktionen.
-
-```sql
-mysql> SHOW CREATE FUNCTION grade \G
-*************************** 1. row ***************************
-            Function: grade
-            sql_mode: STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION
-     Create Function: CREATE DEFINER=`dbadm`@`localhost` FUNCTION `grade`(p_score INTEGER
-) RETURNS char(2) CHARSET utf8mb4 COLLATE utf8mb4_unicode_ci
-    DETERMINISTIC
-BEGIN
-    IF score >= 90 THEN
-        RETURN "A";
-    ELSEIF score >= 80 THEN
-        RETURN "B";
-    ELSEIF score >= 70 THEN
-        RETURN "C";
-    ELSEIF score >= 60 THEN
-        RETURN "D";
-    ELSEIF score >= 55 THEN
-        RETURN "E";
-    ELSEIF score >= 50 THEN
-        RETURN "FX";
-    END IF;
-    RETURN "F";
-END
-character_set_client: utf8mb3
-collation_connection: utf8mb3_general_ci
-  Database Collation: utf8mb4_unicode_ci
-```
-
-
-
-## Funderingar
-
-Eftersom vi kan skriva compound statements i funktionens body så har vi stora möjligheter att utföra saker i en funktion. Det kan vara enklare utskrifts/rapportstöd, eller kanske en uppslagning i andra tabeller för att hämta värden liknande en subquery.
-
-Man får dock ha i åtanke att en funktion som används i en SELECT-sats kommer att köras för varje rad i resultatet, så det gäller att tänka på prestanda och att inte göra onödigt tunga operationer i en funktion som används i en SELECT-sats. Det är en av nackdelarna med att använda funktioner, det kan ge prestandaproblem om man inte är försiktig. Det är också en av anledningarna till att man inte kan göra vissa saker i en funktion, t.ex. att modifiera data i tabeller, det är inte tillåtet i en funktion som används i en SELECT-sats.
-
-Finns det inte andra sätt att lösa problemet i exemplet? Jo det finns det säkert. Men det är ändå ett rimligt exempel som visar hur du kan ha nytta av lagrade funktioner.
-
-Vi har många verktyg i lådan som används för att lösa problem och utmaningar som uppstår. Man ska bara välja rätt verktyg i rätt situation, det är lite det som är utmaningen. 
+Kommandot `db check` i terminalprogrammet visar också hur många funktioner databasen har.
 
 
 
 ## Avslutningsvis
 
-Detta var grunderna i hur funktioner fungerar, hur du skapar och använder dem.
+Du har skrivit funktioner som räknar fram ett värde, använt dem i SELECT och WHERE och i en procedur.
 
-Liksom lagrade procedurer och triggers så erbjuder även funktioner ett sätt att tänka i form av API mot en databas. Funktioner kan användas för att styra upp vilken information som användaren får vid en viss fråga.
+En funktion som används i en SELECT körs en gång för varje rad. En funktion som `booked`, som själv gör en SELECT, kan då bli långsam när tabellerna växer. Ibland är en JOIN eller en underfråga i proceduren ett bättre val. Det finns oftast flera sätt att lösa samma sak, och funktionen är ett verktyg bland flera.
+
+Committa filerna i `sql/booking/`.

@@ -2,16 +2,19 @@
 title: "Kmom07: Funktioner"
 description: Vi lär oss om lagrade funktioner och vi börjar implementera databasen eshop med orderhantering.
 revision:
+  2026-12-23: (B, mos) Eshopen i kursens terminalprogram med tester, övningen med bokningsexemplet, bild på terminalprogrammet.
   2026-02-27: (A, mos) Första versionen.
 ---
 
+import Figure from '@components/CustomFigure.astro';
 import { Tabs, TabItem } from '@astrojs/starlight/components';
+import tui from '@assets/kmom07/kmom07-tui.png';
 
 
 
 Veckan handlar om lagrade funktioner. De liknar lagrade procedurer men returnerar ett värde och kan användas direkt i en SELECT-sats. Du läser också om hur man normaliserar en databasmodell.
 
-Du börjar bygga din eshop. Du skapar databasen utifrån din ER-modell, fyller tabellerna med innehåll och skriver ett terminalprogram i C# som hanterar ordrar. Orderns status räknas fram med en funktion.
+Du börjar bygga din eshop. Databasen skapas från tabellerna du skrev i kmom06, du fyller den med innehåll och gör kommandona i terminalprogrammet som hanterar ordrar. Orderns status räknas fram med en funktion och en trigger sätter tiden när ordern ändrades.
 
 ```mermaid
 stateDiagram-v2
@@ -22,6 +25,14 @@ stateDiagram-v2
     updated --> ordered: beställ
     ordered --> [*]
 ```
+
+<Figure
+    src={tui}
+    width={1176}
+    height={594}
+    alt="Kursens terminalprogram där order list Astrid visar en tom order med status created, order add lägger till kaffe i den och order list visar sedan status updated"
+    caption="En orderrad läggs till och orderns status ändras från created till updated."
+/>
 
 
 
@@ -48,7 +59,7 @@ Läs översiktligt dessa kapitel om modellering:
 </TabItem>
 <TabItem label="Artiklar">
 
-* Du har tidigare läst i manualen om lagrade procedurer och triggers. Läs nu översiktligt om [Stored Functions](https://mariadb.com/kb/en/stored-functions/) som skapas med CREATE FUNCTION.
+* Du har tidigare läst i manualen om lagrade procedurer och triggers. Läs nu översiktligt om [Stored Functions](https://mariadb.com/docs/server/server-usage/stored-routines/stored-functions) som skapas med CREATE FUNCTION.
 
 </TabItem>
 </Tabs>
@@ -70,8 +81,8 @@ Se till att följande frågor besvaras.
 
 * Hur gick det att komma igång med lagrade funktioner?
 * Skriv ett kort stycke (2-5 meningar med egna ord) om funktioner där du förklarar begreppen (fördel, nackdel, användningsområde) för en som inte är insatt.
-* Vilket sätt valde du att fylla databasen, blev det INSERT, LOAD FROM INFILE eller tom excelark? Hur tänkte du kring detta?
-* Hur flöt arbetet när du byggde terminalprogrammet i CSharp för din Eshop med lagrade procedurer, funktioner och triggers? Berätta hur det gick och vad du lärde dig.
+* Hur fyllde du databasen, med INSERT eller LOAD DATA från CSV-filer? Hur tänkte du kring det?
+* Hur gick det att göra eshopens kommandon med lagrade procedurer, funktioner och triggrar? Behövde du ändra något i din modell från kmom06?
 * Kan du kort förklara vad begreppet normalisering handlar om, (2-5 meningar med egna ord), för någon som ännu inte lärt sig det?
 * Vilken är din TIL för detta kmom?
 
