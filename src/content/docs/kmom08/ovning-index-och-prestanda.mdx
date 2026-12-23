@@ -160,7 +160,7 @@ MariaDB [bank]> SHOW INDEX FROM log;
 DROP INDEX log_account ON log;
 ```
 
-`SHOW CREATE TABLE log` visar också indexen, som en del av tabellens definition. `Cardinality` är en uppskattning av hur många olika värden kolumnen har.
+`SHOW CREATE TABLE log` visar också indexen, som en del av tabellens definition. `Cardinality` är en uppskattning av hur många olika värden kolumnen har. Statistiken uppdateras inte direkt efter en stor INSERT, så talen kan vara långt från verkligheten. `ANALYZE TABLE log` räknar om dem.
 
 
 
@@ -248,7 +248,7 @@ Samma sak händer om kolumnen används i en funktion, som `WHERE LEFT(name, 7) =
 <details>
 <summary>Vad betyder "Using index" i Extra?</summary>
 
-Frågar du bara efter kolumner som finns i indexet, till exempel `SELECT name FROM customer WHERE name LIKE 'Kund 42%'`, står det `Using index`. Då behöver databasen inte läsa tabellen alls, svaret finns i indexet.
+Frågar du bara efter kolumner som finns i indexet, till exempel `SELECT name FROM customer WHERE name LIKE 'Kund 42%'`, står det `Using index` (här tillsammans med `Using where`). Då behöver databasen inte läsa tabellen alls, svaret finns i indexet.
 
 </details>
 
@@ -301,15 +301,15 @@ MariaDB [bank]> SELECT table_name, ROUND(data_length / 1024) AS data_kb, ROUND(i
 +------------+---------+----------+
 | table_name | data_kb | index_kb |
 +------------+---------+----------+
-| account    |      64 |       16 |
+| account    |      16 |       16 |
 | customer   |      96 |      112 |
 | item       |      16 |       32 |
-| log        |    6672 |     5152 |
+| log        |    6672 |     2576 |
 | product    |      16 |        0 |
 +------------+---------+----------+
 ```
 
-Indexen på `log` är nästan lika stora som tabellen. Skapa index för de frågor du faktiskt ställer, inte på alla kolumner. Siffrorna uppdateras inte direkt, så du kan få andra tal.
+Indexet `log_account` är ungefär en tredjedel så stort som tabellen, och varje nytt index lägger till mer. Skapa index för de frågor du faktiskt ställer, inte på alla kolumner. Siffrorna uppdateras inte direkt, så du kan få andra tal.
 
 
 

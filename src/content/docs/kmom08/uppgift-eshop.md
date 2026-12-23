@@ -36,7 +36,7 @@ Du har gjort övningen [Index och prestanda i databas](/kmom08/ovning-index-och-
 1. `inv list [search]` visar alla hyllor och produkterna på dem med (minst) kolumnerna `shelf_id`, `product_id`, `name` och `qty`. En tom hylla visas också, utan produkt.
 1. `inv list` söker (minst) i hyllans id, produktens id och produktens namn.
 1. `inv add <shelf_id> <product_id> <qty>` lägger produkten på hyllan. Ligger produkten redan där räknas antalet upp.
-1. `inv del <shelf_id> <product_id> <qty>` tar bort antalet av produkten från hyllan. Antalet kan bli negativt, då har någon räknat fel i lagret.
+1. `inv del <shelf_id> <product_id> <qty>` tar bort antalet av produkten från hyllan. Antalet kan bli negativt, då har någon räknat fel i lagret. Har du en `CHECK` på antalet i `ddl.sql` behöver den tas bort.
 1. `inv add` och `inv del` visar hyllan och produkten efteråt.
 1. Det blir ett fel om hyllan eller produkten inte finns.
 

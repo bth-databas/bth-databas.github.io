@@ -23,7 +23,7 @@ Du har gjort övningen [Lagrade funktioner i databas](/kmom07/ovning-lagrade-fun
 
 ## Krav: databasen
 
-1. Databasen skapas med `db reset eshop` från filerna i `sql/eshop/`. Ändra gärna i `ddl.sql` när du märker att modellen behöver det, och uppdatera då den fysiska modellen i `er/README.md` så att den stämmer med tabellerna.
+1. Databasen skapas med `db reset eshop` från filerna i `sql/eshop/`, och du väljer den med `use eshop`. Ändra gärna i `ddl.sql` när du märker att modellen behöver det, och uppdatera då den fysiska modellen i `er/README.md` så att den stämmer med tabellerna.
 1. `insert.sql` fyller tabellerna med minst 3 kunder, minst 7 produkter och minst 5 ordrar. En av ordrarna har inga orderrader, fyra har en eller flera orderrader och en av dem är beställd.
 1. Vill du läsa in innehållet från CSV-filer med `LOAD DATA LOCAL INFILE` lägger du filerna i `sql/eshop/` och skriver sökvägen relativt den katalogen.
 1. Procedurer, funktioner och triggrar ligger i `proc.sql`. Alla kommandon anropar lagrade procedurer.
@@ -45,7 +45,7 @@ Låna gärna från banken. Tabellerna `customer` och `product`, med tidsstämpla
 1. `order create <customer_id>` skapar en ny order till kunden. Ordern får tidsstämpeln `created`.
 1. `order add <order_id> <product_id> <qty> <price>` lägger till en orderrad med produkten, antalet och försäljningspriset per styck.
 1. `order del <order_id> <product_id>` tar bort produkten från ordern.
-1. En trigger sätter tidsstämpeln `updated` på ordern varje gång en orderrad läggs till eller tas bort. En ny order har inget värde i `updated`.
+1. En trigger sätter tidsstämpeln `updated` på ordern varje gång en orderrad läggs till eller tas bort. En ny order har inget värde i `updated`, så kolumnen ska inte ha `ON UPDATE` eller ett standardvärde.
 1. `order done <order_id>` beställer ordern och sätter tidsstämpeln `ordered`. En beställd order är låst: `order add` och `order del` ger ett fel och ingenting ändras.
 1. En funktion räknar fram orderns status ur tidsstämplarna: `created` för en ny order, `updated` när orderrader har lagts till eller tagits bort och `ordered` när den är beställd.
 1. `order list [search]` visar ordrarna med (minst) kolumnerna `order_id`, `customer_id`, `customer`, `status` och `rows`, antalet orderrader. Sökordet kan också vara en status, `order list ordered` visar de beställda ordrarna.
