@@ -3,7 +3,7 @@ title: "Övning: Triggers i databas"
 description: "Övning för att använda triggers i en databas, och för att välja vad som händer med främmande nycklar när en rad tas bort."
 author: mos
 revision:
-    "2026-12-26": "(D, mos) ER-diagram över banken med loggtabellen, varför loggen inte har relationer."
+    "2026-12-26": "(D, mos) ER-diagram över banken med loggtabellen, varför loggen inte har relationer. Backup med mariadb-dump för hand, som jämförelse med db backup."
     "2026-12-23": "(C, mos) På banken i sql/bank/ i stället för biljettbokning. Ett avsnitt om ON DELETE och ON UPDATE. (B, mos) Bokningen i sql/booking/ i stället för kontona i mydb, triggrarna sparas i proc.sql. En BEFORE-trigger som kontrollerar bokningen och ett avsnitt om backup med db backup och db restore."
     "2026-02-20": "(A, mos) Första versionen utifrån en befintlig artikel https://dbwebb.se/kunskap/triggers-i-databas."
 sidebar:
@@ -383,7 +383,15 @@ Skillnaden mot `db reset` är att backupen har med det som har hänt i databasen
 DROP DATABASE bank_copy;
 ```
 
-I uppgiften tar du en backup till sist, när banken är klar.
+Samma sak kan du göra för hand i terminalen, så ser du vad terminalprogrammet gör. Kör från repots rot.
+
+```bash title="Backup och återläsning med mariadb-dump."
+mariadb-dump --routines --triggers bank > sql/bank/backup.sql
+mariadb -e "CREATE DATABASE bank_copy"
+mariadb bank_copy < sql/bank/backup.sql
+```
+
+Triggrarna kommer med som standard, men procedurer och funktioner kommer bara med om du anger `--routines`. Glömmer du det saknas de i kopian, och det märker du först när du behöver backupen. Därför är det bra att prova att läsa in en backup, och att läsa i backupfilen vad den innehåller. Ta bort `bank_copy` igen när du har tittat.
 
 
 

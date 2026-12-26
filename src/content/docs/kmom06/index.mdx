@@ -2,6 +2,7 @@
 title: "Kmom06: ER fysisk + Triggers"
 description: Avsluta ER-modelleringen och lär dig om begreppet triggers.
 revision:
+  2026-12-26: (D, mos) Backupen görs bara i övningen, inte i uppgiften.
   2026-12-23: (C, mos) Övningen med triggers görs på banken och har ett avsnitt om ON DELETE, som används i den fysiska modellen av eshopen. (B, mos) Banken i kursens terminalprogram med triggrar och backup, övningen med ett eget bokningsexempel, bild på terminalprogrammet.
   2026-02-20: (A, mos) Första versionen.
 ---
@@ -21,7 +22,7 @@ flowchart LR
     trigger -- "INSERT" --> log[("log")]
 ```
 
-I banken kan kunderna sälja och köpa saker av varandra, triggrar loggar ändringarna och du tar en backup av databasen med `db backup`.
+I banken kan kunderna sälja och köpa saker av varandra, och triggrar loggar ändringarna. I övningen tar du också en backup av databasen och läser in den i en annan databas.
 
 <Figure
     src={tui}
