@@ -2,7 +2,7 @@
 title: "Uppgift: CSharp bank med lagrade procedurer"
 description: "Uppgift att flytta bankens SQL till lagrade procedurer och lägga till bankens valv med produkter och saker."
 revision:
-    "2026-12-26": "(D) Valvet: product är katalogen, item en sak i valvet, med ER-diagram och jämförelse med eshopens lager. base_price borttagen, tidsstämplarna bara på item och visas i item list."
+    "2026-12-26": "(D) Valvet: product är katalogen, item en sak i valvet, med ER-diagram och jämförelse med eshopens lager. base_price borttagen, tidsstämplarna bara på item och visas i item list. Produkterna i obestämd form med allmänna beskrivningar, jämförelse med ett spel."
     "2026-12-23": "(C) Bygger på proceduren move_money från övningen, produkterna kan lånas till eshopen. (B) Omskriven för kursens terminalprogram i app/ med tester. Procedurerna i sql/bank/proc.sql, kommandona anropar dem med Db.Call. Tabellen inventory heter item och marketplace är borttagen, köp och försäljning kommer i kmom06. Borttaget: setup.sql, egen meny, kontotyp, bank.puml och uppdateringarna från VT26."
     "2026-02-13": "(A) Första utgåvan."
 sidebar:
@@ -41,8 +41,10 @@ Databasfel 1644: Kontot finns inte.
 
 Banken har ett valv där kunderna förvarar värdesaker. Två tabeller beskriver valvet.
 
-* `product` är katalogen över alla sorters saker som kan finnas i valvet, till exempel ett svärd eller en ring. En produkt finns i katalogen även om ingen kund har en sådan.
+* `product` är katalogen över alla sorters saker som kan finnas i valvet, till exempel svärd och ringar. En produkt finns i katalogen även om ingen kund har en sådan.
 * `item` är en enskild sak som ligger i valvet. Varje sak är en av produkterna och ägs av en kund. Två kunder kan ha var sin ring, då är det två saker av samma produkt.
+
+Det är som i ett spel: i spelets katalog finns ett svärd, och det svärd som du hittar och bär med dig är en sak av den sorten. Flera spelare kan ha var sitt.
 
 ```mermaid
 erDiagram
@@ -80,23 +82,24 @@ I kmom06 kan kunderna sälja och köpa sakerna mellan sig.
 
 ```text
 bank> product list
-├────────────┼─────────────┼─────────────────────────────────────┤
-│ 1          │ Svärdet     │ Ett svärd med rubiner i fästet      │
-│ 2          │ Bägaren     │ En liten guldbägare med två handtag │
-│ 3          │ Diademet    │ Ett diadem med en blå sten          │
-│ 4          │ Medaljongen │ En tung medaljong med ett S         │
-│ 5          │ Ringen      │ En guldring med en svart sten       │
-│ 6          │ Draken      │ Ett drakägg, fortfarande varmt      │
-╰────────────┴─────────────┴─────────────────────────────────────╯
-                             6 rader
-
+╭────────────┬───────────┬─────────────────────────────────────╮
+│ product_id │ name      │ description                         │
+├────────────┼───────────┼─────────────────────────────────────┤
+│ 1          │ Svärd     │ Ett enhandssvärd av stål            │
+│ 2          │ Bägare    │ En dryckesbägare i guld             │
+│ 3          │ Diadem    │ Ett diadem i silver med en ädelsten │
+│ 4          │ Medaljong │ En medaljong som går att öppna      │
+│ 5          │ Ring      │ En ring i guld                      │
+│ 6          │ Drakägg   │ Ett ägg från en drake               │
+╰────────────┴───────────┴─────────────────────────────────────╯
+                            6 rader
 bank> item list Adam
 ╭─────────┬─────────────┬──────────┬────────────┬─────────┬─────────────────────┬─────────────────────╮
 │ item_id │ customer_id │ customer │ product_id │ product │ created             │ updated             │
 ├─────────┼─────────────┼──────────┼────────────┼─────────┼─────────────────────┼─────────────────────┤
-│ 1       │ 1           │ Adam     │ 1          │ Svärdet │ 2026-12-26 10:07:36 │ 2026-12-26 10:07:36 │
-│ 2       │ 1           │ Adam     │ 2          │ Bägaren │ 2026-12-26 10:07:36 │ 2026-12-26 10:07:36 │
-│ 3       │ 1           │ Adam     │ 5          │ Ringen  │ 2026-12-26 10:07:36 │ 2026-12-26 10:07:36 │
+│ 1       │ 1           │ Adam     │ 1          │ Svärd   │ 2026-12-26 10:07:36 │ 2026-12-26 10:07:36 │
+│ 2       │ 1           │ Adam     │ 2          │ Bägare  │ 2026-12-26 10:07:36 │ 2026-12-26 10:07:36 │
+│ 3       │ 1           │ Adam     │ 5          │ Ring    │ 2026-12-26 10:07:36 │ 2026-12-26 10:07:36 │
 ╰─────────┴─────────────┴──────────┴────────────┴─────────┴─────────────────────┴─────────────────────╯
                                                 3 rader
 ```
