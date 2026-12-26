@@ -73,6 +73,8 @@ bank> log list 4
                                                4 rader
 ```
 
+Dina `log_id` blir troligen andra, triggern från övningen loggar också.
+
 
 
 ## Krav: backup

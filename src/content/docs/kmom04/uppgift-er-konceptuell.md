@@ -25,7 +25,7 @@ Du kan grunderna i ER-modellering och har läst [Kokbok för databasmodellering]
 
 Du jobbar igenom kokbokens steg och dokumenterar varje steg i ER-dokumentet `er/README.md` i ditt kursrepo. Diagrammen skriver du i Mermaid (`erDiagram`), som GitHub ritar direkt när du tittar på filen. När du är klar med alla tre delarna finns hela modelleringen i dokumentet.
 
-Den databas du modellerar är den eshop som du bygger i kmom07, kmom08 och kmom10, med kommandon i ditt program. Kommandona ser du med `help` i terminalprogrammet efter `use eshop`.
+Den databas du modellerar är den eshop som du bygger i kmom07, kmom08 och kmom10, med kommandon i ditt program. Kommandona ser du med `help` i terminalprogrammet efter `use eshop`. Det är väntat att modellen ändras när du väl bygger eshopen.
 
 
 

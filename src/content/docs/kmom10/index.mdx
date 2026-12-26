@@ -147,7 +147,7 @@ eshop> product list Kaffe
 En beställd order ska plockas från lagret och skickas till kunden. Plocklistan är till den som packar beställningen i en låda, den visar på vilken hylla varje produkt finns.
 
 1. `order picklist <order_id>` visar en rad per produkt i ordern med (minst) kolumnerna `product_id`, `name`, `qty` (antal i ordern), `shelf_id` (hyllan att plocka från) och `on_shelf` (antal på den hyllan). Ligger produkten på flera hyllor plockas den från hyllan där det finns flest. Finns produkten inte i lagret är hyllan tom.
-1. `order ship <order_id>` skickar ordern och visar den. Ordern får tidsstämpeln `shipped` och statusen `shipped`, och antalet på hyllorna i plocklistan räknas ned. Funktionen för orderns status från kmom07 behöver alltså känna till `shipped`.
+1. `order ship <order_id>` skickar ordern och visar den. Ordern får tidsstämpeln `shipped` och statusen `shipped`, och antalet på hyllorna i plocklistan räknas ned. Antalet på en hylla får bli negativt. Funktionen för orderns status från kmom07 behöver alltså känna till `shipped`.
 1. Bara en beställd order kan skickas. Det blir ett fel om ordern inte finns, inte är beställd eller redan är skickad.
 1. Databasen har ordrar med alla statusar: `created`, `updated`, `ordered` och minst två `shipped`.
 
@@ -175,7 +175,7 @@ När en order skickas skapas en faktura med samma rader som ordern. Fakturan har
 1. `invoice show <invoice_id>` visar tre tabeller:
     1. fakturan med (minst) `invoice_id`, `order_id`, `customer`, `order_created` (när ordern skapades), `created`, `due` och `paid`,
     1. raderna med (minst) `product_id`, `name`, `qty`, `price` (försäljningspriset), `sum`, `base_price` (inköpspriset) och `profit`, vinsten på raden,
-    1. summan med (minst) `total`, det kunden ska betala, och `profit`, vinsten på hela fakturan. Det ska framgå om fakturan är betald.
+    1. summan med (minst) `total`, det kunden ska betala, och `profit`, vinsten på hela fakturan.
 1. `invoice pay <invoice_id>` markerar fakturan som betald med tiden i `paid` och visar fakturan. Det blir ett fel om fakturan inte finns eller redan är betald.
 1. Databasen har minst två fakturor, en betald och en obetald.
 

@@ -24,7 +24,7 @@ Du har gjort övningen [Lagrade funktioner i databas](/kmom07/ovning-lagrade-fun
 ## Krav: databasen
 
 1. Databasen skapas med `db reset eshop` från filerna i `sql/eshop/`, och du väljer den med `use eshop`. Ändra gärna i `ddl.sql` när du märker att modellen behöver det, och uppdatera då den fysiska modellen i `er/README.md` så att den stämmer med tabellerna.
-1. `insert.sql` fyller tabellerna med minst 3 kunder, minst 7 produkter och minst 5 ordrar. En av ordrarna har inga orderrader, fyra har en eller flera orderrader och en av dem är beställd.
+1. `insert.sql` fyller tabellerna med minst 3 kunder, minst 7 produkter och minst 5 ordrar. En av ordrarna har inga orderrader, fyra har en eller flera orderrader och en av dem är beställd. Lägg in orderraderna innan ordern beställs, annars stoppar låsningen dem.
 1. Vill du läsa in innehållet från CSV-filer med `LOAD DATA LOCAL INFILE` lägger du filerna i `sql/eshop/` och skriver sökvägen relativt den katalogen.
 1. Procedurer, funktioner och triggrar ligger i `proc.sql`. Alla kommandon anropar lagrade procedurer.
 
