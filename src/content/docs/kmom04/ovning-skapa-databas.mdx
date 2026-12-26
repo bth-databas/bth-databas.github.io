@@ -30,18 +30,18 @@ Databasen skrivs i filer i `sql/bank/` i kursrepot. Filerna finns redan, med en 
 | `ddl.sql` | tabellerna, `CREATE TABLE` (DDL, Data Definition Language) |
 | `proc.sql` | procedurer, funktioner och triggrar, från kmom05 |
 | `insert.sql` | innehållet, `INSERT` |
+| `setup.sql` | skapar databasen och läser in de tre filerna, finns färdig |
 
-Kommandot `db reset bank` i terminalprogrammet tar bort databasen `bank`, skapar den på nytt och läser in de tre filerna i den ordningen. Du kan alltså köra det hur många gånger som helst, och filerna behöver varken `DROP TABLE` eller `USE`. Det är samma sak som att köra följande själv.
+Kommandot `db reset bank` i terminalprogrammet tar bort databasen `bank`, skapar den på nytt och läser in de tre filerna i den ordningen. Du kan alltså köra det hur många gånger som helst, och filerna behöver varken `DROP TABLE` eller `USE`. Det är samma sak som `setup.sql` gör, som du kan köra själv med `cd sql/bank` och `mariadb < setup.sql`.
 
-```sql title="I terminalklienten, mariadb."
+```sql title="sql/bank/setup.sql"
 DROP DATABASE IF EXISTS bank;
 CREATE DATABASE bank CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
+USE bank;
 
-```bash title="I terminalen, från kursrepots rot."
-mariadb bank < sql/bank/ddl.sql
-mariadb bank < sql/bank/proc.sql
-mariadb bank < sql/bank/insert.sql
+SOURCE ddl.sql;
+SOURCE proc.sql;
+SOURCE insert.sql;
 ```
 
 Sättet att jobba är: skriv i filen, kör `db reset bank`, titta på resultatet i terminalklienten med `mariadb bank`. Det du provar i terminalklienten och inte vill spara tar `db reset bank` bort.
