@@ -2,7 +2,7 @@
 title: "Uppgift: CSharp bank med triggers"
 description: "Uppgift att låta kunderna sälja och köpa saker i banken och logga händelserna med triggers."
 revision:
-    "2026-12-26": "(E) item sell heter item price och kan ta bort en sak från försäljning. Kravet på backup är borttaget, backupen görs i övningen. (D) item list visar created och updated."
+    "2026-12-26": "(E) item sell heter item price och kan ta bort en sak från försäljning. Kravet på backup är borttaget, backupen görs i övningen. Förklaring av kravet på collation. (D) item list visar created och updated."
     "2026-12-23": "(C) Tabellen log och triggern account_update finns redan från övningen. (B) Omskriven för kursens terminalprogram i app/ med tester. Kunderna säljer och köper saker med item sell och item buy, triggrarna loggar i tabellen log och databasen sparas med db backup. Borttaget: egen meny, kommandot items med UNION (marketplace finns inte längre), bank.puml och roslynator."
     "2026-02-20": "(A) Första utgåvan."
 sidebar:
@@ -81,6 +81,8 @@ Dina `log_id` blir troligen andra, triggern från övningen loggar också.
 ## Krav: collation
 
 1. `db check` visar att alla tabeller och kolumner har databasens collation, `utf8mb4_unicode_ci`.
+
+`db reset` skapar databasen med collation `utf8mb4_unicode_ci`, reglerna för hur tecken jämförs och sorteras (se [kmom01](/kmom01/ovning-world-database-with-select/)). Tabellerna och kolumnerna ärver den, så kravet är uppfyllt så länge du inte skriver `CHARSET` eller `COLLATE` i `CREATE TABLE`. Det händer lättast när du kopierar SQL från en backup eller låter ett verktyg som DBeaver skriva den. Har en tabell eller kolumn en annan collation visar `db check` vilken.
 
 
 

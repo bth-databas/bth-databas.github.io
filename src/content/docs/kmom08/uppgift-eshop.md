@@ -2,6 +2,7 @@
 title: "Uppgift: Eshop med lager"
 description: "Uppgift att bygga ett lager med hyllor i databasen eshop, lägga till index och ta en backup."
 revision:
+    "2026-12-26": "(D) Förklaring av kravet på collation."
     "2026-12-23": "(C) Omskriven för kursens terminalprogram i app/ med tester. Kommandona shelf list och inv list/add/del, minst tre egna index och en backup med db backup i sql/eshop/backup.sql. Borttaget: eget C#-projekt i kmom/08/Eshop, egen meny, setup.sql, eshop.puml, roslynator och mariadb-dump för hand."
     "2026-03-09": "(B) Förtydliga hur backupen tas och att det är den som används vid rättning."
     "2026-03-08": "(A) Första utgåvan."
@@ -75,6 +76,8 @@ eshop> inv add A102 3 5
 
 1. Databasen har minst tre egna index, utöver primärnycklarna och de index som skapas för de främmande nycklarna. Ett unikt index räknas. Välj dem utifrån de frågor som kommandona ställer, i lagret eller i kmom07. Lägg dem i `ddl.sql` och skriv i den fysiska modellen i `er/README.md` varför du valde dem.
 1. Alla tabeller och kolumner har databasens collation. `db check` visar det.
+
+`db reset` skapar databasen med collation `utf8mb4_unicode_ci`, reglerna för hur tecken jämförs och sorteras (se [kmom01](/kmom01/ovning-world-database-with-select/)). Tabellerna och kolumnerna ärver den, så kravet är uppfyllt så länge du inte skriver `CHARSET` eller `COLLATE` i `CREATE TABLE`. Det händer lättast när du kopierar SQL från en backup eller låter ett verktyg som DBeaver skriva den. Har en tabell eller kolumn en annan collation visar `db check` vilken.
 
 
 
