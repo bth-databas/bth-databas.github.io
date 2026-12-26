@@ -2,6 +2,7 @@
 title: "Uppgift: CSharp bank med transaktioner"
 description: "Uppgift att bygga en bank i kursens terminalprogram, där pengar flyttas mellan konton i en transaktion."
 revision:
+    "2026-12-26": "(E) Ett självtest före testerna."
     "2026-12-23": "(D) Databasen bank byggs i övningen Skapa databasen bank. (C) Förtydligat att varje tx.Query ger en tabell."
     "2026-12-22": "(B) Omskriven för kursens terminalprogram i app/ med tester. Databasen i sql/bank/, transaktionen med Db.Transaction. Borttaget: egen meny, kommandot move utan argument, bank.puml och tipsen i forumet."
     "2026-02-08": "(A) Första utgåvan."
@@ -118,6 +119,29 @@ I kmom05 flyttar du transaktionen från C# till en lagrad procedur i databasen. 
 
 
 
+## Självtest
+
+Testa banken själv innan du kör testerna. Börja med `db reset bank` och ha både terminalprogrammet och `mariadb bank` öppna, så att du ser vad som verkligen finns i databasen.
+
+1. Räkna alla pengar med `SELECT SUM(balance) FROM account;`. Flytta 1.5 från `1111` till `2222` och räkna igen. Swisha sedan 2 till `3333` och räkna en gång till. Hur mycket borde summan vara efter varje steg?
+1. Flytta 1 från `1111` till kontot `9999`, som inte finns. Får du ett fel, och drogs pengarna från `1111` ändå? Titta i `mariadb`, inte bara i programmet.
+1. Flytta 0.01 och sedan 0.02 från `1111` till `2222`. Vad händer, och hur mycket får Eva?
+1. Prova de främmande nycklarna i `mariadb`: lägg in ett konto som tillhör kunden 99, `INSERT INTO account (account_id, customer_id, balance) VALUES ('4444', 99, 0);`, och ta bort kunden Adam. Vad säger databasen?
+1. Sök med `customer list` och `account list` på något som bara finns i en annan kolumn än namnet, till exempel en ort eller ett kontonummer.
+
+<details>
+<summary>Vad du borde se</summary>
+
+1. Summan är 17 från början och fortfarande 17 efter flytten, eftersom pengarna bara byter konto. Efter swishen är den 19, en swish sätter in nya pengar.
+1. Du får ett fel och `1111` har samma saldo som före flytten, felet rullade tillbaka hela transaktionen. Försvann pengarna ändå beror det på att en `UPDATE` på ett konto som inte finns inte ger något fel, den ändrar bara 0 rader. Det måste din kod upptäcka och kasta ett fel för.
+1. 0.01 ger ett fel, eftersom det inte blir något kvar efter avgiften. 0.02 går igenom, Eva får 0.01 och det hemliga kontot 0.01.
+1. Båda stoppas av en främmande nyckel: kunden 99 finns inte, och Adam har ett konto som pekar på honom. I kmom06 väljer du vad som ska hända när en rad som andra pekar på tas bort.
+1. `customer list Ronneby` visar Eva och `account list 3333` visar Evas konto.
+
+</details>
+
+
+
 ## Testerna
 
 Testerna för kmom04 skapar databasen `bank_test` från dina filer i `sql/bank/` och kör kommandona mot den. När ett test misslyckas säger meddelandet vilket krav som inte är uppfyllt. Kör testerna från repots rot.
@@ -130,7 +154,7 @@ bash scripts/test.sh kmom04
 
 ## Avslutningsvis
 
-Prova kommandona i terminalprogrammet, till exempel `account move 1.5 1111 2222` och `account move 1 1111 9999`, och kontrollera med `account list` att saldona stämmer. Kör `db reset` för att börja om med de ursprungliga saldona. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
+Gör självtestet och kör `db reset` när du vill börja om med de ursprungliga saldona. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
 
 ```bash
 bash scripts/test.sh kmom04
