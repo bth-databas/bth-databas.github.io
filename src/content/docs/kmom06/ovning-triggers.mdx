@@ -3,6 +3,7 @@ title: "Övning: Triggers i databas"
 description: "Övning för att använda triggers i en databas, och för att välja vad som händer med främmande nycklar när en rad tas bort."
 author: mos
 revision:
+    "2026-12-26": "(D, mos) ER-diagram över banken med loggtabellen, varför loggen inte har relationer."
     "2026-12-23": "(C, mos) På banken i sql/bank/ i stället för biljettbokning. Ett avsnitt om ON DELETE och ON UPDATE. (B, mos) Bokningen i sql/booking/ i stället för kontona i mydb, triggrarna sparas i proc.sql. En BEFORE-trigger som kontrollerar bokningen och ett avsnitt om backup med db backup och db restore."
     "2026-02-20": "(A, mos) Första versionen utifrån en befintlig artikel https://dbwebb.se/kunskap/triggers-i-databas."
 sidebar:
@@ -47,7 +48,50 @@ CREATE TABLE log
 );
 ```
 
-Kolumnen `created` får automatiskt tiden när raden läggs till, via `DEFAULT CURRENT_TIMESTAMP`. Övriga kolumner beskriver händelsen med text och siffror. Tabellen har ingen FOREIGN KEY, loggen ska finnas kvar även om ett konto tas bort.
+Kolumnen `created` får automatiskt tiden när raden läggs till, via `DEFAULT CURRENT_TIMESTAMP`. Övriga kolumner beskriver händelsen med text och siffror.
+
+Så här ser banken ut med loggtabellen.
+
+```mermaid
+erDiagram
+    customer ||--o{ account : "har"
+    customer ||--o{ item : "äger"
+    product ||--o{ item : "finns som"
+
+    customer {
+        int customer_id PK
+        varchar name
+        varchar email UK
+        varchar city
+    }
+    account {
+        char account_id PK
+        int customer_id FK
+        decimal balance
+    }
+    product {
+        int product_id PK
+        varchar name
+        varchar description
+    }
+    item {
+        int item_id PK
+        int customer_id FK
+        int product_id FK
+        datetime created
+        datetime updated
+    }
+    log {
+        int log_id PK
+        datetime created
+        varchar what
+        char account_id
+        decimal balance
+        decimal amount
+    }
+```
+
+Tabellen `log` står för sig själv, utan relationer. Den har visserligen en kolumn `account_id`, men ingen FOREIGN KEY. Loggen är en historik, en text om vad som hände, och den ska finnas kvar även om kontot tas bort. Med en främmande nyckel skulle kontot inte gå att ta bort, eller så skulle loggraderna försvinna med det. En logg kopplas därför sällan ihop med resten av databasen, och hör inte till modellen på samma sätt som tabellerna som beskriver verksamheten.
 
 
 
