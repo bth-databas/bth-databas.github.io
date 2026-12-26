@@ -2,7 +2,7 @@
 title: "Uppgift: CSharp bank med triggers"
 description: "Uppgift att låta kunderna sälja och köpa saker i banken och logga händelserna med triggers."
 revision:
-    "2026-12-26": "(E) item sell heter item price och kan ta bort en sak från försäljning. Kravet på backup är borttaget, backupen görs i övningen. Förklaring av kravet på collation. (D) item list visar created och updated."
+    "2026-12-26": "(E) Ett självtest före testerna. item sell heter item price och kan ta bort en sak från försäljning. Kravet på backup är borttaget, backupen görs i övningen. Förklaring av kravet på collation. (D) item list visar created och updated."
     "2026-12-23": "(C) Tabellen log och triggern account_update finns redan från övningen. (B) Omskriven för kursens terminalprogram i app/ med tester. Kunderna säljer och köper saker med item sell och item buy, triggrarna loggar i tabellen log och databasen sparas med db backup. Borttaget: egen meny, kommandot items med UNION (marketplace finns inte längre), bank.puml och roslynator."
     "2026-02-20": "(A) Första utgåvan."
 sidebar:
@@ -86,6 +86,29 @@ Dina `log_id` blir troligen andra, triggern från övningen loggar också.
 
 
 
+## Självtest
+
+Testa banken själv innan du kör testerna. Börja med `db reset bank` och ha både terminalprogrammet och `mariadb bank` öppna.
+
+1. Kör `SHOW TRIGGERS;` i `mariadb`. Vilka triggrar finns, och på vilken tabell och händelse sitter de?
+1. Lägg ut sak 1 till försäljning med `item price 1 3`, ta bort den igen med `item price 1` och låt Eva försöka köpa den med `item buy 2 1`. Vad står i `log list 3`?
+1. Lägg ut sak 1 igen och låt Doe, som inte har några pengar, försöka köpa den med `item buy 3 1`. Jämför saldona och loggen före och efter.
+1. Gå förbi programmet: ändra ett saldo med `UPDATE account SET balance = balance + 5 WHERE account_id = '3333';` och ta bort en sak med `DELETE FROM item WHERE item_id = 1;` i `mariadb`. Kommer det med i loggen?
+1. Gör samma `UPDATE` i en transaktion som du rullar tillbaka: `START TRANSACTION;`, `UPDATE ...`, `SELECT COUNT(*) FROM log;`, `ROLLBACK;` och `SELECT COUNT(*) FROM log;` igen. Vad hände med loggraden?
+
+<details>
+<summary>Vad du borde se</summary>
+
+1. Triggern för saldot från övningen, på `UPDATE` av `account`, och dina triggrar på `item` för `INSERT`, `UPDATE` och `DELETE`.
+1. Köpet stoppas, saken är inte till salu. Loggen visar att saken lades ut och att den inte längre är till salu, men inget köp.
+1. Köpet stoppas med ditt felmeddelande, och varken saldona eller loggen har ändrats.
+1. Ja, båda loggas. Triggrarna sitter i databasen och körs vem som än ändrar i tabellen, programmet, `mariadb` eller någon annan.
+1. Loggraden fanns inne i transaktionen men försvann med `ROLLBACK`. Triggern körs i samma transaktion som ändringen, så loggen visar bara det som verkligen sparades.
+
+</details>
+
+
+
 ## Testerna
 
 Testerna för kmom06 skapar databasen `bank_test` från dina filer i `sql/bank/` och kör kommandona mot den. Testerna för kmom04 och kmom05 ska fortfarande gå igenom. Kör testerna från repots rot.
@@ -98,7 +121,7 @@ bash scripts/test.sh kmom06
 
 ## Avslutningsvis
 
-Prova kommandona i terminalprogrammet och titta i loggen efter varje köp och försäljning. Kör `db reset` när du vill börja om. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
+Gör självtestet och kör `db reset` när du vill börja om. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
 
 ```bash
 bash scripts/test.sh kmom06

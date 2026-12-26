@@ -2,7 +2,7 @@
 title: "Uppgift: CSharp bank med lagrade procedurer"
 description: "Uppgift att flytta bankens SQL till lagrade procedurer och lägga till bankens valv med produkter och saker."
 revision:
-    "2026-12-26": "(D) Valvet: product är katalogen, item en sak i valvet, med ER-diagram och jämförelse med eshopens lager. base_price borttagen, tidsstämplarna bara på item och visas i item list. Produkterna i obestämd form med allmänna beskrivningar, jämförelse med ett spel."
+    "2026-12-26": "(E) Ett självtest före testerna. (D) Valvet: product är katalogen, item en sak i valvet, med ER-diagram och jämförelse med eshopens lager. base_price borttagen, tidsstämplarna bara på item och visas i item list. Produkterna i obestämd form med allmänna beskrivningar, jämförelse med ett spel."
     "2026-12-23": "(C) Bygger på proceduren move_money från övningen, produkterna kan lånas till eshopen. (B) Omskriven för kursens terminalprogram i app/ med tester. Procedurerna i sql/bank/proc.sql, kommandona anropar dem med Db.Call. Tabellen inventory heter item och marketplace är borttagen, köp och försäljning kommer i kmom06. Borttaget: setup.sql, egen meny, kontotyp, bank.puml och uppdateringarna från VT26."
     "2026-02-13": "(A) Första utgåvan."
 sidebar:
@@ -104,8 +104,6 @@ bank> item list Adam
                                                 3 rader
 ```
 
-Ändra en sak med en `UPDATE` i terminalklienten och kör `item list` igen, så ser du att `updated` får en ny tid.
-
 Tabellen `product` kan du låna till eshopen i kmom07, med de ändringar din logiska modell kräver.
 
 
@@ -125,6 +123,29 @@ Jämför med din kod från kmom04. Transaktionen, kontrollerna och felen finns n
 
 
 
+## Självtest
+
+Testa banken själv innan du kör testerna. Börja med `db reset bank` och ha både terminalprogrammet och `mariadb bank` öppna.
+
+1. Lista procedurerna i databasen med `SELECT ROUTINE_NAME FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = 'bank';`. Anropa sedan en av dem direkt, till exempel `CALL account_list('Eva');`. Blir det samma som kommandot i terminalprogrammet?
+1. Sök efter SQL som är kvar i C#-koden med `grep -n "SELECT\|UPDATE\|INSERT" app/Commands/Bank/*.cs`. Hittar du något?
+1. Kör `CALL account_move(1, '1111', '9999');` i `mariadb`. Vilket fel får du, och ändrades saldot på `1111`?
+1. Vilken produkt ägs inte av någon kund? Ta reda på det med en LEFT JOIN mellan `product` och `item`. Försök sedan ta bort en produkt som någon äger, och en som ingen äger.
+1. Ändra ägaren till en sak med `UPDATE item SET customer_id = 2 WHERE item_id = 1;` och titta med `item list` på `created` och `updated`. Vänta en stund och kör samma `UPDATE` igen. Vad händer med tiderna?
+
+<details>
+<summary>Vad du borde se</summary>
+
+1. Alla dina procedurer finns i listan, och `CALL` ger samma rader som kommandot. Det är databasen som gör jobbet, C# visar bara resultatet.
+1. Ingenting. Varje kommando är ett anrop med `Db.Call`.
+1. Ditt eget meddelande från SIGNAL, till exempel `Kontot finns inte.`, och saldot är oförändrat. Felet kommer från databasen nu, oavsett om du anropar proceduren från programmet eller från `mariadb`.
+1. Med `SELECT p.name FROM product AS p LEFT JOIN item AS i ON i.product_id = p.product_id WHERE i.item_id IS NULL;` får du de produkter som ingen äger. En produkt som någon äger går inte att ta bort, den främmande nyckeln från `item` stoppar det. En produkt som ingen äger går att ta bort. Kör `db reset bank` efteråt.
+1. Första gången får `updated` en ny tid, men `created` är kvar. Andra gången ändras ingenting, inte heller `updated`, eftersom raden redan hade det värdet. `ON UPDATE CURRENT_TIMESTAMP` gäller bara när raden faktiskt ändras.
+
+</details>
+
+
+
 ## Testerna
 
 Testerna för kmom05 skapar databasen `bank_test` från dina filer i `sql/bank/` och kör kommandona mot den. Testerna för kmom04 ska fortfarande gå igenom, nu med procedurerna. Kör testerna från repots rot.
@@ -137,7 +158,7 @@ bash scripts/test.sh kmom05
 
 ## Avslutningsvis
 
-Prova kommandona i terminalprogrammet och kör `db reset` när du vill börja om. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
+Gör självtestet och kör `db reset` när du vill börja om. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
 
 ```bash
 bash scripts/test.sh kmom05
