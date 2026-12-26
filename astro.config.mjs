@@ -157,6 +157,7 @@ export default defineConfig({
 							items: [
 								'kmom04/forelasning-er-modellering-konceptuell-modellering',
 								'kmom04/uppgift-er-konceptuell',
+								'kmom04/ovning-skapa-databas',
 								'kmom04/forelasning-transaktioner',
 								'kmom04/ovning-transaktioner',
 								'kmom04/uppgift-csharp',
@@ -174,6 +175,7 @@ export default defineConfig({
 							collapsed: true,
 							items: [
 								'kmom05/forelasning-er-modellering-logisk-modellering',
+								'kmom05/ovning-normalisering',
 								'kmom05/uppgift-er-logisk',
 								'kmom05/forelasning-tidsstamplar',
 								'kmom05/forelasning-lagrade-procedurer',

@@ -3,6 +3,7 @@ title: "Övning: Skapa databasen bank"
 description: "Övning i att skapa tabeller med CREATE TABLE och ändra innehållet med INSERT, UPDATE och DELETE."
 author: mos
 revision:
+    "2026-12-26": "(B, mos) Vilken SQL db reset kör, ER-diagram som växer med tabellerna."
     "2026-12-23": "(A, mos) Första versionen. Hantverket att bygga en databas, på banken som uppgifterna fortsätter med i kmom04-08."
 sidebar:
     order: 0390
@@ -30,7 +31,18 @@ Databasen skrivs i filer i `sql/bank/` i kursrepot. Filerna finns redan, med en 
 | `proc.sql` | procedurer, funktioner och triggrar, från kmom05 |
 | `insert.sql` | innehållet, `INSERT` |
 
-Kommandot `db reset bank` i terminalprogrammet tar bort databasen `bank`, skapar den på nytt och läser in de tre filerna i den ordningen. Du kan alltså köra det hur många gånger som helst, och filerna behöver varken `DROP TABLE` eller `USE`.
+Kommandot `db reset bank` i terminalprogrammet tar bort databasen `bank`, skapar den på nytt och läser in de tre filerna i den ordningen. Du kan alltså köra det hur många gånger som helst, och filerna behöver varken `DROP TABLE` eller `USE`. Det är samma sak som att köra följande själv.
+
+```sql title="I terminalklienten, mariadb."
+DROP DATABASE IF EXISTS bank;
+CREATE DATABASE bank CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
+
+```bash title="I terminalen, från kursrepots rot."
+mariadb bank < sql/bank/ddl.sql
+mariadb bank < sql/bank/proc.sql
+mariadb bank < sql/bank/insert.sql
+```
 
 Sättet att jobba är: skriv i filen, kör `db reset bank`, titta på resultatet i terminalklienten med `mariadb bank`. Det du provar i terminalklienten och inte vill spara tar `db reset bank` bort.
 
@@ -81,6 +93,18 @@ SHOW CREATE TABLE customer \G
 ```
 
 `DESCRIBE` visar kolumnerna, deras typer och vilka som får vara `NULL`. `SHOW CREATE TABLE` visar hur databasen själv skriver tabellen, med de standardvärden du inte angav.
+
+Tabellen kan du också rita som ett ER-diagram, med primärnyckeln `PK` och den unika kolumnen `UK`. Diagrammet växer med tabellerna i övningen.
+
+```mermaid
+erDiagram
+    customer {
+        int customer_id PK
+        varchar name
+        varchar email UK
+        varchar city
+    }
+```
 
 
 
@@ -179,7 +203,26 @@ CREATE TABLE account
 );
 ```
 
-`DEFAULT 0` ger ett nytt konto saldot 0 om inget annat anges. Lägg in kontona efter kunderna i `insert.sql`.
+`DEFAULT 0` ger ett nytt konto saldot 0 om inget annat anges. I ER-diagrammet blir den främmande nyckeln `FK` och en relation: en kund har noll eller flera konton, ett konto tillhör exakt en kund.
+
+```mermaid
+erDiagram
+    customer ||--o{ account : "har"
+
+    customer {
+        int customer_id PK
+        varchar name
+        varchar email UK
+        varchar city
+    }
+    account {
+        char account_id PK
+        int customer_id FK
+        decimal balance
+    }
+```
+
+Lägg in kontona efter kunderna i `insert.sql`.
 
 ```sql title="sql/bank/insert.sql"
 INSERT INTO account (account_id, customer_id, balance) VALUES
