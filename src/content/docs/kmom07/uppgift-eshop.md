@@ -28,7 +28,7 @@ Du har gjort övningen [Lagrade funktioner i databas](/kmom07/ovning-lagrade-fun
 1. Vill du läsa in innehållet från CSV-filer med `LOAD DATA LOCAL INFILE` lägger du filerna i `sql/eshop/` och skriver sökvägen relativt den katalogen.
 1. Procedurer, funktioner och triggrar ligger i `proc.sql`. Alla kommandon anropar lagrade procedurer.
 
-Låna gärna från banken. Tabellerna `customer` och `product`, med tidsstämplarna, är en bra start för eshopens kunder och produkter, och procedurerna och triggrarna i `sql/bank/proc.sql` visar hur kommandona och loggningen kan göras. Anpassa det du lånar efter din egen modell.
+Låna gärna från banken. Tabellerna `customer` och `product` är en bra start för eshopens kunder och produkter, och procedurerna och triggrarna i `sql/bank/proc.sql` visar hur kommandona och loggningen kan göras. Anpassa det du lånar efter din egen modell.
 
 
 

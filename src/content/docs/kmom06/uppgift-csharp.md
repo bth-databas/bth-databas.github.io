@@ -2,6 +2,7 @@
 title: "Uppgift: CSharp bank med triggers"
 description: "Uppgift att låta kunderna sälja och köpa saker i banken, logga händelserna med triggers och ta en backup av databasen."
 revision:
+    "2026-12-26": "(D) item list visar created och updated."
     "2026-12-23": "(C) Tabellen log och triggern account_update finns redan från övningen. (B) Omskriven för kursens terminalprogram i app/ med tester. Kunderna säljer och köper saker med item sell och item buy, triggrarna loggar i tabellen log och databasen sparas med db backup. Borttaget: egen meny, kommandot items med UNION (marketplace finns inte längre), bank.puml och roslynator."
     "2026-02-20": "(A) Första utgåvan."
 sidebar:
@@ -24,7 +25,7 @@ Du har gjort övningen [Triggers i databas](/kmom06/ovning-triggers/) och uppgif
 
 1. En sak kan vara till salu. Tabellen `item` får kolumnen `price`, som är NULL när saken inte är till salu.
 1. Några av sakerna i `insert.sql` är till salu och några är det inte.
-1. `item list` visar också kolumnen `price`.
+1. `item list` visar också kolumnen `price`, efter `product`.
 1. `item sell <item_id> <price>` lägger ut saken till försäljning för priset. Kunden äger fortfarande saken och inga pengar flyttas. Finns inte saken, eller är priset inte större än avgiften 0.01, blir det ett fel.
 1. `item buy <customer_id> <item_id>` låter kunden köpa saken. Köparen betalar priset från sitt första konto, det med lägst kontonummer, till säljarens första konto. Som vid en flytt går 0.01 till det hemliga kontot. Köparen äger sedan saken och den är inte längre till salu.
 1. Köpet görs i en transaktion. Det blir ett fel, och ingenting ändras, om saken inte finns eller inte är till salu, om kunden redan äger saken eller om kunden inte har tillräckligt med pengar på kontot.
@@ -32,22 +33,24 @@ Du har gjort övningen [Triggers i databas](/kmom06/ovning-triggers/) och uppgif
 
 ```text
 bank> item sell 1 3.5
-╭─────────┬─────────────┬──────────┬────────────┬─────────┬───────╮
-│ item_id │ customer_id │ customer │ product_id │ product │ price │
-├─────────┼─────────────┼──────────┼────────────┼─────────┼───────┤
-│ 1       │ 1           │ Adam     │ 1          │ Svärdet │ 3.50  │
-╰─────────┴─────────────┴──────────┴────────────┴─────────┴───────╯
-                              1 rader
+╭─────────┬─────────────┬──────────┬────────────┬─────────┬───────┬─────────────────────┬─────────────────────╮
+│ item_id │ customer_id │ customer │ product_id │ product │ price │ created             │ updated             │
+├─────────┼─────────────┼──────────┼────────────┼─────────┼───────┼─────────────────────┼─────────────────────┤
+│ 1       │ 1           │ Adam     │ 1          │ Svärdet │ 3.50  │ 2026-12-26 10:07:36 │ 2026-12-26 10:12:05 │
+╰─────────┴─────────────┴──────────┴────────────┴─────────┴───────┴─────────────────────┴─────────────────────╯
+                                                    1 rader
 bank> item buy 2 1
-╭─────────┬─────────────┬──────────┬────────────┬─────────┬───────╮
-│ item_id │ customer_id │ customer │ product_id │ product │ price │
-├─────────┼─────────────┼──────────┼────────────┼─────────┼───────┤
-│ 1       │ 2           │ Eva      │ 1          │ Svärdet │ NULL  │
-╰─────────┴─────────────┴──────────┴────────────┴─────────┴───────╯
-                              1 rader
+╭─────────┬─────────────┬──────────┬────────────┬─────────┬───────┬─────────────────────┬─────────────────────╮
+│ item_id │ customer_id │ customer │ product_id │ product │ price │ created             │ updated             │
+├─────────┼─────────────┼──────────┼────────────┼─────────┼───────┼─────────────────────┼─────────────────────┤
+│ 1       │ 2           │ Eva      │ 1          │ Svärdet │ NULL  │ 2026-12-26 10:07:36 │ 2026-12-26 10:13:40 │
+╰─────────┴─────────────┴──────────┴────────────┴─────────┴───────┴─────────────────────┴─────────────────────╯
+                                                    1 rader
+
+╭────────────┬─────────────┬─────────────────────────────────────╮
 ```
 
-Eva har betalat 3.50 från kontot 2222, Adam har fått 3.49 på kontot 1111 och det hemliga kontot har fått 0.01.
+`updated` har fått en ny tid vid båda ändringarna. Eva har betalat 3.50 från kontot 2222, Adam har fått 3.49 på kontot 1111 och det hemliga kontot har fått 0.01.
 
 
 

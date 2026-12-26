@@ -1,14 +1,15 @@
 ---
 title: "Uppgift: CSharp bank med lagrade procedurer"
-description: "Uppgift att flytta bankens SQL till lagrade procedurer och lägga till produkter och saker som kunderna äger."
+description: "Uppgift att flytta bankens SQL till lagrade procedurer och lägga till bankens valv med produkter och saker."
 revision:
+    "2026-12-26": "(D) Valvet: product är katalogen, item en sak i valvet, med ER-diagram och jämförelse med eshopens lager. base_price borttagen, tidsstämplarna bara på item och visas i item list."
     "2026-12-23": "(C) Bygger på proceduren move_money från övningen, produkterna kan lånas till eshopen. (B) Omskriven för kursens terminalprogram i app/ med tester. Procedurerna i sql/bank/proc.sql, kommandona anropar dem med Db.Call. Tabellen inventory heter item och marketplace är borttagen, köp och försäljning kommer i kmom06. Borttaget: setup.sql, egen meny, kontotyp, bank.puml och uppdateringarna från VT26."
     "2026-02-13": "(A) Första utgåvan."
 sidebar:
     order: 0050
 ---
 
-I uppgiften flyttar du bankens SQL från C# in i databasen, som lagrade procedurer. Kommandona i `app/` gör sedan bara ett anrop till en procedur. Du lägger också till en produktkatalog och de saker som kunderna äger.
+I uppgiften flyttar du bankens SQL från C# in i databasen, som lagrade procedurer. Kommandona i `app/` gör sedan bara ett anrop till en procedur. Du lägger också till bankens valv, med en katalog över produkter och de saker som kunderna förvarar där.
 
 Transaktionen som flyttar pengar skrev du i C# i kmom04. Nu skriver du den igen, som en procedur. Det är medvetet: samma transaktion, en gång i programmet och en gång i databasen, så att du kan jämföra de två sätten. I övningen skrev du redan `move_money` i `sql/bank/proc.sql`. Utgå från den när du skriver `account_move`, som också drar avgiften till det hemliga kontot. `move_money` kan ligga kvar i filen.
 
@@ -36,53 +37,73 @@ Databasfel 1644: Kontot finns inte.
 
 
 
-## Krav: produkter
+## Krav: valvet med produkter och saker
 
-1. Tabellen `product` är en katalog över de saker som finns i bankvalvet, med kolumnerna `product_id`, `name`, `description` och `base_price`.
-1. Tabellen har tidsstämplarna `created` och `updated`, som får sina värden automatiskt när en rad läggs till respektive ändras.
-1. Det finns minst 5 produkter.
-1. `product list [search]` visar produkterna med kolumnerna `product_id`, `name`, `description` och `base_price`. Med ett sökord visas de produkter där sökordet finns i id, namn eller beskrivning.
+Banken har ett valv där kunderna förvarar värdesaker. Två tabeller beskriver valvet.
+
+* `product` är katalogen över alla sorters saker som kan finnas i valvet, till exempel ett svärd eller en ring. En produkt finns i katalogen även om ingen kund har en sådan.
+* `item` är en enskild sak som ligger i valvet. Varje sak är en av produkterna och ägs av en kund. Två kunder kan ha var sin ring, då är det två saker av samma produkt.
+
+```mermaid
+erDiagram
+    customer ||--o{ item : "äger"
+    product ||--o{ item : "finns som"
+
+    customer {
+        int customer_id PK
+        varchar name
+    }
+    product {
+        int product_id PK
+        varchar name
+        varchar description
+    }
+    item {
+        int item_id PK
+        int customer_id FK
+        int product_id FK
+        datetime created
+        datetime updated
+    }
+```
+
+Samma uppdelning finns i eshopen: `product` är det eshopen säljer, och lagret i kmom08 säger hur många av varje produkt som ligger på varje hylla. Skillnaden är att banken håller reda på varje sak för sig, med en ägare, medan eshopens lager räknar antal.
+
+I kmom06 kan kunderna sälja och köpa sakerna mellan sig.
+
+1. Tabellen `product` har kolumnerna `product_id`, `name` och `description`, och det finns minst 5 produkter. Någon av dem ägs inte av någon kund.
+1. Tabellen `item` har kolumnerna `item_id`, `customer_id` och `product_id`, med FOREIGN KEY till `customer` och `product`.
+1. `item` har tidsstämplarna `created` och `updated`, som får sina värden automatiskt när en rad läggs till respektive ändras.
+1. Adam och Eva äger minst 2 saker var.
+1. `product list [search]` visar produkterna med kolumnerna `product_id`, `name` och `description`. Med ett sökord visas de produkter där sökordet finns i id, namn eller beskrivning.
+1. `item list [search]` visar sakerna med kolumnerna `item_id`, `customer_id`, `customer` (kundens namn), `product_id`, `product` (produktens namn), `created` och `updated`. Med ett sökord visas de saker där sökordet finns i id, kundens namn eller produktens namn.
 
 ```text
 bank> product list
-╭────────────┬─────────────┬─────────────────────────────────────┬────────────╮
-│ product_id │ name        │ description                         │ base_price │
-├────────────┼─────────────┼─────────────────────────────────────┼────────────┤
-│ 1          │ Svärdet     │ Ett svärd med rubiner i fästet      │ 5.00       │
-│ 2          │ Bägaren     │ En liten guldbägare med två handtag │ 3.00       │
-│ 3          │ Diademet    │ Ett diadem med en blå sten          │ 4.00       │
-│ 4          │ Medaljongen │ En tung medaljong med ett S         │ 2.00       │
-│ 5          │ Ringen      │ En guldring med en svart sten       │ 1.50       │
-╰────────────┴─────────────┴─────────────────────────────────────┴────────────╯
-                                    5 rader
-```
+├────────────┼─────────────┼─────────────────────────────────────┤
+│ 1          │ Svärdet     │ Ett svärd med rubiner i fästet      │
+│ 2          │ Bägaren     │ En liten guldbägare med två handtag │
+│ 3          │ Diademet    │ Ett diadem med en blå sten          │
+│ 4          │ Medaljongen │ En tung medaljong med ett S         │
+│ 5          │ Ringen      │ En guldring med en svart sten       │
+│ 6          │ Draken      │ Ett drakägg, fortfarande varmt      │
+╰────────────┴─────────────┴─────────────────────────────────────╯
+                             6 rader
 
-Eshopen har också en produktkatalog. Tabellen du gör här kan du låna till eshopen i kmom07, med de ändringar din logiska modell kräver.
-
-
-
-## Krav: saker som kunderna äger
-
-En sak är ett exemplar av en produkt som en kund äger. Flera kunder kan äga samma produkt, och en kund kan äga flera saker, även flera av samma produkt. Tabellen `item` kopplar alltså ihop kunder och produkter, ett många-till-många-samband.
-
-1. Tabellen `item` har kolumnerna `item_id`, `customer_id` och `product_id`, med FOREIGN KEY till `customer` och `product`.
-1. Tabellen har tidsstämplarna `created` och `updated`, som i `product`.
-1. Adam och Eva äger minst 2 saker var.
-1. `item list [search]` visar sakerna med kolumnerna `item_id`, `customer_id`, `customer` (kundens namn), `product_id` och `product` (produktens namn). Med ett sökord visas de saker där sökordet finns i id, kundens namn eller produktens namn.
-
-```text
 bank> item list Adam
-╭─────────┬─────────────┬──────────┬────────────┬─────────╮
-│ item_id │ customer_id │ customer │ product_id │ product │
-├─────────┼─────────────┼──────────┼────────────┼─────────┤
-│ 1       │ 1           │ Adam     │ 1          │ Svärdet │
-│ 2       │ 1           │ Adam     │ 2          │ Bägaren │
-│ 3       │ 1           │ Adam     │ 5          │ Ringen  │
-╰─────────┴─────────────┴──────────┴────────────┴─────────╯
-                         3 rader
+╭─────────┬─────────────┬──────────┬────────────┬─────────┬─────────────────────┬─────────────────────╮
+│ item_id │ customer_id │ customer │ product_id │ product │ created             │ updated             │
+├─────────┼─────────────┼──────────┼────────────┼─────────┼─────────────────────┼─────────────────────┤
+│ 1       │ 1           │ Adam     │ 1          │ Svärdet │ 2026-12-26 10:07:36 │ 2026-12-26 10:07:36 │
+│ 2       │ 1           │ Adam     │ 2          │ Bägaren │ 2026-12-26 10:07:36 │ 2026-12-26 10:07:36 │
+│ 3       │ 1           │ Adam     │ 5          │ Ringen  │ 2026-12-26 10:07:36 │ 2026-12-26 10:07:36 │
+╰─────────┴─────────────┴──────────┴────────────┴─────────┴─────────────────────┴─────────────────────╯
+                                                3 rader
 ```
 
-I kmom06 kan kunderna sälja och köpa sakerna.
+Ändra en sak med en `UPDATE` i terminalklienten och kör `item list` igen, så ser du att `updated` får en ny tid.
+
+Tabellen `product` kan du låna till eshopen i kmom07, med de ändringar din logiska modell kräver.
 
 
 
