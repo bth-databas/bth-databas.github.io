@@ -1,6 +1,8 @@
 ---
 title: "Automatiserade tester"
 description: Så här testar och kontrollerar du ditt eget repo inför en inlämning.
+revision:
+    "2026-12-26": "(B) Testerna körs med scripts/test.sh, som visar ett test per rad."
 sidebar:
     order: 0860
 ---
@@ -16,16 +18,25 @@ för alla kmom fram till och med det du lämnar in. Kör dem själv innan, så h
 
 ## Kör testerna
 
-Stå i roten av ditt kursrepo. Så här kör du testerna för ett kmom, till exempel kmom03.
+Stå i roten av ditt kursrepo. Så här kör du testerna fram till och med ett kmom, till exempel kmom03. Det är samma tester som GitHub Actions kör när du lämnar in kmom03.
 
 ```bash
-dotnet test tests --filter Kmom=03
+bash scripts/test.sh kmom03
 ```
 
-Så här kör du alla tester.
+Utskriften visar ett test per rad, ordnat efter kmom, och för varje test som inte går igenom vad som är fel.
+
+```text
+kmom03
+  ✅  CustomerList
+  ❌  ProductListSearch
+      Inte gjort än: 'product list', kommandot skrivs i kmom03.
+```
+
+Utan argument kör skriptet alla tester. Skriptet använder `dotnet test`, som du också kan köra direkt, till exempel för ett enda kmom med hela utskriften.
 
 ```bash
-dotnet test tests
+dotnet test tests --filter Kmom=03 --logger "console;verbosity=normal"
 ```
 
 Testerna behöver en MariaDB som är igång, samma som du använder för din app.

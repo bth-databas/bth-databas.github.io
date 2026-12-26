@@ -87,7 +87,7 @@ Databasfel 1644: Ordern är beställd och kan inte ändras.
 Testerna för kmom07 skapar databasen `eshop_test` från dina filer i `sql/eshop/` och kör kommandona mot den. Testerna för tidigare kursmoment ska fortfarande gå igenom. Kör testerna från repots rot.
 
 ```bash
-dotnet test tests --filter Kmom=07
+bash scripts/test.sh kmom07
 ```
 
 
@@ -97,7 +97,7 @@ dotnet test tests --filter Kmom=07
 Prova kommandona i terminalprogrammet: skapa en order, lägg till och ta bort orderrader, beställ den och se hur statusen ändras. Kör `db reset eshop` när du vill börja om. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
 
 ```bash
-dotnet test tests --filter Kmom=07
+bash scripts/test.sh kmom07
 bash scripts/check-submission.sh kmom07
 git add app/Commands/Eshop sql/eshop er
 git commit -m "Uppgiften eshop med order och orderrader"

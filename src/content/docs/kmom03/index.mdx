@@ -101,7 +101,7 @@ Lämna in kursmomentet när du är klar med uppgifterna och redovisningstexten.
 1. Kör testerna för kursmomentet och se till att de går igenom, se [Automatiserade tester](/studieguide/automatiserade-tester/).
 
 ```bash
-dotnet test tests --filter Kmom=03
+bash scripts/test.sh kmom03
 ```
 
 2. Kör kontrollen av inlämningen. Den kontrollerar att redovisningstexten är skriven, att inga kommandon i kursmomentet har `Todo` kvar, att ER-diagrammet `er/classicmodels.png` finns och påminner dig om taggen.

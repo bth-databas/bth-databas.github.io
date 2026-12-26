@@ -130,7 +130,7 @@ Jämför med din kod från kmom04. Transaktionen, kontrollerna och felen finns n
 Testerna för kmom05 skapar databasen `bank_test` från dina filer i `sql/bank/` och kör kommandona mot den. Testerna för kmom04 ska fortfarande gå igenom, nu med procedurerna. Kör testerna från repots rot.
 
 ```bash
-dotnet test tests --filter "Kmom=04|Kmom=05"
+bash scripts/test.sh kmom05
 ```
 
 
@@ -140,7 +140,7 @@ dotnet test tests --filter "Kmom=04|Kmom=05"
 Prova kommandona i terminalprogrammet och kör `db reset` när du vill börja om. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
 
 ```bash
-dotnet test tests --filter "Kmom=04|Kmom=05"
+bash scripts/test.sh kmom05
 bash scripts/check-submission.sh kmom05
 git add app/Commands/Bank sql/bank
 git commit -m "Uppgiften CSharp bank med lagrade procedurer"

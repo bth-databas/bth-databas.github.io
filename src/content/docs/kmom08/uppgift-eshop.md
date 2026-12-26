@@ -99,7 +99,7 @@ Det är backupen som visar hur din databas såg ut när du lämnade in. Ta en ny
 Testerna för kmom08 skapar databasen `eshop_test` från dina filer i `sql/eshop/` och kör kommandona mot den. De läser också in din backup. Testerna för tidigare kursmoment ska fortfarande gå igenom.
 
 ```bash
-dotnet test tests --filter Kmom=08
+bash scripts/test.sh kmom08
 ```
 
 
@@ -109,7 +109,7 @@ dotnet test tests --filter Kmom=08
 Prova kommandona: lägg en produkt på en tom hylla, lägg till fler av samma produkt och ta bort några. Kontrollera att antalet blir rätt och att de tomma hyllorna syns. Ta sedan backupen, kör testerna och kontrollen av inlämningen, committa och pusha.
 
 ```bash
-dotnet test tests --filter Kmom=08
+bash scripts/test.sh kmom08
 bash scripts/check-submission.sh kmom08
 git add app/Commands/Eshop sql/eshop er
 git commit -m "Uppgiften eshop med lager"

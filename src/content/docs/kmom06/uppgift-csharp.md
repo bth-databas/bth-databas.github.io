@@ -89,7 +89,7 @@ Dina `log_id` blir troligen andra, triggern från övningen loggar också.
 Testerna för kmom06 skapar databasen `bank_test` från dina filer i `sql/bank/` och kör kommandona mot den. Testerna för kmom04 och kmom05 ska fortfarande gå igenom. Kör testerna från repots rot.
 
 ```bash
-dotnet test tests --filter "Kmom=04|Kmom=05|Kmom=06"
+bash scripts/test.sh kmom06
 ```
 
 
@@ -99,7 +99,7 @@ dotnet test tests --filter "Kmom=04|Kmom=05|Kmom=06"
 Prova kommandona i terminalprogrammet och titta i loggen efter varje köp och försäljning. Kör `db reset` när du vill börja om. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
 
 ```bash
-dotnet test tests --filter "Kmom=04|Kmom=05|Kmom=06"
+bash scripts/test.sh kmom06
 bash scripts/check-submission.sh kmom06
 git add app/Commands/Bank sql/bank
 git commit -m "Uppgiften CSharp bank med triggers"

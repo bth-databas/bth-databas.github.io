@@ -213,7 +213,7 @@ Du får tre ledtrådar, om du vill. Försök först med manualen och använd din
 Kursrepot har tester för uppgiften. De läser in en kopia av databasen world, kör din fil och letar efter varje svar bland resultaten. En fråga ska visa rätt rader i rätt ordning, en rapport ska vara exakt likadan med samma rubriker. Överkursen testas inte. När ett test misslyckas säger meddelandet vilken fråga eller rapport det gäller. Kör testerna från repots rot.
 
 ```bash
-dotnet test tests --filter Kmom=01
+bash scripts/test.sh kmom01
 ```
 
 Testerna körs också i GitHub Actions när du pushar taggen.
@@ -226,7 +226,7 @@ Kör filen en sista gång och se att alla svar och rapporter skrivs ut utan fel.
 
 ```bash
 mariadb --table world < sql/world/kmom01.sql
-dotnet test tests --filter Kmom=01
+bash scripts/test.sh kmom01
 bash scripts/check-submission.sh kmom01
 git add sql/world/kmom01.sql
 git commit -m "Uppgiften Databasen World"

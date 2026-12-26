@@ -195,7 +195,7 @@ För övrigt, håll det enkelt. Undvik specialfall.
 
 1. Ta backupen med `db backup` när du är klar.
 1. Gör självtesterna på en databas från backupen, `db restore eshop_check` och `use eshop_check`, så vet du att backupen fungerar.
-1. Kör testerna (`dotnet test tests --filter Kmom=10`) och kontrollen av inlämningen (`bash scripts/check-submission.sh kmom10`), se [Automatiserade tester](/studieguide/automatiserade-tester/). Kontrollen varnar för de optionella krav som inte är gjorda.
+1. Kör testerna (`bash scripts/test.sh kmom10`) och kontrollen av inlämningen (`bash scripts/check-submission.sh kmom10`), se [Automatiserade tester](/studieguide/automatiserade-tester/). Kontrollen varnar för de optionella krav som inte är gjorda.
 1. Tagga ditt repo (v10.0.0 eller högre) och pusha till GitHub. Kontrollera att körningen under fliken **Actions** blir grön.
 1. Gör en pull request (PR) mot branchen `bth/submit/kmom10`. [Läs om hur du gör en PR](/studieguide/gor-en-pr/). Kontrollen och testerna för kmom03-10 körs på din PR.
 

@@ -98,7 +98,7 @@ classicmodels> customer list "Leslie Jennings"
 Testerna för kmom03 går igenom när kommandona fungerar som kraven säger. När ett test misslyckas säger meddelandet vilket krav som inte är uppfyllt. Kör testerna från repots rot, inte från `app/`.
 
 ```bash
-dotnet test tests --filter Kmom=03
+bash scripts/test.sh kmom03
 ```
 
 
@@ -108,7 +108,7 @@ dotnet test tests --filter Kmom=03
 Prova kommandona i terminalprogrammet en sista gång, till exempel `customer list Sweden` och `customer list Havel`. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
 
 ```bash
-dotnet test tests --filter Kmom=03
+bash scripts/test.sh kmom03
 bash scripts/check-submission.sh kmom03
 git add app/Commands/Classic er/classicmodels.png
 git commit -m "Uppgiften CSharp mot Classic Models"

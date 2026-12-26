@@ -123,7 +123,7 @@ I kmom05 flyttar du transaktionen från C# till en lagrad procedur i databasen. 
 Testerna för kmom04 skapar databasen `bank_test` från dina filer i `sql/bank/` och kör kommandona mot den. När ett test misslyckas säger meddelandet vilket krav som inte är uppfyllt. Kör testerna från repots rot.
 
 ```bash
-dotnet test tests --filter Kmom=04
+bash scripts/test.sh kmom04
 ```
 
 
@@ -133,7 +133,7 @@ dotnet test tests --filter Kmom=04
 Prova kommandona i terminalprogrammet, till exempel `account move 1.5 1111 2222` och `account move 1 1111 9999`, och kontrollera med `account list` att saldona stämmer. Kör `db reset` för att börja om med de ursprungliga saldona. Kör sedan testerna och kontrollen av inlämningen, committa och pusha.
 
 ```bash
-dotnet test tests --filter Kmom=04
+bash scripts/test.sh kmom04
 bash scripts/check-submission.sh kmom04
 git add app/Commands/Bank sql/bank
 git commit -m "Uppgiften CSharp bank med transaktioner"

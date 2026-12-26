@@ -391,7 +391,7 @@ Skapa SQL-kod för att generera följande rapporter. Din SQL-kod skall generera 
 Kursrepot har tester för uppgiften. De läser in en kopia av databasen world, kör din fil och letar efter varje svar bland resultaten. En fråga ska visa rätt rader i rätt ordning, en rapport ska vara exakt likadan med samma rubriker. Filen körs två gånger i rad, och testerna kontrollerar också vyn och tabellen `continent_summary`. Överkursen testas inte. När ett test misslyckas säger meddelandet vilken fråga eller rapport det gäller. Kör testerna från repots rot.
 
 ```bash
-dotnet test tests --filter Kmom=02
+bash scripts/test.sh kmom02
 ```
 
 Testerna körs också i GitHub Actions när du pushar taggen.
@@ -404,7 +404,7 @@ Kör filen en sista gång och se att alla svar och rapporter skrivs ut utan fel.
 
 ```bash
 mariadb --table world < sql/world/kmom02.sql
-dotnet test tests --filter Kmom=02
+bash scripts/test.sh kmom02
 bash scripts/check-submission.sh kmom02
 git add sql/world/kmom02.sql
 git commit -m "Uppgiften Databasen World med JOIN"
