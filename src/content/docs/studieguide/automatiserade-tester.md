@@ -2,7 +2,7 @@
 title: "Automatiserade tester"
 description: Så här testar och kontrollerar du ditt eget repo inför en inlämning.
 revision:
-    "2026-12-26": "(B) Testerna körs med scripts/test.sh, som visar ett test per rad."
+    "2026-12-26": "(B) Testerna körs med scripts/test.sh, som visar ett test per rad. Stora och små bokstäver i tabellnamn."
 sidebar:
     order: 0860
 ---
@@ -63,3 +63,5 @@ Läs utskriften: den visar vilket test som gick fel, vilket kommando det körde 
 vad det väntade sig. Rätta din kod, kör testet igen, och fortsätt tills alla går igenom.
 
 Ändra inte i testerna. Det är kursens tester som körs när din PR bedöms, inte din kopia av dem.
+
+Går testerna igenom hos dig men inte i GitHub Actions, kontrollera att du skriver namnen på tabellerna likadant överallt. På Windows och macOS är `Account` och `account` samma tabell, men inte på Linux, där testerna körs i GitHub Actions.
